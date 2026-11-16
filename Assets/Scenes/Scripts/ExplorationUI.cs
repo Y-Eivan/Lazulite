@@ -11,6 +11,7 @@ public class ExplorationUI : MonoBehaviour
     public GameObject choicePanel;
     public Button dialogueClickArea;
     public TMP_Text dialogueText;
+    public Typewriter typewriter;
     [SerializeField] TextAsset encountersJson;
 
     public GameObject portrait;
@@ -23,15 +24,29 @@ public class ExplorationUI : MonoBehaviour
     };
 
     int lineIndex = 0;
+    string[] currentLines;
+    public event System.Action<string, string> DialogueLineShown;
+
+    void ShowCurrentLine()
+    {
+        typewriter.ShowLine(currentLines[lineIndex]);
+        DialogueLineShown?.Invoke("Narrator", currentLines[lineIndex]);
+    }
 
     void Start()
     {
+        GameSession session = GameSession.GetOrCreate();
+        currentLines = session.HasPendingReward
+            ? new[] { "Your battle rewards are waiting. Choose your reward to continue." }
+            : session.IsBossStage
+                ? new[] { $"You have reached the boss of chapter {session.chapter}." }
+                : lines;
         dialoguePanel.SetActive(true);
         choicePanel.SetActive(false);
 
-        if (lines.Length > 0)
+        if (currentLines.Length > 0)
         {
-            dialogueText.text = lines[0];
+            ShowCurrentLine();
         }
         else
         {
@@ -45,9 +60,9 @@ public class ExplorationUI : MonoBehaviour
     {
         lineIndex = lineIndex + 1;
 
-        if (lineIndex < lines.Length)
+        if (lineIndex < currentLines.Length)
         {
-            dialogueText.text = lines[lineIndex];
+            ShowCurrentLine();
         }
         else
         {
@@ -57,13 +72,15 @@ public class ExplorationUI : MonoBehaviour
 
     void ShowChoices()
     {
-        // A bag of choices we can draw from.
-        List<string> available = new List<string>
-        {
-            "Fight", "Explore", "Explore", "Shop", "Rest"
-        };
+        typewriter.ShowInstant(dialogueText.text);
 
-        int numberOfChoices = Random.Range(2, 4);
+        GameSession session = GameSession.GetOrCreate();
+        // Explore has extra weight, but each displayed option is unique.
+        List<string> available = session.HasPendingReward ? new() { "Loot" }
+            : session.IsBossStage ? new() { "Boss" }
+            : new() { "Fight", "Explore", "Explore", "Rest", "Loot" };
+
+        int numberOfChoices = session.HasPendingReward || session.IsBossStage ? 1 : Random.Range(2, 4);
 
         string exploreLabel = "Explore";
         if (EncounterCatalog.TryLoad(encountersJson, out EncounterData[] encounters, out string error))
@@ -80,6 +97,7 @@ public class ExplorationUI : MonoBehaviour
         else Debug.LogError(error);
         for (int i = 0; i < choiceButtons.Length; i++)
         {
+            choiceButtons[i].onClick.RemoveAllListeners();
             if (i >= numberOfChoices)
             {
                 choiceButtons[i].gameObject.SetActive(false);
@@ -90,36 +108,33 @@ public class ExplorationUI : MonoBehaviour
 
             int randomIndex = Random.Range(0, available.Count);
             string pickedChoice = available[randomIndex];
-            available.RemoveAt(randomIndex); // Prevents duplicates.
+            available.RemoveAll(option => option == pickedChoice);
 
             choiceButtons[i].GetComponentInChildren<TMP_Text>().text =
-                pickedChoice == "Explore" ? exploreLabel : pickedChoice;
+                pickedChoice == "Explore" ? exploreLabel
+                : pickedChoice == "Boss" ? $"Boss\nChapter {session.chapter}"
+                : session.HasPendingReward ? "Claim rewards" : pickedChoice;
 
             choiceButtons[i].onClick.AddListener(() => SelectChoice(pickedChoice));
         }
 
-        portrait.SetActive(false);
+        if (portrait != null) portrait.SetActive(false);
         dialogueClickArea.interactable = false;
         choicePanel.SetActive(true);
     }
 
     void SelectChoice(string choice)
     {
-        if (choice == "Explore")
+        string sceneName = choice switch
         {
-            SceneManager.LoadScene("ExploreScene");
-        }
-        else if (choice == "Fight")
-        {
-            SceneManager.LoadScene("BattleScene");
-        }
-        else if (choice == "Rest")
-        {
-            SceneManager.LoadScene("RestScene");
-        }
-        else if (choice == "Fight")
-        {
-            SceneManager.LoadScene("ShopScene");
-        }
+            "Explore" => "ExploreScene",
+            "Fight" => "BattleScene",
+            "Rest" => "RestScene",
+            "Loot" => "LootScene",
+            "Boss" => "BossScene",
+            _ => null
+        };
+        if (sceneName == null || !Application.CanStreamedLevelBeLoaded(sceneName)) return;
+        if (GameSession.GetOrCreate().BeginStage(sceneName)) SceneManager.LoadScene(sceneName);
     }
 }

@@ -12,9 +12,15 @@ public class ExploreController : MonoBehaviour
     EncounterResult currentResult;
     string rewardSummary;
     int lineIndex;
+    bool resolved;
 
     void Start()
     {
+        if (!GameSession.GetOrCreate().BeginStage("ExploreScene"))
+        {
+            SceneManager.LoadScene("ExplorationScene");
+            return;
+        }
         if (vnUI == null)
         {
             Debug.LogError("ExploreScene needs a VNDialogueUI reference.");
@@ -93,6 +99,8 @@ public class ExploreController : MonoBehaviour
 
     void ShowResult(EncounterResult result)
     {
+        if (resolved) return;
+        resolved = true;
         currentResult = result;
         rewardSummary = ApplyResult(result);
         lineIndex = 0;
@@ -108,7 +116,11 @@ public class ExploreController : MonoBehaviour
 
         ShowDialogue(line, () =>
         {
-            if (lastLine) SceneManager.LoadScene("ExplorationScene");
+            if (lastLine)
+            {
+                GameSession.GetOrCreate().CompleteStage("ExploreScene");
+                SceneManager.LoadScene("ExplorationScene");
+            }
             else
             {
                 lineIndex++;
@@ -119,9 +131,7 @@ public class ExploreController : MonoBehaviour
 
     string ApplyResult(EncounterResult result)
     {
-        GameSession session = GameSession.Instance;
-        if (session == null)
-            session = new GameObject("GameSession").AddComponent<GameSession>();
+        GameSession session = GameSession.GetOrCreate();
 
         List<string> updates = new();
         int previousGold = session.gold;
@@ -149,6 +159,7 @@ public class ExploreController : MonoBehaviour
 
     void ShowError(string error)
     {
+        GameSession.GetOrCreate().CancelStage("ExploreScene");
         vnUI.speakerText.text = "Explore";
         ShowDialogue("Encounter data error:\n" + error,
             () => SceneManager.LoadScene("ExplorationScene"));

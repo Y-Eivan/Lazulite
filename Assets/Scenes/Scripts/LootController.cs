@@ -14,6 +14,11 @@ public class LootController : MonoBehaviour
 
     void Start()
     {
+        if (!GameSession.GetOrCreate().BeginStage("LootScene"))
+        {
+            SceneManager.LoadScene("ExplorationScene");
+            return;
+        }
         if (vnUI == null)
         {
             Debug.LogError("LootScene needs a VNDialogueUI reference.");
@@ -89,9 +94,7 @@ public class LootController : MonoBehaviour
 
         if (choice.kind == "gold")
         {
-            GameSession session = GameSession.Instance;
-            if (session == null)
-                session = new GameObject("GameSession").AddComponent<GameSession>();
+            GameSession session = GameSession.GetOrCreate();
 
             session.gold = (int)Math.Max(0L,
                 Math.Min(int.MaxValue, (long)session.gold + choice.goldAmount));
@@ -113,7 +116,13 @@ public class LootController : MonoBehaviour
         });
     }
 
-    void GoBack() => SceneManager.LoadScene("ExplorationScene");
+    void GoBack()
+    {
+        GameSession session = GameSession.GetOrCreate();
+        if (claimed) session.CompleteStage("LootScene");
+        else session.CancelStage("LootScene");
+        SceneManager.LoadScene("ExplorationScene");
+    }
 
     [Serializable]
     class LootContent

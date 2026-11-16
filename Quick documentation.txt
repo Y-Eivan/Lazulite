@@ -1,0 +1,45 @@
+Quick documentation : 
+	Features so far :
+		1. Main Menu Parallax (MainMenuParallax.cs)
+		2. Loading bar + clock (LoadingScreenUI.cs)
+		3. Dialogue text ((VNDialogueUI.cs + Typewriter.cs)
+		4. Choices (VNDialogueUI.cs)
+		5. Scene routing (ExplorationUI.cs + GameSession.BeginStage)
+		6. Top bar menu (SharedGameHUD)
+		7. Stage/Gold label (RunStatusUI.cs)
+		8. Stage and Gold data (GameSession.cs)
+
+Progress so far :
+Main Menu
+	UI and buttons has been established with a parallax animation. Buttons redirect towards a new game, a previously started game, settings, credits, and exit. Currently, only New Game can be accessed so far
+
+	Planned updates :
+		- Working continue, settings, and credit buttons
+		- Adding a character silhouette for the dark blue panel
+		- Changing fonts to Novecento
+Loading Screen
+	Loading screen has most things finished and in no need for major updates. Loading animations, current PC time, player tips
+
+Exploration Scene
+	Basic algorithm has been finished for the VN-style gameplay and picking choices. Data transfers between each stages and scenes for Gold and Stage Counter. Top Bar HUD is still placeholder
+
+	Planned Updates :
+		- Update the UI/Image for : 
+			- Background
+			- Top bar
+			- Sprite
+			- Buttons
+		- Need dedicated Signage UI for Explore, Loot, Rest, Boss Scene to differentiate 
+		- Actual story, dialogues, game data
+Explore, Loot, Rest Scene
+	Basic algorithms and features has been applied
+
+	Planned Updates : 
+		- Update the UI for :
+			- Background
+			- Top Bar
+			- Sprite
+			- Buttons
+		- Need dedicated Signage UI for Explore, Loot, Rest, Boss Scene to differentiate 
+		- Actual story, dialogues, game data
+

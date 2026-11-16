@@ -256,28 +256,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!114 &445899441 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4274167266178334198, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-  m_PrefabInstance: {fileID: 647335794}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
---- !u!114 &590549568 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7242521933101752613, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-  m_PrefabInstance: {fileID: 647335794}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1001 &647335794
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -286,6 +264,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 943847742315624522, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2179672520272913907, guid: 3eb14964ec021694c8693381180900c4, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -366,6 +348,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2544440668934576181, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2544440668934576181, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2544440668934576181, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2544440668934576181, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2544440668934576181, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2544440668934576181, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4872380876250670064, guid: 3eb14964ec021694c8693381180900c4, type: 3}
       propertyPath: m_Name
       value: VNExploreCanvas
@@ -427,8 +433,7 @@ PrefabInstance:
       value: -341.98877
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 4083900955477061930, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3eb14964ec021694c8693381180900c4, type: 3}
@@ -443,22 +448,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a38c9b0f98e47445a0097359c8ec163, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VNDialogueUI
---- !u!114 &1055044776 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2887753529411918671, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-  m_PrefabInstance: {fileID: 647335794}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!1 &1059876292 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7732119749931140738, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-  m_PrefabInstance: {fileID: 647335794}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1268203870
 GameObject:
   m_ObjectHideFlags: 0
@@ -708,11 +697,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!224 &1351157870 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 4701216873834319270, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-  m_PrefabInstance: {fileID: 647335794}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1469394790
 GameObject:
   m_ObjectHideFlags: 0

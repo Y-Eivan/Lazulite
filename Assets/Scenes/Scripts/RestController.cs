@@ -15,6 +15,11 @@ public class RestController : MonoBehaviour
 
     void Start()
     {
+        if (!GameSession.GetOrCreate().BeginStage("RestScene"))
+        {
+            SceneManager.LoadScene("ExplorationScene");
+            return;
+        }
         if (vnCanvas == null)
         {
             Debug.LogError("RestScene needs a VN canvas reference.");
@@ -116,7 +121,13 @@ public class RestController : MonoBehaviour
         vnUI.AddChoice(label, action);
     }
 
-    void GoBack() => SceneManager.LoadScene("ExplorationScene");
+    void GoBack()
+    {
+        GameSession session = GameSession.GetOrCreate();
+        if (selectedChoice != null && selectedChoice.id != "leave") session.CompleteStage("RestScene");
+        else session.CancelStage("RestScene");
+        SceneManager.LoadScene("ExplorationScene");
+    }
 
     [Serializable]
     class RestContent

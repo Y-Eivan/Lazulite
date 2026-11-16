@@ -7,11 +7,12 @@ public class VNDialogueUI : MonoBehaviour
 {
     public Button dialogueClickArea;
     public TMP_Text dialogueText;
+    public Typewriter typewriter;
     public TMP_Text speakerText;
     public GameObject choicePanel;
     public RectTransform choiceList;
     public Button choiceTemplate;
-    public GameObject topBar;
+    public event System.Action<string, string> DialogueLineShown;
 
     void Awake()
     {
@@ -22,19 +23,18 @@ public class VNDialogueUI : MonoBehaviour
     {
         choicePanel.SetActive(false);
         ClearChoices();
-        dialogueText.text = text;
-        topBar.SetActive(true);
+        typewriter.ShowLine(text);
         dialogueClickArea.onClick.RemoveAllListeners();
         dialogueClickArea.onClick.AddListener(next);
         dialogueClickArea.interactable = true;
+        DialogueLineShown?.Invoke(speakerText != null ? speakerText.text : "", text);
     }
 
     public void BeginChoices(string prompt)
     {
         dialogueClickArea.interactable = false;
         ClearChoices();
-        dialogueText.text = prompt;
-        topBar.SetActive(false);
+        typewriter.ShowInstant(prompt);
         choicePanel.SetActive(true);
     }
 
