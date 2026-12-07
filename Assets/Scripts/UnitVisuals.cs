@@ -1,15 +1,20 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class UnitVisuals : MonoBehaviour
 {
     [Header("Visual References")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private GameObject selectionIndicator;
+    [SerializeField] private GameObject downedIndicator;
+    [SerializeField] private GameObject deadCrossOverlay;
 
-    [Header("UI Sliders")]
+    [Header("UI Sliders & Text")]
     [SerializeField] private Slider hpSlider;
     [SerializeField] private Slider spSlider;
+    [SerializeField] private TextMeshProUGUI hpText;
+    [SerializeField] private TextMeshProUGUI spText;
 
     private Unit unit;
 
@@ -18,9 +23,15 @@ public class UnitVisuals : MonoBehaviour
         unit = GetComponent<Unit>();
         if (spriteRenderer == null)
             spriteRenderer = GetComponent<SpriteRenderer>();
-            
+
         if (selectionIndicator != null)
             selectionIndicator.SetActive(false);
+
+        if (downedIndicator != null)
+            downedIndicator.SetActive(false);
+
+        if (deadCrossOverlay != null)
+            deadCrossOverlay.SetActive(false);
     }
 
     private void Start()
@@ -31,19 +42,54 @@ public class UnitVisuals : MonoBehaviour
     // Main update method
     public void UpdateVisuals()
     {
+        if (unit == null)
+            unit = GetComponent<Unit>();
+
         if (unit != null)
         {
             if (hpSlider != null)
             {
+                hpSlider.minValue = 0;
                 hpSlider.maxValue = unit.maxHp;
                 hpSlider.value = unit.currentHp;
             }
 
-            // Added SP Slider sync
             if (spSlider != null)
             {
+                spSlider.minValue = 0;
                 spSlider.maxValue = unit.maxSp;
                 spSlider.value = unit.currentSp;
+            }
+
+            if (hpText != null)
+            {
+                hpText.text = $"{unit.currentHp}/{unit.maxHp}";
+            }
+
+            if (spText != null)
+            {
+                spText.text = $"{unit.currentSp}/{unit.maxSp}";
+            }
+
+            if (downedIndicator != null)
+            {
+                downedIndicator.SetActive(unit.isDowned);
+            }
+
+            if (deadCrossOverlay != null)
+            {
+                deadCrossOverlay.SetActive(unit.isDowned);
+            }
+
+            PartyCharacterAnimator charAnim = GetComponent<PartyCharacterAnimator>();
+            if (charAnim != null)
+            {
+                charAnim.SetDowned(unit.isDowned);
+            }
+
+            if (unit.isDowned && selectionIndicator != null)
+            {
+                selectionIndicator.SetActive(false);
             }
         }
     }
@@ -56,6 +102,9 @@ public class UnitVisuals : MonoBehaviour
     public void SetSelected(bool selected)
     {
         if (selectionIndicator != null)
-            selectionIndicator.SetActive(selected);
+        {
+            bool canSelect = selected && (unit == null || !unit.isDowned);
+            selectionIndicator.SetActive(canSelect);
+        }
     }
 }

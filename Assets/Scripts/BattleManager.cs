@@ -2,6 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 public enum BattleState { START, PLAYERTURN, ENEMYTURN, WON, LOST }
@@ -14,7 +17,19 @@ public class BattleManager : MonoBehaviour
     public List<Unit> partyMembers;
     public Unit bossUnit;
 
-    [Header("UI Elements")]
+    [Header("UI & Animation Controllers")]
+    public BattleUIController uiController;
+    public BossAnimator bossAnimator;
+    public BattleBackgroundController backgroundController;
+    public BattleSFXController sfxController;
+    public BattleComicVFX comicVfx;
+
+    [Header("Critical Hit Settings")]
+    [Range(0f, 1f)] public float playerCritChance = 0.28f;
+    [Range(0f, 1f)] public float bossCritChance = 0.15f;
+    public float critMultiplier = 1.5f;
+
+    [Header("Legacy UI Elements (keep for compatibility)")]
     public Slider bossHpSlider;
 
     [Header("Inventory / Items Setup (From Database)")]
@@ -26,9 +41,22 @@ public class BattleManager : MonoBehaviour
         price = 50,
         targetType = TargetType.SINGLE_ALLY,
         effectType = EffectType.HEAL_HP,
-        effectValue = 25f, // Restores 25 HP
+        effectValue = 25f,
         description = "Memulihkan 25 HP untuk satu karakter aktif.",
         count = 3
+    };
+
+    public Item spElixir = new Item
+    {
+        itemId = "ITEM_002",
+        name = "SP Energy Cell",
+        type = ItemType.CONSUMABLE,
+        price = 60,
+        targetType = TargetType.SINGLE_ALLY,
+        effectType = EffectType.HEAL_SP,
+        effectValue = 25f,
+        description = "Memulihkan 25 SP untuk satu karakter aktif.",
+        count = 2
     };
 
     public Item atkBooster = new Item
@@ -39,28 +67,170 @@ public class BattleManager : MonoBehaviour
         price = 75,
         targetType = TargetType.SINGLE_ALLY,
         effectType = EffectType.BUFF_ATK,
-        effectValue = 1.2f, // Buffs attack by 20%
+        effectValue = 1.2f,
         description = "Meningkatkan Attack sebesar 20% selama 2 turn.",
         count = 2
     };
 
     private int activeMemberIndex = 0;
+    private bool actionInProgress = false;
+
+    [Header("Item UI Reference")]
+    public ItemUIController itemUIController;
+
+    [Header("Scene / Stage Flow")]
+    [Tooltip("Set this to your friend's Main Menu scene name once merged and added to Build Settings.")]
+    public string menuSceneName = "MainMenu";
+    [Tooltip("Optional scene to load on Next Stage. Leave empty to advance through the boss stages in this scene.")]
+    public string nextStageSceneName = "";
+
+    private int initialHealthPotionCount;
+    private int initialSpElixirCount;
+    private int initialAtkBoosterCount;
+
+    void Awake()
+    {
+        initialHealthPotionCount = healthPotion != null ? healthPotion.count : 3;
+        initialSpElixirCount = spElixir != null ? spElixir.count : 2;
+        initialAtkBoosterCount = atkBooster != null ? atkBooster.count : 2;
+    }
 
     void Start()
     {
+        if (bossAnimator == null && bossUnit != null)
+            bossAnimator = bossUnit.GetComponent<BossAnimator>();
+        if (backgroundController == null)
+            backgroundController = FindFirstObjectByType<BattleBackgroundController>();
+        if (sfxController == null)
+            sfxController = GetComponent<BattleSFXController>() ?? FindFirstObjectByType<BattleSFXController>();
+        if (comicVfx == null)
+            comicVfx = GetComponent<BattleComicVFX>() ?? FindFirstObjectByType<BattleComicVFX>();
+        if (backgroundController != null && bossAnimator != null)
+            backgroundController.ApplyForBoss(bossAnimator.activeBoss);
+
         state = BattleState.START;
         StartCoroutine(SetupBattle());
     }
 
-    IEnumerator SetupBattle()
+    void Update()
     {
-        if (bossHpSlider != null && bossUnit != null)
+        if (state != BattleState.PLAYERTURN || actionInProgress)
+            return;
+
+        HandleCharacterSelectionInput();
+    }
+
+    void HandleCharacterSelectionInput()
+    {
+        // Keyboard 1, 2, 3 selection
+        if (Keyboard.current != null)
         {
-            bossHpSlider.maxValue = bossUnit.maxHp;
-            bossHpSlider.value = bossUnit.currentHp;
+            if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+                SelectPartyMember(0);
+            else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+                SelectPartyMember(1);
+            else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
+                SelectPartyMember(2);
         }
 
-        yield return new WaitForSeconds(1f);
+        // Mouse click on character sprite in the scene
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
+            Camera cam = Camera.main;
+            if (cam == null) return;
+
+            Vector2 screenPos = Mouse.current.position.ReadValue();
+            Vector3 worldPos3 = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
+            Vector2 worldPos2 = new Vector2(worldPos3.x, worldPos3.y);
+
+            // 1. Try 2D colliders first
+            Collider2D[] hits = Physics2D.OverlapPointAll(worldPos2);
+            foreach (var hit in hits)
+            {
+                Unit clickedUnit = hit.GetComponent<Unit>() ?? hit.GetComponentInParent<Unit>();
+                if (clickedUnit != null)
+                {
+                    int idx = partyMembers.IndexOf(clickedUnit);
+                    if (idx >= 0)
+                    {
+                        SelectPartyMember(idx);
+                        return;
+                    }
+                }
+            }
+
+            // 2. Fallback to SpriteRenderer bounds if character has no Collider2D
+            for (int i = 0; i < partyMembers.Count; i++)
+            {
+                if (partyMembers[i] == null) continue;
+                SpriteRenderer sr = partyMembers[i].GetComponent<SpriteRenderer>();
+                if (sr != null)
+                {
+                    Bounds b = sr.bounds;
+                    Vector3 checkPt = new Vector3(worldPos2.x, worldPos2.y, b.center.z);
+                    if (b.Contains(checkPt))
+                    {
+                        SelectPartyMember(i);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Selects a specific party member (0, 1, 2) via keyboard 1/2/3, world click, or HUD card click.
+    /// </summary>
+    public void SelectPartyMember(int index)
+    {
+        if (state != BattleState.PLAYERTURN || actionInProgress) return;
+        if (partyMembers == null || index < 0 || index >= partyMembers.Count) return;
+        if (partyMembers[index] == null || partyMembers[index].isDowned)
+        {
+            Debug.Log($"Character slot {index + 1} cannot be selected (downed or missing).");
+            return;
+        }
+
+        activeMemberIndex = index;
+        RefreshSelectionVisuals();
+        if (sfxController != null) sfxController.PlaySelectCharacter();
+        Debug.Log($"Selected Character [{index + 1}]: {partyMembers[activeMemberIndex].unitName}");
+    }
+
+    void RefreshSelectionVisuals()
+    {
+        if (partyMembers == null) return;
+
+        for (int i = 0; i < partyMembers.Count; i++)
+        {
+            if (partyMembers[i] == null) continue;
+            var visuals = partyMembers[i].GetComponent<UnitVisuals>();
+            if (visuals != null)
+            {
+                visuals.SetSelected(state == BattleState.PLAYERTURN && i == activeMemberIndex && !partyMembers[i].isDowned);
+            }
+        }
+    }
+
+    IEnumerator SetupBattle()
+    {
+        if (bossUnit != null)
+        {
+            UpdateBossHP();
+        }
+
+        if (partyMembers != null)
+        {
+            foreach (var member in partyMembers)
+            {
+                member?.GetComponent<UnitVisuals>()?.UpdateVisuals();
+            }
+        }
+
+        yield return new WaitForSeconds(0.5f);
 
         state = BattleState.PLAYERTURN;
         StartPlayerTurn();
@@ -68,74 +238,162 @@ public class BattleManager : MonoBehaviour
 
     void StartPlayerTurn()
     {
-        if (partyMembers[activeMemberIndex].isDowned)
+        actionInProgress = false;
+
+        // Find first alive party member if current selection is downed
+        int firstAlive = FindFirstAliveMemberIndex();
+        if (firstAlive < 0)
         {
-            NextPartyMemberTurn();
+            TriggerDefeat();
             return;
         }
 
-        // Highlight active member
-        for (int i = 0; i < partyMembers.Count; i++)
+        if (activeMemberIndex < 0 || activeMemberIndex >= partyMembers.Count ||
+            partyMembers[activeMemberIndex] == null || partyMembers[activeMemberIndex].isDowned)
         {
-            var visuals = partyMembers[i].GetComponent<UnitVisuals>();
-            if (visuals != null)
-            {
-                visuals.SetSelected(i == activeMemberIndex);
-            }
+            activeMemberIndex = firstAlive;
         }
 
-        Debug.Log($"Active Turn: {partyMembers[activeMemberIndex].unitName}");
+        RefreshSelectionVisuals();
+
+        if (uiController != null)
+            uiController.EnableMenu();
+
+        Debug.Log($"Player Turn — Press 1/2/3 or click a character to select. Current: {partyMembers[activeMemberIndex].unitName}");
+    }
+
+    int FindFirstAliveMemberIndex()
+    {
+        if (partyMembers == null) return -1;
+        for (int i = 0; i < partyMembers.Count; i++)
+        {
+            if (partyMembers[i] != null && !partyMembers[i].isDowned)
+                return i;
+        }
+        return -1;
     }
 
     // --- BUTTON HANDLERS ---
 
     public void OnAttackButton()
     {
-        if (state != BattleState.PLAYERTURN) return;
+        if (state != BattleState.PLAYERTURN || actionInProgress) return;
+        actionInProgress = true;
+        if (uiController != null) uiController.DisableMenu();
         StartCoroutine(PlayerAttack());
     }
 
     public void OnSkillButton()
     {
-        if (state != BattleState.PLAYERTURN) return;
+        if (state != BattleState.PLAYERTURN || actionInProgress) return;
+        actionInProgress = true;
+        if (uiController != null) uiController.DisableMenu();
         StartCoroutine(PlayerSkill());
     }
 
     public void OnHealButton()
     {
-        if (state != BattleState.PLAYERTURN) return;
+        if (state != BattleState.PLAYERTURN || actionInProgress) return;
+        actionInProgress = true;
+        if (uiController != null) uiController.DisableMenu();
         StartCoroutine(PlayerHeal());
     }
 
     public void OnBuffButton()
     {
-        if (state != BattleState.PLAYERTURN) return;
+        if (state != BattleState.PLAYERTURN || actionInProgress) return;
+        actionInProgress = true;
+        if (uiController != null) uiController.DisableMenu();
         StartCoroutine(PlayerBuff());
     }
 
     public void OnUseHealthPotion()
     {
-        if (state != BattleState.PLAYERTURN) return;
+        if (state != BattleState.PLAYERTURN || actionInProgress) return;
+        actionInProgress = true;
+        if (uiController != null) uiController.DisableMenu();
         StartCoroutine(UseItemCoroutine(healthPotion));
     }
 
     public void OnUseAtkBooster()
     {
-        if (state != BattleState.PLAYERTURN) return;
+        if (state != BattleState.PLAYERTURN || actionInProgress) return;
+        actionInProgress = true;
+        if (uiController != null) uiController.DisableMenu();
         StartCoroutine(UseItemCoroutine(atkBooster));
+    }
+
+    public void OnItemMenuButton()
+    {
+        if (state != BattleState.PLAYERTURN || actionInProgress) return;
+
+        List<Item> inventoryList = new List<Item> { healthPotion, spElixir, atkBooster };
+        if (itemUIController != null)
+        {
+            itemUIController.OpenItemMenu(inventoryList);
+        }
+    }
+
+    public void UseSelectedItem(Item item)
+    {
+        if (state != BattleState.PLAYERTURN || actionInProgress) return;
+        actionInProgress = true;
+        if (uiController != null) uiController.DisableMenu();
+        StartCoroutine(UseItemCoroutine(item));
     }
 
     // --- ACTION COROUTINES ---
 
     IEnumerator PlayerAttack()
     {
-        Debug.Log($"{partyMembers[activeMemberIndex].unitName} used Attack!");
-        bool bossDefeated = bossUnit.TakeDamage(20);
-        
-        if (bossHpSlider != null)
-            bossHpSlider.value = bossUnit.currentHp;
+        Unit activeUnit = partyMembers[activeMemberIndex];
+        int baseDamage = Mathf.Max(20, activeUnit.attack);
+        bool isCrit = Random.value < playerCritChance;
+        int damage = isCrit ? Mathf.RoundToInt(baseDamage * critMultiplier) : baseDamage;
+        Debug.Log($"{activeUnit.unitName} used Attack for {damage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
 
-        yield return new WaitForSeconds(0.8f);
+        activeUnit.GetComponent<PartyCharacterAnimator>()?.PlayAttack();
+        if (sfxController != null) sfxController.PlayAttack();
+        yield return new WaitForSeconds(0.25f);
+
+        bool bossDefeated = bossUnit.TakeDamage(damage);
+        UpdateBossHP();
+
+        if (bossDefeated)
+        {
+            if (sfxController != null) sfxController.PlayCritical();
+            if (comicVfx != null)
+            {
+                comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
+                comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.Finisher, $"-{damage}!");
+            }
+        }
+        else if (isCrit)
+        {
+            if (sfxController != null) sfxController.PlayCritical();
+            if (comicVfx != null)
+            {
+                comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
+                comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.CriticalHit, $"-{damage}!");
+            }
+        }
+        else
+        {
+            if (sfxController != null) sfxController.PlayHurt();
+            if (comicVfx != null)
+            {
+                comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: false, isAllyHit: false);
+                comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.NormalHit, $"-{damage}");
+            }
+        }
+
+        if (bossAnimator != null)
+        {
+            if (bossDefeated) bossAnimator.PlayDie();
+            else bossAnimator.PlayHurt();
+        }
+
+        yield return new WaitForSeconds(0.65f);
         CheckBattleOutcome(bossDefeated);
     }
 
@@ -148,19 +406,58 @@ public class BattleManager : MonoBehaviour
         {
             activeUnit.currentSp -= skillCost;
             activeUnit.GetComponent<UnitVisuals>()?.UpdateVisuals();
+            activeUnit.GetComponent<PartyCharacterAnimator>()?.PlaySpecial();
+            if (sfxController != null) sfxController.PlaySpecial();
+            yield return new WaitForSeconds(0.3f);
 
-            Debug.Log($"{activeUnit.unitName} used SKILL for heavy damage!");
-            bool bossDefeated = bossUnit.TakeDamage(45); // Heavy attack
+            bool isCrit = Random.value < playerCritChance;
+            int damage = isCrit ? Mathf.RoundToInt(45 * critMultiplier) : 45;
+            Debug.Log($"{activeUnit.unitName} used SPECIAL for {damage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
 
-            if (bossHpSlider != null)
-                bossHpSlider.value = bossUnit.currentHp;
+            bool bossDefeated = bossUnit.TakeDamage(damage);
+            UpdateBossHP();
 
-            yield return new WaitForSeconds(0.8f);
+            if (bossDefeated)
+            {
+                if (sfxController != null) sfxController.PlayCritical();
+                if (comicVfx != null)
+                {
+                    comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
+                    comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.Finisher, $"-{damage}!");
+                }
+            }
+            else if (isCrit)
+            {
+                if (sfxController != null) sfxController.PlayCritical();
+                if (comicVfx != null)
+                {
+                    comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
+                    comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.CriticalHit, $"-{damage}!", "CRITICAL SPECIAL!!");
+                }
+            }
+            else
+            {
+                if (comicVfx != null)
+                {
+                    comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
+                    comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.SpecialHit, $"-{damage}!");
+                }
+            }
+
+            if (bossAnimator != null)
+            {
+                if (bossDefeated) bossAnimator.PlayDie();
+                else bossAnimator.PlayHurt();
+            }
+
+            yield return new WaitForSeconds(0.65f);
             CheckBattleOutcome(bossDefeated);
         }
         else
         {
-            Debug.Log($"Not enough SP for {activeUnit.unitName} to use Skill!");
+            Debug.Log($"Not enough SP for {activeUnit.unitName} to use Special!");
+            actionInProgress = false;
+            if (uiController != null) uiController.EnableMenu();
         }
     }
 
@@ -174,15 +471,20 @@ public class BattleManager : MonoBehaviour
             activeUnit.currentSp -= healCost;
             activeUnit.Heal(30);
             activeUnit.GetComponent<UnitVisuals>()?.UpdateVisuals();
+            if (sfxController != null) sfxController.PlayHeal();
+            if (comicVfx != null)
+                comicVfx.ShowComicPopup(activeUnit.transform, ComicEffectType.Heal, "+30 HP");
 
-            Debug.Log($"{activeUnit.unitName} HEALED for 30 HP!");
+            Debug.Log($"{activeUnit.unitName} RESTED / HEALED for 30 HP!");
 
             yield return new WaitForSeconds(0.8f);
-            NextPartyMemberTurn();
+            EndPlayerTurn();
         }
         else
         {
-            Debug.Log($"Not enough SP for {activeUnit.unitName} to Heal!");
+            Debug.Log($"Not enough SP for {activeUnit.unitName} to Rest/Heal!");
+            actionInProgress = false;
+            if (uiController != null) uiController.EnableMenu();
         }
     }
 
@@ -196,15 +498,20 @@ public class BattleManager : MonoBehaviour
             activeUnit.currentSp -= buffCost;
             activeUnit.attack += 5;
             activeUnit.GetComponent<UnitVisuals>()?.UpdateVisuals();
+            if (sfxController != null) sfxController.PlayBuff();
+            if (comicVfx != null)
+                comicVfx.ShowComicPopup(activeUnit.transform, ComicEffectType.Buff, "+5 ATK");
 
             Debug.Log($"{activeUnit.unitName} BUFFED! Attack increased +5.");
 
             yield return new WaitForSeconds(0.8f);
-            NextPartyMemberTurn();
+            EndPlayerTurn();
         }
         else
         {
             Debug.Log($"Not enough SP for {activeUnit.unitName} to Buff!");
+            actionInProgress = false;
+            if (uiController != null) uiController.EnableMenu();
         }
     }
 
@@ -220,24 +527,51 @@ public class BattleManager : MonoBehaviour
             {
                 int healValue = Mathf.RoundToInt(item.effectValue);
                 activeUnit.Heal(healValue);
+                if (sfxController != null) sfxController.PlayHeal();
+                if (comicVfx != null)
+                    comicVfx.ShowComicPopup(activeUnit.transform, ComicEffectType.Heal, $"+{healValue} HP");
                 Debug.Log($"{activeUnit.unitName} used {item.name}! Restored {healValue} HP. (Remaining: {item.count})");
+            }
+            else if (item.effectType == EffectType.HEAL_SP)
+            {
+                int spValue = Mathf.RoundToInt(item.effectValue);
+                activeUnit.currentSp = Mathf.Min(activeUnit.maxSp, activeUnit.currentSp + spValue);
+                if (sfxController != null) sfxController.PlayHeal();
+                if (comicVfx != null)
+                    comicVfx.ShowComicPopup(activeUnit.transform, ComicEffectType.SpRestore, $"+{spValue} SP");
+                Debug.Log($"{activeUnit.unitName} used {item.name}! Restored {spValue} SP. (Remaining: {item.count})");
             }
             else if (item.effectType == EffectType.BUFF_ATK)
             {
                 int addedAtk = Mathf.RoundToInt(activeUnit.attack * (item.effectValue - 1f));
                 activeUnit.attack += addedAtk;
+                if (sfxController != null) sfxController.PlayBuff();
+                if (comicVfx != null)
+                    comicVfx.ShowComicPopup(activeUnit.transform, ComicEffectType.Buff, $"+{addedAtk} ATK");
                 Debug.Log($"{activeUnit.unitName} used {item.name}! Attack increased by +{addedAtk} ({item.effectValue}x). (Remaining: {item.count})");
             }
 
-            // Refresh UI
             activeUnit.GetComponent<UnitVisuals>()?.UpdateVisuals();
 
             yield return new WaitForSeconds(0.8f);
-            NextPartyMemberTurn();
+            EndPlayerTurn();
         }
         else
         {
             Debug.Log($"No {item.name}s left in inventory!");
+            actionInProgress = false;
+            if (uiController != null) uiController.EnableMenu();
+        }
+    }
+
+    private void UpdateBossHP()
+    {
+        if (uiController != null && bossUnit != null)
+            uiController.UpdateBossHUD(bossUnit.unitName, bossUnit.currentHp, bossUnit.maxHp);
+        if (bossHpSlider != null && bossUnit != null)
+        {
+            bossHpSlider.maxValue = bossUnit.maxHp;
+            bossHpSlider.value = bossUnit.currentHp;
         }
     }
 
@@ -246,82 +580,233 @@ public class BattleManager : MonoBehaviour
         if (bossDefeated)
         {
             state = BattleState.WON;
+            actionInProgress = false;
+            RefreshSelectionVisuals();
+            if (uiController != null) uiController.DisableMenu();
+            if (sfxController != null) sfxController.PlayVictory();
             Debug.Log("Victory!");
+            StartCoroutine(ShowVictoryAfterDelay());
         }
         else
         {
-            NextPartyMemberTurn();
+            // Per turn only 1 character acts, then proceed directly to EnemyTurn
+            EndPlayerTurn();
         }
     }
 
-    void NextPartyMemberTurn()
+    void TriggerDefeat()
     {
-        activeMemberIndex++;
+        if (state == BattleState.LOST) return;
+        state = BattleState.LOST;
+        actionInProgress = false;
+        RefreshSelectionVisuals();
+        if (uiController != null) uiController.DisableMenu();
+        if (sfxController != null) sfxController.PlayDefeat();
+        Debug.Log("All party members are downed! Defeat!");
+        StartCoroutine(ShowDefeatAfterDelay());
+    }
 
-        if (activeMemberIndex >= partyMembers.Count)
+    IEnumerator ShowVictoryAfterDelay()
+    {
+        yield return new WaitForSeconds(0.8f);
+        if (uiController != null)
         {
-            activeMemberIndex = 0;
-            state = BattleState.ENEMYTURN;
-            StartCoroutine(EnemyTurn());
+            bool hasNextStage = HasNextStage();
+            string bossName = bossUnit != null ? bossUnit.unitName : "BOSS";
+            uiController.ShowWinScreen(bossName, hasNextStage);
         }
-        else
+    }
+
+    IEnumerator ShowDefeatAfterDelay()
+    {
+        yield return new WaitForSeconds(0.6f);
+        if (uiController != null)
         {
-            StartPlayerTurn();
+            uiController.ShowLoseScreen("ALL PARTY MEMBERS DOWNED");
         }
+    }
+
+    bool HasNextStage()
+    {
+        if (!string.IsNullOrEmpty(nextStageSceneName) && Application.CanStreamedLevelBeLoaded(nextStageSceneName))
+            return true;
+
+        if (bossAnimator != null)
+        {
+            int nextIndex = (int)bossAnimator.activeBoss + 1;
+            int totalBosses = System.Enum.GetValues(typeof(BossType)).Length;
+            return nextIndex < totalBosses;
+        }
+
+        return false;
+    }
+
+    // --- WIN / LOSE BUTTON HANDLERS ---
+
+    public void OnRestartButton()
+    {
+        StopAllCoroutines();
+        Time.timeScale = 1f;
+        ResetBattleUnitsAndItems();
+        state = BattleState.START;
+        StartCoroutine(SetupBattle());
+    }
+
+    public void OnNextStageButton()
+    {
+        Time.timeScale = 1f;
+
+        if (!string.IsNullOrEmpty(nextStageSceneName) && Application.CanStreamedLevelBeLoaded(nextStageSceneName))
+        {
+            SceneManager.LoadScene(nextStageSceneName);
+            return;
+        }
+
+        StopAllCoroutines();
+        if (bossAnimator != null)
+        {
+            int nextIndex = (int)bossAnimator.activeBoss + 1;
+            int totalBosses = System.Enum.GetValues(typeof(BossType)).Length;
+            if (nextIndex < totalBosses)
+            {
+                BossType nextBoss = (BossType)nextIndex;
+                bossAnimator.ApplyBossPreset(nextBoss);
+                if (backgroundController != null)
+                    backgroundController.ApplyForBoss(nextBoss);
+                if (bossUnit != null)
+                    bossUnit.maxHp += 40;
+            }
+        }
+
+        ResetBattleUnitsAndItems();
+        state = BattleState.START;
+        StartCoroutine(SetupBattle());
+    }
+
+    public void OnBackToMenuButton()
+    {
+        // Intentionally left empty — Main Menu is implemented separately and will be hooked up after merge.
+    }
+
+    void ResetBattleUnitsAndItems()
+    {
+        actionInProgress = false;
+        activeMemberIndex = 0;
+
+        if (healthPotion != null) healthPotion.count = initialHealthPotionCount;
+        if (spElixir != null) spElixir.count = initialSpElixirCount;
+        if (atkBooster != null) atkBooster.count = initialAtkBoosterCount;
+
+        if (partyMembers != null)
+        {
+            foreach (var member in partyMembers)
+            {
+                if (member == null) continue;
+                member.currentHp = member.maxHp;
+                member.currentSp = member.maxSp;
+                member.isDowned = false;
+                member.GetComponent<UnitVisuals>()?.UpdateVisuals();
+            }
+        }
+
+        if (bossUnit != null)
+        {
+            bossUnit.currentHp = bossUnit.maxHp;
+            bossUnit.isDowned = false;
+        }
+
+        if (bossAnimator != null)
+            bossAnimator.ResetToIdle();
+
+        UpdateBossHP();
+    }
+
+    void EndPlayerTurn()
+    {
+        state = BattleState.ENEMYTURN;
+        RefreshSelectionVisuals();
+        if (uiController != null) uiController.DisableMenu();
+        StartCoroutine(EnemyTurn());
     }
 
     IEnumerator EnemyTurn()
     {
         Debug.Log("Boss Turn!");
-        yield return new WaitForSeconds(1.2f);
+        yield return new WaitForSeconds(0.6f);
 
-        foreach (var member in partyMembers)
+        if (bossAnimator != null)
+            bossAnimator.PlayAttack();
+        if (sfxController != null)
+            sfxController.PlayBossAttack();
+
+        yield return new WaitForSeconds(0.5f);
+
+        // Attack the currently selected (or first alive) party member
+        Unit target = (activeMemberIndex >= 0 && activeMemberIndex < partyMembers.Count &&
+                       partyMembers[activeMemberIndex] != null && !partyMembers[activeMemberIndex].isDowned)
+            ? partyMembers[activeMemberIndex]
+            : null;
+
+        if (target == null)
         {
-            if (!member.isDowned)
+            int idx = FindFirstAliveMemberIndex();
+            if (idx >= 0) target = partyMembers[idx];
+        }
+
+        if (target != null)
+        {
+            int baseBossDamage = bossUnit != null ? Mathf.Max(15, bossUnit.attack) : 25;
+            bool isCrit = Random.value < bossCritChance;
+            int bossDamage = isCrit ? Mathf.RoundToInt(baseBossDamage * critMultiplier) : baseBossDamage;
+            bool memberDowned = target.TakeDamage(bossDamage);
+            Debug.Log($"Boss attacked {target.unitName} for {bossDamage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
+
+            if (memberDowned)
             {
-                int bossDamage = 25;
-                bool memberDowned = member.TakeDamage(bossDamage);
-                
-                Debug.Log($"Boss attacked {member.unitName} for {bossDamage} damage!");
-
-                var visuals = member.GetComponent<UnitVisuals>();
-                if (visuals != null)
+                if (sfxController != null) sfxController.PlayDowned();
+                if (comicVfx != null)
                 {
-                    visuals.UpdateVisuals();
+                    comicVfx.PlayHitReaction(target.transform, heavyImpact: true, isAllyHit: true);
+                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.Downed, $"-{bossDamage}!");
                 }
-
-                if (memberDowned)
-                {
-                    Debug.Log($"{member.unitName} was downed!");
-                }
-
-                break;
             }
+            else if (isCrit)
+            {
+                if (sfxController != null) sfxController.PlayCritical();
+                if (comicVfx != null)
+                {
+                    comicVfx.PlayHitReaction(target.transform, heavyImpact: true, isAllyHit: true);
+                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.CriticalHit, $"-{bossDamage}!");
+                }
+                target.GetComponent<PartyCharacterAnimator>()?.PlayHurt();
+            }
+            else
+            {
+                if (sfxController != null) sfxController.PlayHurt();
+                if (comicVfx != null)
+                {
+                    comicVfx.PlayHitReaction(target.transform, heavyImpact: false, isAllyHit: true);
+                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.BossHit, $"-{bossDamage}");
+                }
+                target.GetComponent<PartyCharacterAnimator>()?.PlayHurt();
+            }
+
+            var visuals = target.GetComponent<UnitVisuals>();
+            if (visuals != null)
+                visuals.UpdateVisuals();
+
+            if (memberDowned)
+                Debug.Log($"{target.unitName} was downed!");
+        }
+
+        if (FindFirstAliveMemberIndex() < 0)
+        {
+            TriggerDefeat();
+            yield break;
         }
 
         yield return new WaitForSeconds(0.8f);
         state = BattleState.PLAYERTURN;
         StartPlayerTurn();
     }
-
-    [Header("Item UI Reference")]
-public ItemUIController itemUIController;
-
-// Called by your main action menu "Item" button
-public void OnItemMenuButton()
-{
-    if (state != BattleState.PLAYERTURN) return;
-
-    List<Item> inventoryList = new List<Item> { healthPotion, atkBooster };
-    if (itemUIController != null)
-    {
-        itemUIController.OpenItemMenu(inventoryList);
-    }
-}
-
-// Called by ItemUIController when an item is selected & confirmed
-public void UseSelectedItem(Item item)
-{
-    StartCoroutine(UseItemCoroutine(item));
-}
 }
