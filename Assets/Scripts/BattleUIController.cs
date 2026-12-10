@@ -1,0 +1,630 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using TMPro;
+
+/// <summary>
+/// Manages the battle UI menu system using the modular combat UI assets:
+/// MainMenu (ACT | ITEMS | REST with individual hover sprites),
+/// ACT Submenu (ATTACK / SPECIAL with selected sprites),
+/// ITEMS Submenu (ItemBox scrollable selector),
+/// REST Submenu (REST / restClicked sprites),
+/// and TopBar controls (Bossbar, 1X/2X icons, Pause icon).
+/// </summary>
+public enum MenuState { MAIN, ACT, ITEMS, REST }
+
+public class BattleUIController : MonoBehaviour
+{
+    [Header("Menu State")]
+    public MenuState currentMenuState = MenuState.MAIN;
+
+    [Header("--- MAIN MENU ---")]
+    public GameObject mainMenuPanel;
+    public Button btnAct;
+    public Image btnActImage;
+    public Sprite actNormalSprite;
+    public Sprite actHoverSprite;
+
+    public Button btnItems;
+    public Image btnItemsImage;
+    public Sprite itemsNormalSprite;
+    public Sprite itemsHoverSprite;
+
+    public Button btnRest;
+    public Image btnRestImage;
+    public Sprite restMainNormalSprite;
+    public Sprite restMainHoverSprite;
+
+    [Header("--- ACT SUBMENU ---")]
+    public GameObject actSubMenuPanel;
+    public Button btnAttack;
+    public Image btnAttackImage;
+    public Sprite attackNormalSprite;
+    public Sprite attackSelectedSprite;
+
+    public Button btnSpecial;
+    public Image btnSpecialImage;
+    public Sprite specialNormalSprite;
+    public Sprite specialSelectedSprite;
+
+    public Button btnActBack;
+    public TextMeshProUGUI actLabel;
+
+    [Header("--- ITEMS SUBMENU ---")]
+    public GameObject itemsSubMenuPanel;
+    public Button btnItemsBack;
+    public TextMeshProUGUI itemsLabel;
+    public List<Button> itemSlotButtons = new List<Button>();
+    public List<Image> itemSlotIconImages = new List<Image>();
+    public Button btnItemPrev;
+    public Button btnItemNext;
+    public TextMeshProUGUI itemNameText;
+
+    [Header("--- REST SUBMENU ---")]
+    public GameObject restSubMenuPanel;
+    public Button btnRestConfirm;
+    public Image btnRestConfirmImage;
+    public Sprite restConfirmNormalSprite;
+    public Sprite restConfirmHoverSprite;
+    public Button btnRestBack;
+    public TextMeshProUGUI restAreYouSureText;
+
+    [Header("--- TOP BAR ---")]
+    public TextMeshProUGUI bossNameText;
+    public TextMeshProUGUI bossHpText;
+    public Slider bossHpSlider;
+
+    [Header("--- TOP RIGHT CONTROLS ---")]
+    public Button btnTimeScale;
+    public Image timeScaleImage;
+    public Sprite timeScale1xSprite;
+    public Sprite timeScale2xSprite;
+    public Button btnPause;
+    public TextMeshProUGUI timeScaleText;
+    public TextMeshProUGUI timeLabelText;
+    public TextMeshProUGUI pauseLabelText;
+
+    [Header("--- PARTY CARDS (Click Select) ---")]
+    public List<Button> partyCardButtons = new List<Button>();
+
+    [Header("--- RESULT SCREENS (WIN / LOSE) ---")]
+    public GameObject winScreenPanel;
+    public TextMeshProUGUI winSubtitleText;
+    public Button btnNextStage;
+    public Button btnWinBackToMenu;
+
+    public GameObject loseScreenPanel;
+    public TextMeshProUGUI loseSubtitleText;
+    public Button btnRestart;
+    public Button btnLoseBackToMenu;
+
+    [Header("--- PAUSE SCREEN ---")]
+    public GameObject pauseScreenPanel;
+    public Button btnPauseResume;
+    public Button btnPauseRestart;
+    public Button btnPauseBackToMenu;
+
+    [Header("References")]
+    public BattleManager battleManager;
+
+    private float currentTimeScale = 1f;
+    private bool isPaused = false;
+    private bool menuEnabled = true;
+
+    private readonly List<Item> currentItems = new List<Item>();
+    private int selectedItemIndex = 0;
+
+    void Awake()
+    {
+        if (battleManager == null)
+            battleManager = FindFirstObjectByType<BattleManager>();
+    }
+
+    void Start()
+    {
+        SetupButtonListeners();
+        UpdateTimeScaleVisual();
+        HideResultScreens();
+        ShowMainMenu();
+    }
+
+    void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            bool resultOpen = (winScreenPanel != null && winScreenPanel.activeSelf)
+                || (loseScreenPanel != null && loseScreenPanel.activeSelf);
+            if (!resultOpen)
+                TogglePause();
+        }
+    }
+
+    void SetupButtonListeners()
+    {
+        // Main menu buttons + per-button hover sprites (non-overlapping: keep full rect clickable
+        // since Hovered/*.png sprites have cut-out transparent centers inside the letters)
+        if (btnAct != null)
+        {
+            btnAct.onClick.AddListener(OnActPressed);
+            AttachHover(btnAct.gameObject,
+                () => SetSprite(btnActImage, actHoverSprite),
+                () => SetSprite(btnActImage, actNormalSprite),
+                useAlphaHitTest: false);
+        }
+        if (btnItems != null)
+        {
+            btnItems.onClick.AddListener(OnItemsPressed);
+            AttachHover(btnItems.gameObject,
+                () => SetSprite(btnItemsImage, itemsHoverSprite),
+                () => SetSprite(btnItemsImage, itemsNormalSprite),
+                useAlphaHitTest: false);
+        }
+        if (btnRest != null)
+        {
+            btnRest.onClick.AddListener(OnRestPressed);
+            AttachHover(btnRest.gameObject,
+                () => SetSprite(btnRestImage, restMainHoverSprite),
+                () => SetSprite(btnRestImage, restMainNormalSprite),
+                useAlphaHitTest: false);
+        }
+
+        // ACT submenu buttons + per-button hover sprites (overlapping slanted polygons: use alpha hit test)
+        if (btnAttack != null)
+        {
+            btnAttack.onClick.AddListener(OnAttackPressed);
+            AttachHover(btnAttack.gameObject,
+                () => SetSprite(btnAttackImage, attackSelectedSprite),
+                () => SetSprite(btnAttackImage, attackNormalSprite),
+                useAlphaHitTest: true);
+        }
+        if (btnSpecial != null)
+        {
+            btnSpecial.onClick.AddListener(OnSpecialPressed);
+            AttachHover(btnSpecial.gameObject,
+                () => SetSprite(btnSpecialImage, specialSelectedSprite),
+                () => SetSprite(btnSpecialImage, specialNormalSprite),
+                useAlphaHitTest: true);
+        }
+        if (btnActBack != null) btnActBack.onClick.AddListener(OnBackToMain);
+
+        // ITEMS submenu buttons
+        if (btnItemsBack != null) btnItemsBack.onClick.AddListener(OnBackToMain);
+        if (btnItemPrev != null) btnItemPrev.onClick.AddListener(() => CycleItem(-1));
+        if (btnItemNext != null) btnItemNext.onClick.AddListener(() => CycleItem(1));
+
+        for (int i = 0; i < itemSlotButtons.Count; i++)
+        {
+            int slotIndex = i;
+            if (itemSlotButtons[i] != null)
+            {
+                itemSlotButtons[i].onClick.AddListener(() => OnItemSlotClicked(slotIndex));
+            }
+        }
+
+        // REST submenu buttons + hover sprite (full rect clickable since restClicked.png has cut-out letters)
+        if (btnRestConfirm != null)
+        {
+            btnRestConfirm.onClick.AddListener(OnRestConfirmed);
+            AttachHover(btnRestConfirm.gameObject,
+                () => SetSprite(btnRestConfirmImage, restConfirmHoverSprite),
+                () => SetSprite(btnRestConfirmImage, restConfirmNormalSprite),
+                useAlphaHitTest: false);
+        }
+        if (btnRestBack != null) btnRestBack.onClick.AddListener(OnBackToMain);
+
+        // Top right controls
+        if (btnTimeScale != null) btnTimeScale.onClick.AddListener(ToggleTimeScale);
+        if (btnPause != null) btnPause.onClick.AddListener(TogglePause);
+
+        // Party HUD card click selection
+        for (int i = 0; i < partyCardButtons.Count; i++)
+        {
+            int memberIndex = i;
+            if (partyCardButtons[i] != null)
+            {
+                partyCardButtons[i].onClick.AddListener(() =>
+                {
+                    if (battleManager != null)
+                        battleManager.SelectPartyMember(memberIndex);
+                });
+            }
+        }
+
+        // Win / Lose screen buttons (Back to Menu buttons intentionally have no function wired yet)
+        if (btnNextStage != null) btnNextStage.onClick.AddListener(OnNextStageClicked);
+        if (btnRestart != null) btnRestart.onClick.AddListener(OnRestartClicked);
+
+        // Pause screen buttons (Main Menu button intentionally has no function wired yet)
+        if (btnPauseResume != null) btnPauseResume.onClick.AddListener(TogglePause);
+        if (btnPauseRestart != null) btnPauseRestart.onClick.AddListener(OnRestartClicked);
+    }
+
+    void AttachHover(GameObject target, System.Action onEnter, System.Action onExit, bool useAlphaHitTest = false)
+    {
+        Image img = target.GetComponent<Image>();
+        if (img != null)
+        {
+            if (useAlphaHitTest && img.sprite != null && img.sprite.texture != null && img.sprite.texture.isReadable)
+                img.alphaHitTestMinimumThreshold = 0.1f;
+            else
+                img.alphaHitTestMinimumThreshold = 0f;
+        }
+
+        var notifier = target.GetComponent<UIHoverNotifier>();
+        if (notifier == null)
+            notifier = target.AddComponent<UIHoverNotifier>();
+
+        notifier.onEnter = onEnter;
+        notifier.onExit = onExit;
+    }
+
+    void SetSprite(Image targetImage, Sprite sprite)
+    {
+        if (targetImage != null && sprite != null)
+            targetImage.sprite = sprite;
+    }
+
+    // ========== MENU STATE TRANSITIONS ==========
+
+    public void ShowMainMenu()
+    {
+        currentMenuState = MenuState.MAIN;
+        SetSprite(btnActImage, actNormalSprite);
+        SetSprite(btnItemsImage, itemsNormalSprite);
+        SetSprite(btnRestImage, restMainNormalSprite);
+
+        SetPanelActive(mainMenuPanel, true);
+        SetPanelActive(actSubMenuPanel, false);
+        SetPanelActive(itemsSubMenuPanel, false);
+        SetPanelActive(restSubMenuPanel, false);
+    }
+
+    void OnActPressed()
+    {
+        PlayConfirmSFX();
+        currentMenuState = MenuState.ACT;
+        SetSprite(btnAttackImage, attackNormalSprite);
+        SetSprite(btnSpecialImage, specialNormalSprite);
+
+        SetPanelActive(mainMenuPanel, false);
+        SetPanelActive(actSubMenuPanel, true);
+        SetPanelActive(itemsSubMenuPanel, false);
+        SetPanelActive(restSubMenuPanel, false);
+    }
+
+    void OnItemsPressed()
+    {
+        PlayConfirmSFX();
+        currentMenuState = MenuState.ITEMS;
+        SetPanelActive(mainMenuPanel, false);
+        SetPanelActive(actSubMenuPanel, false);
+        SetPanelActive(itemsSubMenuPanel, true);
+        SetPanelActive(restSubMenuPanel, false);
+
+        RefreshItemList();
+    }
+
+    void OnRestPressed()
+    {
+        PlayConfirmSFX();
+        currentMenuState = MenuState.REST;
+        SetSprite(btnRestConfirmImage, restConfirmNormalSprite);
+
+        SetPanelActive(mainMenuPanel, false);
+        SetPanelActive(actSubMenuPanel, false);
+        SetPanelActive(itemsSubMenuPanel, false);
+        SetPanelActive(restSubMenuPanel, true);
+    }
+
+    public void OnBackToMain()
+    {
+        PlayBackSFX();
+        if (currentMenuState == MenuState.ITEMS && battleManager != null && battleManager.itemUIController != null)
+        {
+            battleManager.itemUIController.CloseItemMenu();
+        }
+        ShowMainMenu();
+    }
+
+    // ========== ITEMS CAROUSEL ==========
+
+    void RefreshItemList()
+    {
+        currentItems.Clear();
+        if (battleManager != null)
+        {
+            if (battleManager.healthPotion != null) currentItems.Add(battleManager.healthPotion);
+            if (battleManager.spElixir != null) currentItems.Add(battleManager.spElixir);
+            if (battleManager.atkBooster != null) currentItems.Add(battleManager.atkBooster);
+        }
+
+        if (selectedItemIndex >= currentItems.Count)
+            selectedItemIndex = 0;
+
+        UpdateItemUI();
+
+        if (battleManager != null && battleManager.itemUIController != null)
+        {
+            battleManager.itemUIController.OpenItemMenu(currentItems);
+        }
+    }
+
+    void CycleItem(int delta)
+    {
+        if (currentItems.Count == 0) return;
+        selectedItemIndex = (selectedItemIndex + delta + currentItems.Count) % currentItems.Count;
+        PlayMoveSFX();
+        UpdateItemUI();
+    }
+
+    void OnItemSlotClicked(int slotIndex)
+    {
+        if (currentItems.Count == 0) return;
+
+        // Center slot (1) uses the currently selected item; left (0) & right (2) cycle the carousel
+        if (slotIndex == 1)
+        {
+            UseCurrentItem();
+            return;
+        }
+
+        CycleItem(slotIndex == 0 ? -1 : 1);
+    }
+
+    void UseCurrentItem()
+    {
+        if (battleManager == null || currentItems.Count == 0) return;
+        Item item = currentItems[selectedItemIndex];
+        if (item != null && item.count > 0)
+        {
+            if (battleManager.itemUIController != null)
+                battleManager.itemUIController.CloseItemMenu();
+            battleManager.UseSelectedItem(item);
+            ShowMainMenu();
+        }
+        else
+        {
+            UpdateItemUI();
+        }
+    }
+
+    void UpdateItemUI()
+    {
+        if (currentItems.Count == 0)
+        {
+            if (itemNameText != null) itemNameText.text = "EMPTY";
+            if (itemSlotIconImages != null)
+            {
+                foreach (var img in itemSlotIconImages)
+                {
+                    if (img != null) img.enabled = false;
+                }
+            }
+            return;
+        }
+
+        Item centerItem = currentItems[selectedItemIndex];
+        if (itemNameText != null)
+            itemNameText.text = $"{centerItem.name.ToUpper()} x{centerItem.count}";
+
+        // Slot 0 = previous item, Slot 1 = selected (center) item, Slot 2 = next item
+        int[] offsets = { -1, 0, 1 };
+        for (int s = 0; s < itemSlotIconImages.Count && s < offsets.Length; s++)
+        {
+            Image slotIcon = itemSlotIconImages[s];
+            if (slotIcon == null) continue;
+
+            int itemIdx = (selectedItemIndex + offsets[s] + currentItems.Count) % currentItems.Count;
+            Item slotItem = currentItems[itemIdx];
+
+            if (slotItem != null && slotItem.icon != null)
+            {
+                slotIcon.sprite = slotItem.icon;
+                slotIcon.enabled = true;
+                bool isCenter = (s == 1);
+                float alpha = slotItem.count > 0 ? (isCenter ? 1f : 0.72f) : 0.30f;
+                slotIcon.color = new Color(1f, 1f, 1f, alpha);
+            }
+            else
+            {
+                slotIcon.enabled = false;
+            }
+        }
+    }
+
+    // ========== ACTION HANDLERS ==========
+
+    void OnAttackPressed()
+    {
+        PlayConfirmSFX();
+        if (battleManager != null)
+            battleManager.OnAttackButton();
+    }
+
+    void OnSpecialPressed()
+    {
+        PlayConfirmSFX();
+        if (battleManager != null)
+            battleManager.OnSkillButton();
+    }
+
+    void OnRestConfirmed()
+    {
+        PlayConfirmSFX();
+        if (battleManager != null)
+            battleManager.OnHealButton();
+    }
+
+    void PlayConfirmSFX()
+    {
+        if (battleManager != null && battleManager.sfxController != null)
+            battleManager.sfxController.PlayUIConfirm();
+    }
+
+    void PlayBackSFX()
+    {
+        if (battleManager != null && battleManager.sfxController != null)
+            battleManager.sfxController.PlayUIBack();
+    }
+
+    void PlayMoveSFX()
+    {
+        if (battleManager != null && battleManager.sfxController != null)
+            battleManager.sfxController.PlayUIMove();
+    }
+
+    // ========== TOP BAR ==========
+
+    public void UpdateBossHUD(string bossName, int currentHp, int maxHp)
+    {
+        if (bossNameText != null)
+            bossNameText.text = string.IsNullOrEmpty(bossName) ? "BOSS" : bossName.ToUpper();
+        if (bossHpText != null)
+            bossHpText.text = $"{currentHp}/{maxHp}";
+        if (bossHpSlider != null)
+        {
+            // Ensure Fill Image uses Simple type when sprite is null so Slider resizes anchorMax.x properly
+            if (bossHpSlider.fillRect != null)
+            {
+                Image fillImg = bossHpSlider.fillRect.GetComponent<Image>();
+                if (fillImg != null && fillImg.sprite == null && fillImg.type != Image.Type.Simple)
+                    fillImg.type = Image.Type.Simple;
+            }
+            bossHpSlider.minValue = 0;
+            bossHpSlider.maxValue = maxHp;
+            bossHpSlider.value = currentHp;
+        }
+    }
+
+    // ========== TIME CONTROLS ==========
+
+    void ToggleTimeScale()
+    {
+        PlayMoveSFX();
+        currentTimeScale = (currentTimeScale <= 1f) ? 2f : 1f;
+        Time.timeScale = isPaused ? 0f : currentTimeScale;
+        UpdateTimeScaleVisual();
+    }
+
+    void UpdateTimeScaleVisual()
+    {
+        bool is2x = currentTimeScale >= 2f;
+        if (timeScaleImage != null)
+        {
+            Sprite target = is2x ? timeScale2xSprite : timeScale1xSprite;
+            if (target != null) timeScaleImage.sprite = target;
+        }
+        if (timeScaleText != null)
+            timeScaleText.text = is2x ? "2X" : "1X";
+    }
+
+    void TogglePause()
+    {
+        isPaused = !isPaused;
+        if (isPaused) PlayConfirmSFX(); else PlayBackSFX();
+        Time.timeScale = isPaused ? 0f : currentTimeScale;
+
+        SetPanelActive(pauseScreenPanel, isPaused);
+
+        if (pauseLabelText != null)
+            pauseLabelText.text = isPaused ? "PLAY" : "PAUSE";
+    }
+
+    // ========== RESULT SCREENS (WIN / LOSE) ==========
+
+    public void ShowWinScreen(string defeatedBossName, bool hasNextStage = true)
+    {
+        DisableMenu();
+        SetPanelActive(pauseScreenPanel, false);
+        SetPanelActive(loseScreenPanel, false);
+        SetPanelActive(winScreenPanel, true);
+
+        if (winSubtitleText != null)
+        {
+            string bossLabel = string.IsNullOrEmpty(defeatedBossName) ? "BOSS" : defeatedBossName.ToUpper();
+            winSubtitleText.text = hasNextStage
+                ? $"{bossLabel} DEFEATED!"
+                : $"{bossLabel} DEFEATED! ALL STAGES CLEARED!";
+        }
+
+        if (btnNextStage != null)
+            btnNextStage.gameObject.SetActive(hasNextStage);
+    }
+
+    public void ShowLoseScreen(string reason = "ALL PARTY MEMBERS DOWNED")
+    {
+        DisableMenu();
+        SetPanelActive(pauseScreenPanel, false);
+        SetPanelActive(winScreenPanel, false);
+        SetPanelActive(loseScreenPanel, true);
+
+        if (loseSubtitleText != null && !string.IsNullOrEmpty(reason))
+            loseSubtitleText.text = reason;
+    }
+
+    public void HideResultScreens()
+    {
+        SetPanelActive(winScreenPanel, false);
+        SetPanelActive(loseScreenPanel, false);
+        SetPanelActive(pauseScreenPanel, false);
+    }
+
+    void OnNextStageClicked()
+    {
+        ResetTimeScale();
+        HideResultScreens();
+        if (battleManager != null)
+            battleManager.OnNextStageButton();
+    }
+
+    void OnRestartClicked()
+    {
+        ResetTimeScale();
+        HideResultScreens();
+        if (battleManager != null)
+            battleManager.OnRestartButton();
+    }
+
+    void OnBackToMenuClicked()
+    {
+        ResetTimeScale();
+        if (battleManager != null)
+            battleManager.OnBackToMenuButton();
+    }
+
+    void ResetTimeScale()
+    {
+        isPaused = false;
+        currentTimeScale = 1f;
+        Time.timeScale = 1f;
+        UpdateTimeScaleVisual();
+        if (pauseLabelText != null)
+            pauseLabelText.text = "PAUSE";
+    }
+
+    // ========== HELPERS ==========
+
+    void SetPanelActive(GameObject panel, bool active)
+    {
+        if (panel != null)
+            panel.SetActive(active);
+    }
+
+    public void EnableMenu()
+    {
+        menuEnabled = true;
+        ShowMainMenu();
+    }
+
+    public void DisableMenu()
+    {
+        menuEnabled = false;
+        SetPanelActive(mainMenuPanel, false);
+        SetPanelActive(actSubMenuPanel, false);
+        SetPanelActive(itemsSubMenuPanel, false);
+        SetPanelActive(restSubMenuPanel, false);
+    }
+
+    public bool IsMenuEnabled() => menuEnabled;
+}
