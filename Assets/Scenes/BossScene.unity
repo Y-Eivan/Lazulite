@@ -239,54 +239,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: VNExploreCanvas
       objectReference: {fileID: 0}
-    - target: {fileID: 5646528547994121991, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5646528547994121991, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5646528547994121991, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5646528547994121991, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7172835706177493856, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7172835706177493856, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7172835706177493856, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7172835706177493856, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7658287523833884885, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7658287523833884885, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7658287523833884885, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7658287523833884885, guid: 3eb14964ec021694c8693381180900c4, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public class MainMenuController : MonoBehaviour
 {
-    [SerializeField] string explorationScene = "ExplorationScene";
+    [SerializeField] string explorationScene = GameSession.MapScene; // first scene of a new run
     [SerializeField] Button newGameButton;
     [SerializeField] Button exitButton;
     [SerializeField] TMP_Text statusText;
@@ -17,7 +17,7 @@ public class MainMenuController : MonoBehaviour
         if (starting) return;
         if (!Application.CanStreamedLevelBeLoaded(explorationScene))
         {
-            statusText.text = "The exploration scene is missing from the build scene list.";
+            statusText.text = "The map scene is missing from the build scene list.";
             Debug.LogError(statusText.text);
             return;
         }

@@ -6,7 +6,7 @@ public class BattleFlowController : MonoBehaviour
     void Start()
     {
         if (!GameSession.GetOrCreate().BeginStage("BattleScene"))
-            SceneManager.LoadScene("ExplorationScene");
+            SceneManager.LoadScene(GameSession.MapScene);
     }
 
     // Call this from the real combat system when the player wins.
@@ -19,6 +19,6 @@ public class BattleFlowController : MonoBehaviour
     public void ReturnWithoutVictory()
     {
         GameSession.GetOrCreate().CancelStage("BattleScene");
-        SceneManager.LoadScene("ExplorationScene");
+        SceneManager.LoadScene(GameSession.MapScene);
     }
 }

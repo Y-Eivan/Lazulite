@@ -708,7 +708,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2fce6592d8844ac8980bb7c9948f4d4a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RestController
   vnCanvas: {fileID: 2000000002}
   restJson: {fileID: 4900000, guid: 0aefcbb1c3fa4cbeb829cadc53e87081, type: 3}

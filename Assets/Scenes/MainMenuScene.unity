@@ -992,7 +992,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a859bc998895494ab2443677a5d83929, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
-  explorationScene: ExplorationScene
+  explorationScene: MapScene
   newGameButton: {fileID: 10174}
   exitButton: {fileID: 10294}
   statusText: {fileID: 10333}
@@ -1016,6 +1016,7 @@ MonoBehaviour:
   rollDegrees: 0.2
   zoom: 1.045
   smoothing: 8
+  settleThreshold: 0.0005
   depthLayers:
   - target: {fileID: 10051}
     extraMovement: {x: 0, y: 0}

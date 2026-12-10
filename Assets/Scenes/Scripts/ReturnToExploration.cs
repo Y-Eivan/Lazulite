@@ -5,6 +5,6 @@ public class ReturnToExploration : MonoBehaviour
 {
     public void GoBack()
     {
-        SceneManager.LoadScene("ExplorationScene");
+        SceneManager.LoadScene(GameSession.MapScene);
     }
 }

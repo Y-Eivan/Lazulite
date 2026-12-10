@@ -9,17 +9,24 @@ using UnityEngine.InputSystem;
 
 public class SharedGameHUD : MonoBehaviour
 {
-    [Header("Bar and dropdown")]
+    [Header("Top bar (Hide, Log | Skip, Auto)")]
     [SerializeField] GameObject topBar;
-    [SerializeField] GameObject dropdown;
     [SerializeField] Button autoButton;
     [SerializeField] Button skipButton;
-    [SerializeField] TMP_Text autoLabel;
-    [SerializeField] TMP_Text skipLabel;
+    [Tooltip("Shown under the Auto button while Auto is on.")]
+    [SerializeField] GameObject autoActiveMark;
+    [Tooltip("Shown under the Skip button while Skip is on.")]
+    [SerializeField] GameObject skipActiveMark;
     [SerializeField] GameObject hiddenRestoreLayer;
     [SerializeField] TMP_Text hideHintText;
     [Min(0f)] [SerializeField] float hintHoldSeconds = 2f;
     [Min(0.1f)] [SerializeField] float hintFadeSeconds = 1f;
+
+    [Header("Pause screen (P / Esc / gamepad Start)")]
+    [SerializeField] GameObject pauseLayer;
+    [SerializeField] GameObject[] partySlots;
+    [SerializeField] TMP_Text[] partyNames;
+    [SerializeField] TMP_Text partyEmptyText;
 
     [Header("Panels")]
     [SerializeField] GameObject modal;
@@ -27,17 +34,31 @@ public class SharedGameHUD : MonoBehaviour
     [SerializeField] TMP_Text modalBody;
     [SerializeField] RectTransform scrollViewport;
     [SerializeField] RectTransform scrollArea;
-    [SerializeField] GameObject settingsActions;
-    [SerializeField] Slider volumeSlider;
-    [SerializeField] Slider textSpeedSlider;
-    [SerializeField] TMP_Text volumeValueLabel;
-    [SerializeField] TMP_Text textSpeedValueLabel;
+    [SerializeField] Scrollbar scrollbar;
+    [Tooltip("White strip behind the panel; its two words change per panel (e.g. DIALOGUE / LOG).")]
+    [SerializeField] GameObject band;
+    [SerializeField] TMP_Text bandLeftText;
+    [SerializeField] TMP_Text bandRightText;
+    [SerializeField] TMP_Text watermarkText;
     [SerializeField] GameObject confirmReturnButton;
+    [Tooltip("Full-screen Settings page (Prefabs/SettingsPage.prefab).")]
+    [SerializeField] SettingsPageUI settingsPage;
     [SerializeField] LoadingScreenUI loadingScreenPrefab;
 
     [Header("Dialogue pacing")]
     [Min(0.1f)] [SerializeField] float autoDelay = 1.2f;
     [Min(0.05f)] [SerializeField] float skipDelay = 0.12f;
+
+    // Words on the white strip and the faint watermark, per panel.
+    readonly struct PanelWords
+    {
+        public readonly string left, right, watermark;
+        public PanelWords(string left, string right, string watermark)
+        { this.left = left; this.right = right; this.watermark = watermark; }
+    }
+    static readonly PanelWords LogWords = new PanelWords("DIALOGUE", "LOG", "LOGS");
+    static readonly PanelWords PartyBagWords = new PanelWords("PARTY", "BAG", "PARTY");
+    static readonly PanelWords ReturnWords = new PanelWords("RETURN", "TITLE", "EXIT");
 
     VNDialogueUI vnUI;
     ExplorationUI hub;
@@ -51,13 +72,16 @@ public class SharedGameHUD : MonoBehaviour
     readonly VNPlaybackPacing playback = new VNPlaybackPacing();
     bool hidden;
     bool restoring;
-    bool settingsDirty;
     float hiddenSeconds;
     Color hintColor;
     Coroutine restoreRoutine;
     float dialogueAlpha;
     float choicesAlpha;
     bool dialogueInteractable, dialogueRaycasts, choicesInteractable, choicesRaycasts;
+
+    bool Paused => pauseLayer != null && pauseLayer.activeSelf;
+    bool PanelOpen => modal.activeSelf;
+    bool SettingsOpen => settingsPage != null && settingsPage.IsOpen;
 
     void Awake()
     {
@@ -84,7 +108,7 @@ public class SharedGameHUD : MonoBehaviour
         if (dialoguePanel != null) dialogueGroup = GetGroup(dialoguePanel);
         if (choices != null) choicesGroup = GetGroup(choices);
 
-        dropdown.SetActive(false);
+        if (pauseLayer != null) pauseLayer.SetActive(false);
         modal.SetActive(false);
         hiddenRestoreLayer.SetActive(false);
         hintColor = hideHintText.color;
@@ -96,16 +120,14 @@ public class SharedGameHUD : MonoBehaviour
         scroll.horizontal = false;
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 30f;
+        if (scrollbar != null)
+        {
+            scroll.verticalScrollbar = scrollbar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+        }
         modalBody.richText = false;
-        float volume = Mathf.Clamp01(PlayerPrefs.GetFloat("Lazulite.Volume", 1f));
-        AudioListener.volume = volume;
-        if (writer != null)
-            writer.cps = Mathf.Clamp(PlayerPrefs.GetFloat("Lazulite.TextSpeed", writer.cps), 5f, 120f);
-        volumeSlider.SetValueWithoutNotify(volume);
-        textSpeedSlider.SetValueWithoutNotify(writer != null ? writer.cps : 40f);
-        volumeSlider.onValueChanged.AddListener(SetVolume);
-        textSpeedSlider.onValueChanged.AddListener(SetTextSpeed);
-        UpdateSettingsLabels();
+        if (settingsPage != null) settingsPage.gameObject.SetActive(false);
     }
 
     static CanvasGroup GetGroup(GameObject target)
@@ -133,20 +155,28 @@ public class SharedGameHUD : MonoBehaviour
             color.a *= 1f - Mathf.Clamp01((hiddenSeconds - hintHoldSeconds) / Mathf.Max(0.1f, hintFadeSeconds));
             hideHintText.color = color;
         }
+
         if (PressedBack())
         {
             if (hidden) ShowUI();
-            else if (modal.activeSelf) ClosePanel();
-            else ToggleMenu();
+            else if (SettingsOpen) settingsPage.Back();
+            else if (PanelOpen) ClosePanel();
+            else TogglePause();
         }
-        bool available = CanAdvance && !hidden && !modal.activeSelf;
-        autoButton.interactable = !hidden && !modal.activeSelf && (CanAdvance || playback.AutoEnabled);
-        skipButton.interactable = available;
-        VNPlaybackAction action = playback.Tick(CanAdvance, AtChoices,
-            hidden || restoring || modal.activeSelf || dropdown.activeSelf,
+        else if (PressedPause() && !hidden && !restoring)
+        {
+            if (SettingsOpen) settingsPage.Close();
+            if (PanelOpen) ClosePanel();
+            TogglePause();
+        }
+
+        bool blocked = hidden || restoring || PanelOpen || Paused || SettingsOpen;
+        autoButton.interactable = !blocked && (CanAdvance || playback.AutoEnabled);
+        skipButton.interactable = !blocked && (CanAdvance || playback.SkipEnabled);
+        VNPlaybackAction action = playback.Tick(CanAdvance, AtChoices, blocked,
             writer != null && writer.IsTyping, Time.unscaledDeltaTime, autoDelay, skipDelay);
-        autoLabel.text = playback.AutoEnabled ? "Auto: ON" : "Auto: OFF";
-        skipLabel.text = playback.SkipEnabled ? "Skip: ON" : "Skip";
+        if (autoActiveMark != null) autoActiveMark.SetActive(playback.AutoEnabled);
+        if (skipActiveMark != null) skipActiveMark.SetActive(playback.SkipEnabled);
         if (action == VNPlaybackAction.FinishTyping && writer != null) writer.FinishTyping();
         else if (action == VNPlaybackAction.Advance) advance.onClick.Invoke();
     }
@@ -163,32 +193,74 @@ public class SharedGameHUD : MonoBehaviour
 #endif
     }
 
-    public void ToggleMenu() { dropdown.SetActive(!dropdown.activeSelf); playback.ResetWait(); }
-    public void CloseMenu() { dropdown.SetActive(false); playback.ResetWait(); }
-    public void ToggleAuto()
+    static bool PressedPause()
     {
-        playback.ToggleAuto(CanAdvance);
-        CloseMenu();
-    }
-    public void ToggleSkip()
-    {
-        playback.ToggleSkip(CanAdvance);
-        CloseMenu();
+#if ENABLE_INPUT_SYSTEM
+        return (Keyboard.current != null && Keyboard.current.pKey.wasPressedThisFrame) ||
+            (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        return Input.GetKeyDown(KeyCode.P);
+#else
+        return false;
+#endif
     }
 
-    public void OpenParty()
+    // ---- Top bar ----
+
+    public void ToggleAuto() { playback.ToggleAuto(CanAdvance); }
+    public void ToggleSkip() { playback.ToggleSkip(CanAdvance); }
+
+    // ---- Pause screen ----
+
+    public void TogglePause() { if (Paused) ClosePause(); else OpenPause(); }
+
+    public void OpenPause()
+    {
+        if (pauseLayer == null || hidden) return;
+        RefreshPartySlots();
+        pauseLayer.SetActive(true);
+        playback.ResetWait();
+    }
+
+    public void ClosePause()
+    {
+        if (pauseLayer == null) return;
+        if (SettingsOpen) settingsPage.Close();
+        if (PanelOpen) ClosePanel();
+        pauseLayer.SetActive(false);
+        playback.ResetWait();
+    }
+
+    void RefreshPartySlots()
+    {
+        if (partySlots == null) return;
+        List<string> ids = GameSession.GetOrCreate().characterIds;
+        int shown = 0;
+        for (int i = 0; i < partySlots.Length; i++)
+        {
+            bool used = ids != null && i < ids.Count && !string.IsNullOrWhiteSpace(ids[i]);
+            if (partySlots[i] != null) partySlots[i].SetActive(used);
+            if (used)
+            {
+                shown++;
+                if (partyNames != null && i < partyNames.Length && partyNames[i] != null)
+                    partyNames[i].text = ids[i].ToUpperInvariant();
+            }
+        }
+        if (partyEmptyText != null) partyEmptyText.gameObject.SetActive(shown == 0);
+    }
+
+    public void OpenPartyBag()
     {
         GameSession session = GameSession.GetOrCreate();
-        OpenPanel("Party", ListOwned(session.characterIds, "No party members yet."));
+        string body = "Party\n" + ListOwned(session.characterIds, "No party members yet.") +
+            "\nBag\nGold: " + session.gold + "\n" + ListOwned(session.itemIds, "Your bag is empty.");
+        OpenPanel("Party / Bag", body, PartyBagWords);
     }
-    public void OpenBag()
-    {
-        GameSession session = GameSession.GetOrCreate();
-        OpenPanel("Bag", "Gold: " + session.gold + "\n\n" + ListOwned(session.itemIds, "Your bag is empty."));
-    }
+
     static string ListOwned(List<string> ids, string empty)
     {
-        if (ids == null || ids.Count == 0) return empty;
+        if (ids == null || ids.Count == 0) return empty + "\n";
         var counts = new Dictionary<string, int>();
         foreach (string id in ids)
         {
@@ -198,19 +270,19 @@ public class SharedGameHUD : MonoBehaviour
         var text = new StringBuilder();
         foreach (var entry in counts)
             text.AppendLine(entry.Key + (entry.Value > 1 ? " x" + entry.Value : ""));
-        return text.Length == 0 ? empty : text.ToString();
+        return text.Length == 0 ? empty + "\n" : text.ToString();
     }
-    public void OpenLogs() { OpenPanel("Dialogue Log", VNDialogueHistory.ReadStyled(), bottom: true, richText: true); }
 
-    void OpenPanel(string title, string body, bool bottom = false, bool richText = false)
+    // ---- Shared panel (Log, Party/Bag, Settings, confirmations) ----
+
+    public void OpenLogs() { OpenPanel("Dialogue Log", VNDialogueHistory.ReadStyled(), LogWords, bottom: true, richText: true); }
+
+    void OpenPanel(string title, string body, PanelWords? words = null, bool bottom = false, bool richText = false)
     {
-        SaveSettingsIfNeeded();
-        CloseMenu();
         modal.SetActive(true);
-        settingsActions.SetActive(false);
         scrollArea.gameObject.SetActive(true);
         confirmReturnButton.SetActive(false);
-        modalTitle.text = title;
+        ApplyWords(title, words);
         modalBody.richText = richText;
         modalBody.text = body;
         Canvas.ForceUpdateCanvases();
@@ -220,7 +292,24 @@ public class SharedGameHUD : MonoBehaviour
         scroll.verticalNormalizedPosition = bottom ? 0f : 1f;
         playback.ResetWait();
     }
-    public void ClosePanel() { SaveSettingsIfNeeded(); modal.SetActive(false); playback.ResetWait(); }
+
+    void ApplyWords(string title, PanelWords? words)
+    {
+        bool hasWords = words.HasValue && band != null;
+        // The strip already names the panel, so the plain title is only used without it.
+        modalTitle.gameObject.SetActive(!hasWords);
+        modalTitle.text = title;
+        if (band != null) band.SetActive(hasWords);
+        if (watermarkText != null) watermarkText.gameObject.SetActive(hasWords);
+        if (!hasWords) return;
+        if (bandLeftText != null) bandLeftText.text = words.Value.left;
+        if (bandRightText != null) bandRightText.text = words.Value.right;
+        if (watermarkText != null) watermarkText.text = words.Value.watermark;
+    }
+
+    public void ClosePanel() { modal.SetActive(false); playback.ResetWait(); }
+
+    // ---- Hide UI ----
 
     public void HideUI()
     {
@@ -228,8 +317,9 @@ public class SharedGameHUD : MonoBehaviour
         if (restoreRoutine != null) StopCoroutine(restoreRoutine);
         restoreRoutine = null;
         restoring = false;
-        CloseMenu();
+        if (SettingsOpen) settingsPage.Close();
         ClosePanel();
+        if (Paused) pauseLayer.SetActive(false);
         hidden = true;
         hiddenSeconds = 0f;
         hideHintText.color = hintColor;
@@ -254,6 +344,7 @@ public class SharedGameHUD : MonoBehaviour
         topBar.SetActive(false);
         hiddenRestoreLayer.SetActive(true);
     }
+
     public void ShowUI()
     {
         if (!hidden) return;
@@ -302,44 +393,21 @@ public class SharedGameHUD : MonoBehaviour
 #endif
     }
 
+    // ---- Settings (full-screen page) ----
+
     public void OpenSettings()
     {
-        OpenPanel("Settings", "");
-        scrollArea.gameObject.SetActive(false);
-        volumeSlider.SetValueWithoutNotify(AudioListener.volume);
-        textSpeedSlider.SetValueWithoutNotify(writer != null ? writer.cps : 40f);
-        UpdateSettingsLabels();
-        settingsActions.SetActive(true);
+        if (settingsPage == null) return;
+        ClosePanel();
+        settingsPage.Open();
+        playback.ResetWait();
     }
-    void UpdateSettingsLabels()
-    {
-        volumeValueLabel.text = Mathf.RoundToInt(volumeSlider.value * 100f) + "%";
-        textSpeedValueLabel.text = Mathf.RoundToInt(textSpeedSlider.value) + " chars/sec";
-    }
-    void SetVolume(float value)
-    {
-        AudioListener.volume = Mathf.Clamp01(value);
-        PlayerPrefs.SetFloat("Lazulite.Volume", AudioListener.volume);
-        settingsDirty = true;
-        UpdateSettingsLabels();
-    }
-    void SetTextSpeed(float value)
-    {
-        if (writer == null) return;
-        writer.cps = Mathf.Clamp(Mathf.Round(value), 5f, 120f);
-        PlayerPrefs.SetFloat("Lazulite.TextSpeed", writer.cps);
-        settingsDirty = true;
-        UpdateSettingsLabels();
-    }
-    void SaveSettingsIfNeeded()
-    {
-        if (!settingsDirty) return;
-        PlayerPrefs.Save();
-        settingsDirty = false;
-    }
+
+    // ---- Return to main menu ----
+
     public void AskReturnToMenu()
     {
-        OpenPanel("Return to Main Menu?", "This run has not been saved.\n\nReturn to the main menu?");
+        OpenPanel("Return to Main Menu?", "This run has not been saved.\n\nReturn to the main menu?", ReturnWords);
         confirmReturnButton.SetActive(true);
     }
     public void ReturnToMenu()
@@ -355,7 +423,6 @@ public class SharedGameHUD : MonoBehaviour
     }
     void OnDestroy()
     {
-        SaveSettingsIfNeeded();
         if (vnUI != null) vnUI.DialogueLineShown -= OnLineShown;
         if (hub != null) hub.DialogueLineShown -= OnLineShown;
     }

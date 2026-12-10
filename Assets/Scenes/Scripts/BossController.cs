@@ -10,7 +10,7 @@ public class BossController : MonoBehaviour
         GameSession session = GameSession.GetOrCreate();
         if (!session.BeginStage("BossScene"))
         {
-            SceneManager.LoadScene("ExplorationScene");
+            SceneManager.LoadScene(GameSession.MapScene);
             return;
         }
 
@@ -34,6 +34,6 @@ public class BossController : MonoBehaviour
     public void ReturnWithoutVictory()
     {
         GameSession.GetOrCreate().CancelStage("BossScene");
-        SceneManager.LoadScene("ExplorationScene");
+        SceneManager.LoadScene(GameSession.MapScene);
     }
 }

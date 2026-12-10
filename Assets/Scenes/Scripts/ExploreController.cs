@@ -18,7 +18,7 @@ public class ExploreController : MonoBehaviour
     {
         if (!GameSession.GetOrCreate().BeginStage("ExploreScene"))
         {
-            SceneManager.LoadScene("ExplorationScene");
+            SceneManager.LoadScene(GameSession.MapScene);
             return;
         }
         if (vnUI == null)
@@ -46,7 +46,8 @@ public class ExploreController : MonoBehaviour
         foreach (EncounterData encounter in encounters)
             totalWeight += encounter.weight;
 
-        double roll = UnityEngine.Random.value * totalWeight;
+        // Seeded: the same run seed and node always pick the same event.
+        double roll = GameSession.GetOrCreate().NodeRandom(RunRandom.EventPickSalt).NextDouble() * totalWeight;
         foreach (EncounterData encounter in encounters)
         {
             roll -= encounter.weight;
@@ -68,9 +69,10 @@ public class ExploreController : MonoBehaviour
     void ShowChoices()
     {
         vnUI.BeginChoices("What will you do?");
-        foreach (EncounterChoice choice in selected.choices)
+        for (int i = 0; i < selected.choices.Length; i++)
         {
-            EncounterChoice currentChoice = choice;
+            EncounterChoice currentChoice = selected.choices[i];
+            int choiceIndex = i;
             AddButton(currentChoice.label, () =>
             {
                 if (currentChoice.kind == "puzzle") ShowPuzzle(currentChoice.puzzle);
@@ -78,13 +80,17 @@ public class ExploreController : MonoBehaviour
                 {
                     EncounterChance chance = currentChoice.chance;
                     bool succeeded = chance.successRate >= 1f ||
-                        (chance.successRate > 0f && UnityEngine.Random.value < chance.successRate);
+                        (chance.successRate > 0f && ChanceRoll(choiceIndex) < chance.successRate);
                     ShowResult(succeeded ? chance.successResult : chance.failureResult);
                 }
                 else ShowResult(currentChoice.result);
             });
         }
     }
+
+    // Seeded per node and choice: reloading and picking the same choice gives the same result.
+    static double ChanceRoll(int choiceIndex) =>
+        GameSession.GetOrCreate().NodeRandom(RunRandom.ChanceSalt, choiceIndex).NextDouble();
 
     void ShowPuzzle(EncounterPuzzle puzzle)
     {
@@ -119,7 +125,7 @@ public class ExploreController : MonoBehaviour
             if (lastLine)
             {
                 GameSession.GetOrCreate().CompleteStage("ExploreScene");
-                SceneManager.LoadScene("ExplorationScene");
+                SceneManager.LoadScene(GameSession.MapScene);
             }
             else
             {
@@ -162,7 +168,7 @@ public class ExploreController : MonoBehaviour
         GameSession.GetOrCreate().CancelStage("ExploreScene");
         vnUI.speakerText.text = "Explore";
         ShowDialogue("Encounter data error:\n" + error,
-            () => SceneManager.LoadScene("ExplorationScene"));
+            () => SceneManager.LoadScene(GameSession.MapScene));
     }
 
     void ShowDialogue(string text, UnityAction next)

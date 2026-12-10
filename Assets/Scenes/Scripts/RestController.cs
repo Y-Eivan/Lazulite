@@ -17,7 +17,7 @@ public class RestController : MonoBehaviour
     {
         if (!GameSession.GetOrCreate().BeginStage("RestScene"))
         {
-            SceneManager.LoadScene("ExplorationScene");
+            SceneManager.LoadScene(GameSession.MapScene);
             return;
         }
         if (vnCanvas == null)
@@ -124,9 +124,11 @@ public class RestController : MonoBehaviour
     void GoBack()
     {
         GameSession session = GameSession.GetOrCreate();
-        if (selectedChoice != null && selectedChoice.id != "leave") session.CompleteStage("RestScene");
+        // Any choice, including leaving without resting, uses up the node so the map moves on.
+        // Only a data error (no choice made) cancels it.
+        if (selectedChoice != null) session.CompleteStage("RestScene");
         else session.CancelStage("RestScene");
-        SceneManager.LoadScene("ExplorationScene");
+        SceneManager.LoadScene(GameSession.MapScene);
     }
 
     [Serializable]

@@ -1,5 +1,70 @@
 # Lazulite progress
 
+## Chapter map (placeholder art) + run seed - 3 December 2026
+
+- New Game now goes to `MapScene`, a full-screen Slay the Spire style map that replaces the ExplorationScene hub's random 2-3 buttons. Every node scene (Explore, Rest, Loot, Battle, Boss) returns to `GameSession.MapScene`. ExplorationScene/ExplorationUI are no longer used but were left in place.
+- Built by the one-off menu **Lazulite > Build Map Scene** (`Scripts/Editor/MapSceneBuilder.cs`): creates `MapScene.unity`, `Prefabs/MapNode.prefab`, adds MapScene to the build list after MainMenuScene and points the main menu's New Game at it. Placeholder sprites are in `Assets/Scenes/Assets/UI/Map/Placeholder` (slanted tile, label bar, arrows, bottom fade).
+- **Run seed:** `GameSession.runSeed` (random 1-999,999,999 per new run, shown bottom-left on the map). `RunRandom` mixes it with chapter/node/choice numbers, so the same seed gives the same map, the same event in each node (`ExploreController` weighted pick) and the same chance-roll result per choice; reloading can't reroll. To repeat a run, set **Test Seed** on the MapView object.
+- **Generator** (`ChapterMap.cs`, settings on MapView): 7 columns including the boss, 4 rows, 3 paths walked from column 1, each step straight or one row up/down, never crossing a line. Rules: 2+ starting nodes; column 1 Fight/Event only; no Loot in column 1; no Rest before column 3; the column before the boss is always Rest (and the one before that can't be); no Rest-Rest or Loot-Loot in a row; nodes branching from the same node try to be different types. Weights Fight 45 / Event 35 / Rest 10 / Loot 10. Tested on 5,000 seeds: no rule failures, 9-19 nodes per map (about 14.5).
+- **Map screen** (`MapView`, `MapNodeView`): nodes drawn left to right with seeded jitter and plain lines (dark = travelled, bright blue = open now, faint = ahead/past). States follow the Figma mock: blue = ahead (faded until reachable), enterable nodes grow (x1.12) and tilt 6 degrees right on hover/keyboard select (no idle animation; tune Hover on MapNode.prefab), dark CLEAR/CLEARED for finished nodes, CLEAR/DEFEATED for won fights, faded = skipped, glowing DANGER/EXTREME THREAT = boss, YOU'RE HERE above the current node. Corner arrows, drag and mouse wheel scroll the map. Leaving a Rest without resting still uses up the node (fixed 3 December: it used to cancel, and since the column before the boss is always Rest the player could never reach the boss). Only a node that fails to load or has a data error is cancelled, leaving the player at the same spot. A battle reward that couldn't load shows as REWARD/CLAIM on that node.
+- **Figma map art (3 December):** imported to `Assets/Scenes/Assets/UI/Map` at 200 pixels per unit, so the 2x exports show at 1x size: `tileBlue`, `tileDanger` (boss pentagon), `tileDefeated` (broken CLE/AR tile, text baked in), `labelBarDark`, `labelBarBlue` (boss), `dangerGlow`, `dangerIcon` + `dangerMark` (white warning shape and blue "!"), `youAreHereArrow`, `arrowLeft`/`arrowRight` (box and underline baked in). Applied by the one-off menu **Lazulite > Apply Map Art** (`Scripts/Editor/MapArtApplier.cs`), which edits MapNode.prefab and MapScene in place.
+- `tileCleared.png` was **not exported**: it is a stand-in made from `tileBlue` with the top face recoloured ink (#2C2C2C), matching the mock's dark CLEAR tile. Ask the art team for the real one and overwrite the file with the same name.
+- Swapping art later: tile/bar sprites in MapView's Art section (empty = tinted placeholder), per-type tile overrides in Node Looks, the tile/bar/warning layout in MapNode.prefab, `lineSprite` for a patterned line. Node text (EVENT, FIGHT...) is live text, not baked into the tiles.
+- Not done yet: hidden "?" nodes; no pause/settings/Party on the map screen (SharedGameHUD lives in the VN canvases); Rest/Loot/Boss content is still fixed text; the map isn't saved to disk (Save/Continue doesn't exist yet - the seed plus visited node list is all it will need).
+
+## Settings page - 3 December 2026
+
+- Settings is now a full-screen page (`Prefabs/SettingsPage.prefab`, script `SettingsPageUI`) opened from the pause screen's Settings square, built from the Figma exports in `Assets/Scenes/Assets/UI/Settings` (row frames with baked ghost names, gear, slider track/knob, dropdown field/arrow, scrollbar track/handle, background).
+- Rows: AUDIO (Master, Music, SFX volume, shown as 000-100), VIDEO (Fullscreen: Fullscreen/Borderless/Windowed, Resolution, V-Sync On/Off). Header has a Close (X) button; Esc closes an open dropdown first, then the page. P closes the page and the pause screen.
+- Text speed was removed on 3 December (team decision): dialogue always types at the Typewriter default, 40 characters/sec. The open dropdown list keeps its plain white style (approved, though it differs from Figma).
+- `GameSettings` (static) saves everything in PlayerPrefs and applies master volume and V-Sync at startup. Music and SFX volume are saved but nothing plays music/SFX yet, so they have no audible effect until the audio system reads them. Fullscreen and resolution only change in a built game, not in the editor.
+- The old volume/text-speed sliders inside the shared panel are removed. The main menu's Settings button is still disabled; it can reuse SettingsPage.prefab.
+- Built with **Lazulite > Build Settings Page** (`Scripts/Editor/SettingsPageBuilder.cs`). C# compiled with Unity's compiler; not yet run in Unity or play-tested.
+
+## HUD redesign: top bar, pause screen, skinned panel - 2 December 2026
+
+- **Top bar** now shows only icon buttons: Hide + Log at the top left, Skip + Auto at the top right. A small blue mark under Skip/Auto shows when they are on. Party, Bag, the Menu button and the dropdown are removed. Stage/Gold moved to the pause screen.
+- **Pause screen** (P, Esc or gamepad Start; Esc/P again closes it): white background with bottom gradient, black diagonal line, large PAUSE title, Exit (top left, asks before returning to the main menu) and Resume (top right). The left side lists up to three party members from GameSession with placeholder portraits and bars. The right side has three squares: Party/Bag (combined panel), Settings and Save (disabled until saving exists).
+- **Shared panel** (Log, Party/Bag, Settings, return confirmation) uses the Figma pieces from `Assets/Scenes/Assets/UI/dialogue`: the white strip (Rectangle 53) with two words per panel (DIALOGUE / LOG, PARTY / BAG, GAME / SETTINGS, RETURN / TITLE), a faint watermark (LOGS etc.), top/bottom fades (Rectangle 55/56) and a scrollbar (Line 1 track, Rectangle 50 handle). The plain title only shows when a panel has no strip words.
+- Skip can now be switched off even when dialogue cannot advance.
+- Built with the editor menu **Lazulite > Rebuild Shared HUD (Top Bar, Pause, Log)** (`Scripts/Editor/SharedHudRebuilder.cs`). It refuses to run twice and can be deleted afterwards, like `ChoicePanelPrefabBuilder.cs`.
+- 3 December: top-bar icons added from the Figma exports in `Assets/Scenes/Assets/UI/TopBar` (hide/log/skip/auto icons). Each button has an underline under its icon: `underlineLeft` (Rectangle 46) for Hide/Log, `underlineRight` (Rectangle 47) for Skip/Auto. The small blue ActiveMark under the label still shows when Skip/Auto is on.
+- Placeholders to replace: the Icon images on the Exit/Resume buttons, party Portrait images, and the disabled `CitySplash` object behind PAUSE (assign art, then enable). HP/second bars are always full until party stats exist.
+- C# compiled with Unity's compiler outside the editor. Not yet run in Unity or play-tested.
+
+## Shared choice panel - 19 November 2026
+
+- `Prefabs/ChoicePanel.prefab` is shared by VNEventCanvas (hub) and VNExploreCanvas (Explore/Rest/Loot/Boss). Choices use `UI/Choice/choiceFrame.png`, a pointer (`choicePointer.png`) that slides in on hover/selection (`ChoiceButtonVisual`), and `Fade.png` behind them.
+- Choice1 is the template Explore/Rest/Loot/Boss copy for each choice; keep its text layout the same as Choice2/3.
+- Edit the panel in context (open a canvas, then the ChoicePanel inside it) or with the Game view at 1920x1080. Opened alone, Prefab Mode previews at the Game view size, which made the choices look smaller than in game.
+- If the panel goes missing from a canvas, run **Lazulite > Re-add Choice Panel to Canvases**.
+
+## To do next - planned 18 November 2026 (chapter map + event content)
+
+Nothing below is built yet. These are the decisions and tasks from the planning discussion.
+
+### Decided
+- **Chapter map:** a layered graph, not a strict tree. Each stage is a column of 1-3 nodes, and lines connect nodes in neighbouring stages. Paths can split and merge. It is generated once at chapter start, saved in GameSession, and the main scene offers only the nodes connected to the player's current node, replacing the current 2-3 random buttons.
+- **Map rules:** no dead ends; every node after stage 1 has an incoming line; a node connects only straight or one slot up/down; no crossing lines; the last stage is one Boss node; node types are chosen from data weights with limits (for example, no Rest in stage 1 and no repeated type in a row on a path); some nodes are hidden as "?" until the player reaches the stage before them.
+- **The map picks only the node type.** The specific event is still drawn from that type's JSON pool when the player enters.
+- **Loot is its own node** with no fight. A won Fight/Boss gives a separate battle reward. Both currently read the same `loot.json`, so it must be split into a Loot-node pool and a battle-reward pool.
+- **Drawing:** a node is an icon prefab placed at x = stage x spacing, y = slot x spacing. Each type's sprite comes from an Inspector lookup table (NodeLook), and states use separate sprites or tints. A line is a thin Image placed at the midpoint, sized to the distance and rotated to the angle. Use a Tiled image for a pattern line, Sliced for decorated ends, or three pre-drawn sprites (straight/up/down) for hand-drawn lines.
+
+### Tasks
+1. Commit and push the current uncommitted work. Add `Assets/_Recovery` to `.gitignore` first.
+2. Get the story answer from the team: who the party is, where they are, what they want and what the bosses are. The GDD synopsis is still blank.
+3. Write the design doc for event content: random pools for Explore (format exists), Rest, Loot node, battle reward and Boss intro/outro, plus main-scene return lines per type, including Fight variations.
+4. Code: make Rest, Loot, Boss and main-scene lines data-driven and random, and split `loot.json` into the Loot-node and battle-reward pools.
+5. Write the content-writer guide, a ready-made GPT prompt and templates. Rule: only gold and item effects until party HP/stats exist.
+6. Build the map generator and save it in GameSession, then connect the main-scene choices to it.
+7. Build the map view: node prefab, NodeLook table, DrawLine, node and line states and hidden nodes. Choose the line method based on the art team's answer.
+8. Decide: node type weights, stages per chapter (4 now; the GDD says 3-5), where the map appears (HUD corner or full panel) and when hidden nodes reveal.
+
+### Reference
+- Unity example: https://github.com/silverua/slay-the-spire-map-in-unity (its README links demo/explanation videos)
+- Algorithm write-up: https://kosgames.com/slay-the-spire-map-generation-guide-26769/
+- Video: search YouTube for "I Remade Slay The Spire's Map Generator"
+
 ## Visual direction - user reference, 20 October 2026
 
 - The user's latest dialogue mockup is the intended visual style. SharedGameHUD's current dark header, rectangular buttons and plain panels are functional placeholders, not an approved final visual design. The user confirmed the feature works and accepts it temporarily.

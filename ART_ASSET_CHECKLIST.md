@@ -22,7 +22,20 @@ Target composition: **1920 × 1080, landscape**. Keep the centre clear for the s
 
 Supply a base icon that can be tinted in Unity. Provide separate hover/pressed/disabled artwork only when the design changes shape or detail. There is **no asset needed** for the fading “Tap anywhere in the screen to show UI” footer; that is live text.
 
-## 2. Party, inventory and equipment UI
+## 1b. Chapter map (new)
+
+Each chapter has a randomly generated map: columns of 1-3 nodes per stage, connected by lines, ending in one Boss node. Unity places every piece in code, so **do not draw a full map layout**. Draw only the pieces below.
+
+| Asset | What to deliver |
+|---|---|
+| Node icons | One per type: **Explore, Fight, Rest, Loot, Boss, Hidden ("?")**. Transparent, 256 × 256, same size and padding. Boss may be larger or more decorated. These can double as the signage for each scene. |
+| Node states | **"You are here" marker** (required). Visited, available (can pick next) and locked can be tinted in Unity, so draw separate versions only if the shape or detail changes, such as a glow or tick. |
+| Map lines | **First tell us the line style.** **Pattern** (dashes, dots, chain): one small seamless segment that repeats, for example 64 × 8, or one dot sprite. **Hand-drawn** (brush strokes, curves): three shapes, *straight*, *going up* and *going down*, drawn to a node spacing we will send you. |
+| Line states | Walked, available, unreachable and lines into the Boss. Tinting usually covers this; draw a special Boss line only if it should look different. |
+| Map panel | Frame/background in the blue/white angular style. Size depends on whether the map is a corner minimap or a full panel; we will confirm. |
+| Map button | HUD icon to open the map, matching the Party/Bag/Menu icons. |
+
+
 
 - Character portrait/card frame, selected-card decoration and empty party slot.
 - Equipment slot/frame and empty-slot appearance for each equipment category once the categories are agreed.

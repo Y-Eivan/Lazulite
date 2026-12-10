@@ -17,7 +17,7 @@ public sealed class VNPlaybackPacing
     }
     public void ToggleSkip(bool canAdvance)
     {
-        if (!canAdvance) return;
+        if (!canAdvance && !SkipEnabled) return;
         SkipEnabled = !SkipEnabled;
         AutoEnabled = false;
         ResetWait();

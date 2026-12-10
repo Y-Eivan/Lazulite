@@ -16,7 +16,7 @@ public class LootController : MonoBehaviour
     {
         if (!GameSession.GetOrCreate().BeginStage("LootScene"))
         {
-            SceneManager.LoadScene("ExplorationScene");
+            SceneManager.LoadScene(GameSession.MapScene);
             return;
         }
         if (vnUI == null)
@@ -121,7 +121,7 @@ public class LootController : MonoBehaviour
         GameSession session = GameSession.GetOrCreate();
         if (claimed) session.CompleteStage("LootScene");
         else session.CancelStage("LootScene");
-        SceneManager.LoadScene("ExplorationScene");
+        SceneManager.LoadScene(GameSession.MapScene);
     }
 
     [Serializable]
