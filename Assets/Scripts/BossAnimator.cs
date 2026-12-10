@@ -30,9 +30,24 @@ public class BossAnimator : MonoBehaviour
     public BossType activeBoss = BossType.Experiment819;
     public BossPreset[] presets;
 
+    // Code-driven movement layered on top of the sprite animation, so the attack reads as one motion:
+    // lean back (wind-up) -> lunge toward the party -> hold while the attack frames play -> ease back.
+    [Header("Attack motion")]
+    [Tooltip("-1 = the party is to the left of the boss.")]
+    public float forwardDirection = -1f;
+    public float windUpDistance = 0.25f;
+    public float windUpTime = 0.15f;
+    public float lungeDistance = 0.6f;
+    public float lungeTime = 0.1f;
+    public float holdTime = 0.35f;
+    public float returnTime = 0.3f;
+
     private Animator animator;
     private SpriteRenderer spriteRenderer;
     private Unit unit;
+
+    private Vector3 motionOffset;
+    private Coroutine attackMotion;
 
     private static readonly int HashAttack = Animator.StringToHash("Attack");
     private static readonly int HashHurt = Animator.StringToHash("Hurt");
@@ -93,6 +108,51 @@ public class BossAnimator : MonoBehaviour
     {
         if (animator != null && animator.runtimeAnimatorController != null)
             animator.SetTrigger(HashAttack);
+
+        if (attackMotion != null) StopCoroutine(attackMotion);
+        if (isActiveAndEnabled) attackMotion = StartCoroutine(AttackMotion());
+    }
+
+    System.Collections.IEnumerator AttackMotion()
+    {
+        Vector3 forward = new Vector3(forwardDirection, 0f, 0f);
+        Vector3 back = -forward * windUpDistance;
+        Vector3 lunge = forward * lungeDistance;
+
+        yield return MoveOffset(Vector3.zero, back, windUpTime, easeOut: true);
+        yield return MoveOffset(back, lunge, lungeTime, easeOut: false);
+        float t = 0f;
+        while (t < holdTime) { t += Time.deltaTime; yield return null; }
+        yield return MoveOffset(lunge, Vector3.zero, returnTime, easeOut: true);
+        attackMotion = null;
+    }
+
+    System.Collections.IEnumerator MoveOffset(Vector3 from, Vector3 to, float duration, bool easeOut)
+    {
+        float t = 0f;
+        while (t < duration)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / duration);
+            p = easeOut ? 1f - (1f - p) * (1f - p) : p * p;
+            SetMotionOffset(Vector3.LerpUnclamped(from, to, p));
+            yield return null;
+        }
+        SetMotionOffset(to);
+    }
+
+    // Moves by the change in offset only, so other effects that move the boss (hit recoil) still add up.
+    void SetMotionOffset(Vector3 offset)
+    {
+        transform.localPosition += offset - motionOffset;
+        motionOffset = offset;
+    }
+
+    void StopAttackMotion()
+    {
+        if (attackMotion != null) StopCoroutine(attackMotion);
+        attackMotion = null;
+        SetMotionOffset(Vector3.zero);
     }
 
     public void PlayHurt()
@@ -103,12 +163,14 @@ public class BossAnimator : MonoBehaviour
 
     public void PlayDie()
     {
+        StopAttackMotion();
         if (animator != null && animator.runtimeAnimatorController != null)
             animator.SetTrigger(HashDie);
     }
 
     public void ResetToIdle()
     {
+        StopAttackMotion();
         if (animator != null && animator.runtimeAnimatorController != null)
         {
             animator.Rebind();

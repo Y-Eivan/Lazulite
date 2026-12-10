@@ -10,7 +10,7 @@ using TMPro;
 
 /// <summary>
 /// Editor utility to auto-apply the Combat & TopBarIcons UI, Party HUD sliders,
-/// 4 playable party character Animators, and 3 Boss Animators to BattleScene_Work.
+/// 4 playable party character Animators, and 3 Boss Animators to BattleScene (formerly BattleScene_Work).
 /// Auto-runs once on Unity compile/load whenever SETUP_VERSION bumps so you do not
 /// have to click Lazulite > Setup Battle UI manually.
 /// </summary>
@@ -18,7 +18,7 @@ using TMPro;
 public class BattleUISetup : EditorWindow
 {
     private const int SETUP_VERSION = 17;
-    private const string TARGET_SCENE_NAME = "BattleScene_Work";
+    private const string TARGET_SCENE_NAME = "BattleScene"; // was BattleScene_Work; renamed when it replaced the placeholder battle (10 Dec)
     private const string UI_COMBAT_DIR = "Assets/Scenes/Assets/UI/Combat";
     private const string BACKGROUND_DIR = "Assets/Background";
     private const string ITEMS_ICONS_DIR = "Assets/Scenes/Assets/UI/Combat/Items";
@@ -57,7 +57,7 @@ public class BattleUISetup : EditorWindow
         SetupUI();
         EditorSceneManager.MarkSceneDirty(activeScene);
         EditorSceneManager.SaveScene(activeScene);
-        Debug.Log($"[Lazulite] Auto-applied BattleScene_Work setup (v{SETUP_VERSION}) and saved scene.");
+        Debug.Log($"[Lazulite] Auto-applied BattleScene setup (v{SETUP_VERSION}) and saved scene.");
     }
 
     [MenuItem("Lazulite/Build Boss Animations")]
@@ -986,6 +986,8 @@ public class BattleUISetup : EditorWindow
             out Button pauseMenuBtn);
 
         uiCtrl.pauseScreenPanel = pausePanel;
+        uiCtrl.pauseBarSprite = LoadSprite($"{UI_COMBAT_DIR}/PauseScreen/PausedBar.png");
+        uiCtrl.pauseBgNoBarSprite = LoadSprite($"{UI_COMBAT_DIR}/PauseScreen/PausedBG_NoBar.png");
         uiCtrl.btnPauseResume = pauseResumeBtn;
         uiCtrl.btnPauseRestart = pauseRestartBtn;
         uiCtrl.btnPauseBackToMenu = pauseMenuBtn;
@@ -1418,6 +1420,11 @@ public class BattleUISetup : EditorWindow
         Sprite[] expHurt = LoadSequence($"{BOSS_ANIM_FRAMES_DIR}/Experiment819/Hurt", 3);
         Sprite[] expDie = LoadSequence($"{BOSS_ANIM_FRAMES_DIR}/Experiment819/Die", 4);
         Sprite[] expWalk = LoadSequence($"{BOSS_ANIM_FRAMES_DIR}/Experiment819/Walk", 7);
+        // Attack timing (10 Dec, lecturer feedback "clunky"): hold the wind-up frame, then hold the beam.
+        // The AttackLaser PNGs were also re-padded so the feet stay where Idle's are (no more jump back).
+        Sprite[] expAtkTimed = expAtk.Length == 5
+            ? new[] { expAtk[0], expAtk[0], expAtk[1], expAtk[2], expAtk[3], expAtk[4], expAtk[4], expAtk[4] }
+            : expAtk;
 
         if (expWalk.Length > 0)
             CreateSpriteAnimClip($"{BOSS_ANIMATORS_DIR}/Experiment819_Walk.anim", expWalk, 8f, true);
@@ -1425,7 +1432,7 @@ public class BattleUISetup : EditorWindow
         result[BossType.Experiment819] = BuildBossController(
             "Experiment819",
             expIdlePingPong, 6f,
-            expAtk, 10f,
+            expAtkTimed, 10f,
             expHurt, 10f,
             expDie, 8f);
 

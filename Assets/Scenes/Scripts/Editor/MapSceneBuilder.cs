@@ -109,6 +109,17 @@ static class MapSceneBuilder
         info.rectTransform.sizeDelta = new Vector2(700f, 70f);
         info.alpha = 0.6f;
 
+        // Pause menu (Esc / P): the same shared HUD the dialogue scenes use. Its dialogue top bar hides itself here.
+        var hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scenes/Prefabs/SharedGameHUD.prefab");
+        if (hudPrefab != null)
+        {
+            var hudObj = (GameObject)PrefabUtility.InstantiatePrefab(hudPrefab, canvas);
+            var hudRect = (RectTransform)hudObj.transform;
+            hudRect.anchorMin = Vector2.zero;
+            hudRect.anchorMax = Vector2.one;
+            hudRect.offsetMin = hudRect.offsetMax = Vector2.zero;
+        }
+
         var viewGo = new GameObject("MapView", typeof(MapView));
         var so = new SerializedObject(viewGo.GetComponent<MapView>());
         so.FindProperty("scroll").objectReferenceValue = scroll;

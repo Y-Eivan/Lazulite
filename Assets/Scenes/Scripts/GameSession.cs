@@ -35,6 +35,61 @@ public class GameSession : MonoBehaviour
     public int ActiveNodeId => activeNodeId;
     public IReadOnlyList<int> VisitedNodeIds => visitedNodeIds;
 
+    // ---- Saving (see SaveSystem.cs) ----
+    // Set by the main menu's Continue; the next GameSession created picks it up in Awake.
+    public static RunSave PendingLoad;
+    // The run as it was at the last safe point, as JSON. SAVE writes this, not the live state.
+    string checkpointJson;
+
+    public RunSave CheckpointCopy()
+    {
+        if (string.IsNullOrEmpty(checkpointJson)) Checkpoint();
+        return JsonUtility.FromJson<RunSave>(checkpointJson);
+    }
+
+    void Checkpoint() => checkpointJson = JsonUtility.ToJson(Snapshot());
+
+    RunSave Snapshot()
+    {
+        // A stop that's in progress isn't saved: resume on the map before it. A won fight's reward is.
+        bool rewardWaiting = battleRewardPending && activeStageScene == "LootScene";
+        return new RunSave
+        {
+            runSeed = runSeed,
+            chapter = chapter,
+            stage = stage,
+            stagesPerChapter = stagesPerChapter,
+            gold = gold,
+            characterIds = new List<string>(characterIds),
+            itemIds = new List<string>(itemIds),
+            map = map,
+            currentNodeId = currentNodeId,
+            activeNodeId = rewardWaiting ? activeNodeId : -1,
+            visitedNodeIds = new List<int>(visitedNodeIds),
+            activeStageScene = rewardWaiting ? activeStageScene : null,
+            battleRewardPending = rewardWaiting,
+            bossRewardPending = rewardWaiting && bossRewardPending,
+        };
+    }
+
+    void Apply(RunSave save)
+    {
+        runSeed = save.runSeed;
+        chapter = save.chapter;
+        stage = save.stage;
+        stagesPerChapter = save.stagesPerChapter;
+        gold = save.gold;
+        characterIds = save.characterIds ?? new List<string>();
+        itemIds = save.itemIds ?? new List<string>();
+        map = save.map != null && save.map.nodes != null && save.map.nodes.Count > 0 ? save.map : null;
+        currentNodeId = save.currentNodeId;
+        activeNodeId = save.activeNodeId;
+        visitedNodeIds = save.visitedNodeIds ?? new List<int>();
+        activeStageScene = save.activeStageScene;
+        battleRewardPending = save.battleRewardPending;
+        bossRewardPending = save.bossRewardPending;
+    }
+
     public static GameSession GetOrCreate()
     {
         if (Instance == null)
@@ -66,6 +121,7 @@ public class GameSession : MonoBehaviour
         MapNode current = map.Get(currentNodeId);
         if (string.IsNullOrEmpty(activeStageScene))
             stage = current == null ? 1 : Mathf.Min(current.column + 2, map.columns);
+        Checkpoint();
         return map;
     }
 
@@ -117,6 +173,7 @@ public class GameSession : MonoBehaviour
         bossRewardPending = activeStageScene == "BossScene";
         battleRewardPending = true;
         activeStageScene = "LootScene";
+        Checkpoint();
         return true;
     }
 
@@ -147,6 +204,7 @@ public class GameSession : MonoBehaviour
         activeStageScene = null;
         battleRewardPending = false;
         bossRewardPending = false;
+        Checkpoint();
         return true;
     }
 
@@ -158,6 +216,7 @@ public class GameSession : MonoBehaviour
         {
             activeStageScene = null;
             activeNodeId = -1;
+            Checkpoint();
         }
     }
 
@@ -170,6 +229,12 @@ public class GameSession : MonoBehaviour
         }
 
         Instance = this;
+        if (PendingLoad != null)
+        {
+            Apply(PendingLoad);
+            PendingLoad = null;
+            Checkpoint();
+        }
         if (runSeed <= 0) runSeed = RunRandom.NewSeed();
         stagesPerChapter = Mathf.Max(2, stagesPerChapter);
         chapter = Mathf.Max(1, chapter);

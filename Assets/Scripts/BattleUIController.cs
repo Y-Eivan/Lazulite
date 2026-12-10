@@ -104,6 +104,10 @@ public class BattleUIController : MonoBehaviour
     public Button btnPauseResume;
     public Button btnPauseRestart;
     public Button btnPauseBackToMenu;
+    [Tooltip("PauseScreen/PausedBar.png: the black slash on its own, so it can move with the cursor.")]
+    public Sprite pauseBarSprite;
+    [Tooltip("PauseScreen/PausedBG_NoBar.png: the pause background without the slash.")]
+    public Sprite pauseBgNoBarSprite;
 
     [Header("References")]
     public BattleManager battleManager;
@@ -124,6 +128,8 @@ public class BattleUIController : MonoBehaviour
     void Start()
     {
         SetupButtonListeners();
+        // Cursor-follow depth effect on the pause screen, like the main menu (10 Dec).
+        PauseParallax.SetupBattlePause(pauseScreenPanel, pauseBarSprite, pauseBgNoBarSprite);
         UpdateTimeScaleVisual();
         HideResultScreens();
         ShowMainMenu();
@@ -231,13 +237,16 @@ public class BattleUIController : MonoBehaviour
             }
         }
 
-        // Win / Lose screen buttons (Back to Menu buttons intentionally have no function wired yet)
+        // Win / Lose screen buttons
         if (btnNextStage != null) btnNextStage.onClick.AddListener(OnNextStageClicked);
         if (btnRestart != null) btnRestart.onClick.AddListener(OnRestartClicked);
+        if (btnWinBackToMenu != null) btnWinBackToMenu.onClick.AddListener(OnBackToMenuClicked);
+        if (btnLoseBackToMenu != null) btnLoseBackToMenu.onClick.AddListener(OnBackToMenuClicked);
 
-        // Pause screen buttons (Main Menu button intentionally has no function wired yet)
+        // Pause screen buttons
         if (btnPauseResume != null) btnPauseResume.onClick.AddListener(TogglePause);
         if (btnPauseRestart != null) btnPauseRestart.onClick.AddListener(OnRestartClicked);
+        if (btnPauseBackToMenu != null) btnPauseBackToMenu.onClick.AddListener(OnBackToMenuClicked);
     }
 
     void AttachHover(GameObject target, System.Action onEnter, System.Action onExit, bool useAlphaHitTest = false)
@@ -550,6 +559,21 @@ public class BattleUIController : MonoBehaviour
 
         if (btnNextStage != null)
             btnNextStage.gameObject.SetActive(hasNextStage);
+
+        // 10 Dec: no "Back to Menu" after a win; the only way on is Continue. Centre the remaining button.
+        if (btnWinBackToMenu != null && hasNextStage)
+        {
+            btnWinBackToMenu.gameObject.SetActive(false);
+            if (btnNextStage != null)
+            {
+                RectTransform rt = btnNextStage.GetComponent<RectTransform>();
+                float width = rt.anchorMax.x - rt.anchorMin.x;
+                rt.anchorMin = new Vector2(0.5f - width / 2f, rt.anchorMin.y);
+                rt.anchorMax = new Vector2(0.5f + width / 2f, rt.anchorMax.y);
+                TextMeshProUGUI label = btnNextStage.GetComponentInChildren<TextMeshProUGUI>();
+                if (label != null) label.text = "CONTINUE";
+            }
+        }
     }
 
     public void ShowLoseScreen(string reason = "ALL PARTY MEMBERS DOWNED")
@@ -593,7 +617,7 @@ public class BattleUIController : MonoBehaviour
             battleManager.OnBackToMenuButton();
     }
 
-    void ResetTimeScale()
+    public void ResetTimeScale()
     {
         isPaused = false;
         currentTimeScale = 1f;

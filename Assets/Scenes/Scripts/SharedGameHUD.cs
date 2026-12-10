@@ -27,6 +27,7 @@ public class SharedGameHUD : MonoBehaviour
     [SerializeField] GameObject[] partySlots;
     [SerializeField] TMP_Text[] partyNames;
     [SerializeField] TMP_Text partyEmptyText;
+    [SerializeField] Button saveButton;
 
     [Header("Panels")]
     [SerializeField] GameObject modal;
@@ -104,9 +105,31 @@ public class SharedGameHUD : MonoBehaviour
                 hub.DialogueLineShown += OnLineShown;
             }
         }
+        // No dialogue in this scene (the map): keep the pause menu, hide the Hide/Log/Auto/Skip bar.
+        if (vnUI == null && hub == null && topBar != null) topBar.SetActive(false);
         if (advance != null) dialoguePanel = advance.gameObject;
         if (dialoguePanel != null) dialogueGroup = GetGroup(dialoguePanel);
         if (choices != null) choicesGroup = GetGroup(choices);
+
+        // Draw the HUD (pause, panels, settings) above the scene's dialogue and choices, and make the
+        // pause screen catch every click so nothing underneath can be pressed while paused.
+        transform.SetAsLastSibling();
+        if (pauseLayer != null)
+        {
+            Image blocker = pauseLayer.GetComponent<Image>();
+            if (blocker == null)
+            {
+                blocker = pauseLayer.AddComponent<Image>();
+                blocker.color = Color.clear;
+            }
+            blocker.raycastTarget = true;
+        }
+        if (saveButton != null)
+        {
+            saveButton.interactable = true;
+            if (saveButton.onClick.GetPersistentEventCount() == 0) // the HUD rebuilder wires it itself
+                saveButton.onClick.AddListener(SaveGame);
+        }
 
         if (pauseLayer != null) pauseLayer.SetActive(false);
         modal.SetActive(false);
@@ -247,7 +270,7 @@ public class SharedGameHUD : MonoBehaviour
                     partyNames[i].text = ids[i].ToUpperInvariant();
             }
         }
-        if (partyEmptyText != null) partyEmptyText.gameObject.SetActive(shown == 0);
+        if (partyEmptyText != null) partyEmptyText.gameObject.SetActive(false); // no "No party members yet" text
     }
 
     public void OpenPartyBag()
@@ -361,7 +384,7 @@ public class SharedGameHUD : MonoBehaviour
             choicesGroup.interactable = choicesInteractable;
             choicesGroup.blocksRaycasts = choicesRaycasts;
         }
-        topBar.SetActive(true);
+        topBar.SetActive(vnUI != null || hub != null);
         Color transparentHint = hintColor;
         transparentHint.a = 0f;
         hideHintText.color = transparentHint;
@@ -403,11 +426,28 @@ public class SharedGameHUD : MonoBehaviour
         playback.ResetWait();
     }
 
+    // ---- Save ----
+
+    public void SaveGame()
+    {
+        if (SaveSystem.Save(GameSession.GetOrCreate(), out RunSave saved, out string error))
+        {
+            string resume = saved.ResumeScene == GameSession.MapScene
+                ? "the map, at the start of this stop"
+                : "this fight's reward";
+            OpenPanel("Game Saved", "Game saved.\n\nContinue on the main menu picks up from " + resume + ".");
+        }
+        else OpenPanel("Save Failed", error);
+    }
+
     // ---- Return to main menu ----
 
     public void AskReturnToMenu()
     {
-        OpenPanel("Return to Main Menu?", "This run has not been saved.\n\nReturn to the main menu?", ReturnWords);
+        string warning = SaveSystem.HasSave
+            ? "Progress since your last save will be lost."
+            : "This run has not been saved.";
+        OpenPanel("Return to Main Menu?", warning + "\n\nReturn to the main menu?", ReturnWords);
         confirmReturnButton.SetActive(true);
     }
     public void ReturnToMenu()

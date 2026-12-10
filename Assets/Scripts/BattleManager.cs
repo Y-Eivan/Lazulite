@@ -23,6 +23,8 @@ public class BattleManager : MonoBehaviour
     public BattleBackgroundController backgroundController;
     public BattleSFXController sfxController;
     public BattleComicVFX comicVfx;
+    [Tooltip("Slash / impact / sparks / hit-stop. Added automatically at Start if empty.")]
+    public BattleAttackVFX attackVfx;
 
     [Header("Critical Hit Settings")]
     [Range(0f, 1f)] public float playerCritChance = 0.28f;
@@ -84,6 +86,9 @@ public class BattleManager : MonoBehaviour
     [Tooltip("Optional scene to load on Next Stage. Leave empty to advance through the boss stages in this scene.")]
     public string nextStageSceneName = "";
 
+    // Lazulite run flow: links this battle to the map/run (see Assets/Scenes/Scripts/BattleFlowController.cs).
+    private BattleFlowController runFlow;
+
     private int initialHealthPotionCount;
     private int initialSpElixirCount;
     private int initialAtkBoosterCount;
@@ -97,6 +102,9 @@ public class BattleManager : MonoBehaviour
 
     void Start()
     {
+        runFlow = GetComponent<BattleFlowController>();
+        if (runFlow == null) runFlow = gameObject.AddComponent<BattleFlowController>();
+
         if (bossAnimator == null && bossUnit != null)
             bossAnimator = bossUnit.GetComponent<BossAnimator>();
         if (backgroundController == null)
@@ -105,6 +113,8 @@ public class BattleManager : MonoBehaviour
             sfxController = GetComponent<BattleSFXController>() ?? FindFirstObjectByType<BattleSFXController>();
         if (comicVfx == null)
             comicVfx = GetComponent<BattleComicVFX>() ?? FindFirstObjectByType<BattleComicVFX>();
+        if (attackVfx == null) attackVfx = GetComponent<BattleAttackVFX>();
+        if (attackVfx == null) attackVfx = gameObject.AddComponent<BattleAttackVFX>();
         if (backgroundController != null && bossAnimator != null)
             backgroundController.ApplyForBoss(bossAnimator.activeBoss);
 
@@ -358,6 +368,7 @@ public class BattleManager : MonoBehaviour
 
         bool bossDefeated = bossUnit.TakeDamage(damage);
         UpdateBossHP();
+        if (attackVfx != null) attackVfx.PlayPlayerHit(bossUnit.transform, heavy: isCrit || bossDefeated);
 
         if (bossDefeated)
         {
@@ -408,6 +419,7 @@ public class BattleManager : MonoBehaviour
             activeUnit.GetComponent<UnitVisuals>()?.UpdateVisuals();
             activeUnit.GetComponent<PartyCharacterAnimator>()?.PlaySpecial();
             if (sfxController != null) sfxController.PlaySpecial();
+            if (attackVfx != null) attackVfx.PlayCharge(activeUnit.transform, 0.3f);
             yield return new WaitForSeconds(0.3f);
 
             bool isCrit = Random.value < playerCritChance;
@@ -416,6 +428,7 @@ public class BattleManager : MonoBehaviour
 
             bool bossDefeated = bossUnit.TakeDamage(damage);
             UpdateBossHP();
+            if (attackVfx != null) attackVfx.PlaySpecialHit(bossUnit.transform);
 
             if (bossDefeated)
             {
@@ -608,6 +621,15 @@ public class BattleManager : MonoBehaviour
 
     IEnumerator ShowVictoryAfterDelay()
     {
+        // In a run there's no win screen (10 Dec): back to 1x speed, then straight into "FIGHT CLEARED:".
+        if (runFlow != null)
+        {
+            if (uiController != null) uiController.ResetTimeScale(); // also sets the speed button back to 1X
+            else Time.timeScale = 1f;
+            OnNextStageButton();
+            yield break;
+        }
+
         yield return new WaitForSeconds(0.8f);
         if (uiController != null)
         {
@@ -628,6 +650,8 @@ public class BattleManager : MonoBehaviour
 
     bool HasNextStage()
     {
+        if (runFlow != null) return true; // in a run there is always a reward screen after a win
+
         if (!string.IsNullOrEmpty(nextStageSceneName) && Application.CanStreamedLevelBeLoaded(nextStageSceneName))
             return true;
 
@@ -655,6 +679,15 @@ public class BattleManager : MonoBehaviour
     public void OnNextStageButton()
     {
         Time.timeScale = 1f;
+
+        // In a run, winning goes to the battle reward and then back to the map.
+        if (runFlow != null)
+        {
+            // Tinted "FIGHT CLEARED:" screen, then the reward dialogue.
+            TMPro.TMP_FontAsset font = uiController != null && uiController.winSubtitleText != null ? uiController.winSubtitleText.font : null;
+            runFlow.WinBattle(bossUnit != null ? bossUnit.unitName : null, font);
+            return;
+        }
 
         if (!string.IsNullOrEmpty(nextStageSceneName) && Application.CanStreamedLevelBeLoaded(nextStageSceneName))
         {
@@ -685,7 +718,10 @@ public class BattleManager : MonoBehaviour
 
     public void OnBackToMenuButton()
     {
-        // Intentionally left empty — Main Menu is implemented separately and will be hooked up after merge.
+        // Ends the run (no Save/Continue yet) and returns to the main menu.
+        Time.timeScale = 1f;
+        if (runFlow != null) runFlow.AbandonRun();
+        else SceneManager.LoadScene("MainMenuScene");
     }
 
     void ResetBattleUnitsAndItems()
@@ -759,6 +795,7 @@ public class BattleManager : MonoBehaviour
             bool isCrit = Random.value < bossCritChance;
             int bossDamage = isCrit ? Mathf.RoundToInt(baseBossDamage * critMultiplier) : baseBossDamage;
             bool memberDowned = target.TakeDamage(bossDamage);
+            if (attackVfx != null) attackVfx.PlayEnemyHit(target.transform, heavy: isCrit || memberDowned);
             Debug.Log($"Boss attacked {target.unitName} for {bossDamage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
 
             if (memberDowned)

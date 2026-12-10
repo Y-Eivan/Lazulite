@@ -145,12 +145,12 @@ static class SharedHudRebuilder
         var names = new TMP_Text[3];
         for (int i = 0; i < 3; i++)
             slots[i] = PartySlot(pause, i, out names[i]);
-        TMP_Text emptyParty = Text(pause, "PartyEmpty", "No party members yet.", 30, PanelBlue, TextAlignmentOptions.Left);
+        TMP_Text emptyParty = Text(pause, "PartyEmpty", "", 30, PanelBlue, TextAlignmentOptions.Left); // kept hidden (10 Dec)
         Place(emptyParty.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 0.5f), new Vector2(60, -390), new Vector2(460, 60));
 
         Square(pause, "PartyBagButton", "PARTY\n<size=70%>BAG</size>", new Vector2(-191, 269), -3, hud.OpenPartyBag, true);
         Square(pause, "SettingsButton", "SETTINGS", new Vector2(-256, -2), -6, hud.OpenSettings, true);
-        Square(pause, "SaveButton", "SAVE", new Vector2(-386, -283), -12, null, false);
+        Square(pause, "SaveButton", "SAVE", new Vector2(-386, -283), -12, hud.SaveGame, true);
         pause.gameObject.SetActive(false);
 
         // ---------- Shared panel skin ----------

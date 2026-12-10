@@ -1,6 +1,47 @@
 # Lazulite progress
 
-## Chapter map (placeholder art) + run seed - 3 December 2026
+## Map pause menu + battle pause parallax - 10 December 2026
+
+- **Map pause:** MapScene's MapCanvas now holds a SharedGameHUD prefab instance (also added by `MapSceneBuilder`). In a scene with no VNDialogueUI/ExplorationUI, `SharedGameHUD` hides the Hide/Log/Auto/Skip bar, so the map only gets the pause screen (Esc / P): Party/Bag, Settings, Save, Exit.
+- **Battle pause parallax:** `Assets/Scripts/PauseParallax.cs`, added by `BattleUIController.Start` via `SetupBattlePause`. Layers slide toward the cursor in canvas units at the screen edge, on unscaled time:
+  - BigPauseTitle 48×28
+  - buttons and slash 12×8
+  - UpsideDownCity 4×2.5
+
+  The slash was split losslessly from PausedBG.png (recombines with 0 difference) into `PausedBar.png` (rows 232–1242) and `PausedBG_NoBar.png`. At runtime the slash goes in as a SlashBar image at index 0, 1% wider on each side. The sprites are wired on BattleUIController in BattleScene and in BattleUISetup.
+
+
+- **Pause under choices:** VNExploreCanvas/VNEventCanvas list ChoicePanel after SharedGameHUD, so choices drew over the pause screen and the modal panels. `SharedGameHUD.Awake` now calls `SetAsLastSibling()` and makes the PauseLayer image a raycast blocker.
+- **Choices "stuck":** the Editor.log shows a script recompile + domain reload while LootScene was in Play mode (from edits made mid-test). That drops runtime `onClick.AddListener` handlers, so the buttons did nothing. Not a game bug. Avoid it with Preferences → General → Script Changes While Playing → *Recompile After Finished Playing*.
+- **Party text:** the pause screen's "No party members yet" is always hidden (and empty in `SharedHudRebuilder`).
+- **Saving:**
+  - `SaveSystem.cs` has `RunSave`: seed, chapter/stage, gold, party/items, the map itself, current/visited nodes, and a pending reward. One JSON file, written atomically via a temp file.
+  - `GameSession` keeps a checkpoint JSON, taken at safe points: map opened (EnsureMap), RecordBattleVictory, CompleteStage, CancelStage. SAVE writes that checkpoint, not the live state, so saving mid-event can't duplicate rewards.
+  - Continue sets `GameSession.PendingLoad` and loads `ResumeScene` with resetSession; the new GameSession applies it in Awake.
+  - Wiring: `MainMenuController.continueButton` (ContinueButton), `SharedGameHUD.saveButton` (SaveButton, and in the rebuilder).
+
+
+Feedback: the enemy looks like it moves backwards when attacking and the attack is clunky; attacks have no visual effect; no music yet (planned).
+- **Jump back fixed.** Experiment 819's AttackLaser frames had the feet 35–90 px right of Idle; WastesUnit Attack1 was 53 px off. The PNGs were padded on the right with transparent pixels so their centre pivot lands on the same foot position as Idle (`foot` = centre of the bottom rows of opaque pixels). The art pixels are unchanged and nothing in the import settings changed. SludgeCore (±20 px) was left as is.
+- **Timing.** The Experiment 819 attack clip goes 0,0,1,2,3,4,4,4 at 10 fps (0.8 s, previously 0.5 s), both in the .anim and in `BattleUISetup.BuildAllBossAnimators`. `BossAnimator.PlayAttack` adds a code-driven lean back → lunge → hold → ease back (Inspector: Attack motion). It moves by offset deltas so hit recoil still adds up.
+- **Attack VFX.** New `Assets/Scripts/BattleAttackVFX.cs` (added to BattleManager at Start) uses code-generated sprites with the target's material and sorting layer:
+  - player hit: slash + flash + ring + sparks; crits add a hit-stop
+  - special: charge glow, then a double slash and a heavy impact
+  - boss hit: red impact on the party member; crit/down adds a hit-stop
+  - BattleComicVFX's popups, recoil and camera shake still run alongside.
+- Music: still to do (see TEAM_TODO §3 Audio).
+- **Win flow.** In a run, `BattleManager.ShowVictoryAfterDelay` skips the win screen: `BattleUIController.ResetTimeScale()` (1x, speed button shows 1X), then straight to `BattleFlowController.WinBattle(name, font)`, which records the victory, then builds a runtime overlay canvas: 85% black tint, "FIGHT CLEARED:" plus the enemy name, using the battle UI's font. Fade in 0.35 s, hold 3 s, words fade out as the tint goes fully black, then LootScene loads. It uses unscaled time, so the battle speed toggle doesn't affect it.
+
+
+- Merged the friend's `battle` branch (battle UI, party/boss animations, comic VFX, SFX; scripts in `Assets/Scripts/`). No file had been changed on both sides.
+- The old placeholder `BattleScene` (Win/Leave buttons) was deleted. The friend's `BattleScene_Work.unity` was renamed to `BattleScene.unity`, keeping its GUID, and the build list entry was updated, so **map Fight nodes open the real battle**. `BattleUISetup`'s target scene name was changed to match (it auto-applies its setup to the scene by name when its version is bumped).
+- Wiring (small, marked edits in the friend's `BattleManager`/`BattleUIController`, plus `BattleFlowController`):
+  - BattleManager adds `BattleFlowController` to itself at Start, which calls `GameSession.BeginStage("BattleScene")`.
+  - **Win:** Next Stage → `WinBattle()` → `RecordBattleVictory()` → LootScene (battle reward) → map. `HasNextStage()` is always true in a run.
+  - **Main Menu** buttons (win/lose/pause, previously empty) → `AbandonRun()`: clears the run (GameSession + dialogue log) and loads MainMenuScene.
+  - Restart (lose and pause screens) still resets the fight for free: a design decision for the team.
+- Still separate: **Boss** nodes still use BossScene's "Win boss (test)" placeholder. Normal Fight nodes fight whichever boss preset the battle scene is set to. Battle HP and items are not yet shared with the run. See TEAM_TODO.md.
+
 
 - New Game now goes to `MapScene`, a full-screen Slay the Spire style map that replaces the ExplorationScene hub's random 2-3 buttons. Every node scene (Explore, Rest, Loot, Battle, Boss) returns to `GameSession.MapScene`. ExplorationScene/ExplorationUI are no longer used but were left in place.
 - Built by the one-off menu **Lazulite > Build Map Scene** (`Scripts/Editor/MapSceneBuilder.cs`): creates `MapScene.unity`, `Prefabs/MapNode.prefab`, adds MapScene to the build list after MainMenuScene and points the main menu's New Game at it. Placeholder sprites are in `Assets/Scenes/Assets/UI/Map/Placeholder` (slanted tile, label bar, arrows, bottom fade).

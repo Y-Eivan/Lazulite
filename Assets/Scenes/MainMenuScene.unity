@@ -993,6 +993,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuController
   explorationScene: MapScene
+  continueButton: {fileID: 10134}
   newGameButton: {fileID: 10174}
   exitButton: {fileID: 10294}
   statusText: {fileID: 10333}
