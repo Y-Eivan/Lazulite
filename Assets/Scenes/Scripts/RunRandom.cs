@@ -9,6 +9,7 @@ public static class RunRandom
     public const int LayoutSalt = 23;
     public const int EventPickSalt = 37;
     public const int ChanceSalt = 41;
+    public const int RewardSalt = 53; // "X or Y" item rewards in events
 
     public static System.Random Create(params int[] parts) => new System.Random(Hash(parts));
 

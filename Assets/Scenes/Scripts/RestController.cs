@@ -11,6 +11,7 @@ public class RestController : MonoBehaviour
 
     RestContent content;
     RestChoice selectedChoice;
+    string summary;
     int lineIndex;
 
     void Start()
@@ -81,26 +82,55 @@ public class RestController : MonoBehaviour
     void ShowChoices()
     {
         vnUI.BeginChoices("How will you rest?");
+        int gold = GameSession.GetOrCreate().gold;
         foreach (RestChoice choice in content.choices)
         {
             RestChoice selected = choice;
-            AddButton(selected.label, () => SelectChoice(selected));
+            UnityEngine.UI.Button button = AddButton(selected.label, () => SelectChoice(selected));
+            if (button != null && selected.costGold > gold) button.interactable = false; // can't afford it
         }
     }
 
     void SelectChoice(RestChoice choice)
     {
-        // Party HP is not implemented yet, so no recovery or gold cost is applied here.
+        if (selectedChoice != null) return;
         selectedChoice = choice;
+        summary = ApplyRecovery(choice);
         lineIndex = 0;
         vnUI.speakerText.text = choice.label;
         ShowResultLine();
     }
 
+    // recoveryType: PERCENT_MAX_HP (recoveryValue 0.3 = 30% of max HP), FLAT_HP (that much HP), or NONE.
+    static string ApplyRecovery(RestChoice choice)
+    {
+        GameSession session = GameSession.GetOrCreate();
+        var lines = new System.Collections.Generic.List<string>();
+        if (choice.costGold > 0)
+        {
+            int cost = Math.Min(choice.costGold, session.gold);
+            session.gold -= cost;
+            lines.Add($"Gold -{cost}");
+        }
+        if (choice.recoveryType == "PERCENT_MAX_HP" && choice.recoveryValue > 0f)
+        {
+            session.HealPartyPercent(choice.recoveryValue * 100f);
+            lines.Add($"Party healed {choice.recoveryValue * 100f:0}% HP");
+        }
+        else if (choice.recoveryType == "FLAT_HP" && choice.recoveryValue > 0f)
+        {
+            session.ChangePartyHp(Mathf.RoundToInt(choice.recoveryValue));
+            lines.Add($"Party HP +{choice.recoveryValue:0}");
+        }
+        return string.Join("\n", lines);
+    }
+
     void ShowResultLine()
     {
         bool lastLine = lineIndex == selectedChoice.resultLines.Length - 1;
-        ShowDialogue(selectedChoice.resultLines[lineIndex], () =>
+        string line = selectedChoice.resultLines[lineIndex];
+        if (lastLine && !string.IsNullOrEmpty(summary)) line += "\n\n" + summary;
+        ShowDialogue(line, () =>
         {
             if (lastLine) GoBack();
             else
@@ -116,9 +146,9 @@ public class RestController : MonoBehaviour
         vnUI.ShowDialogue(text, next);
     }
 
-    void AddButton(string label, UnityAction action)
+    UnityEngine.UI.Button AddButton(string label, UnityAction action)
     {
-        vnUI.AddChoice(label, action);
+        return vnUI.AddChoice(label, action);
     }
 
     void GoBack()

@@ -11,8 +11,7 @@
             "recoveryValue": 0.3,
             "costGold": 0,
             "resultLines": [
-                "The party takes a quiet rest.",
-                "HP recovery will be connected when party health is available."
+                "The party takes a quiet rest."
             ]
         },
         {
@@ -22,8 +21,7 @@
             "recoveryValue": 60,
             "costGold": 30,
             "resultLines": [
-                "Premium rest is waiting for the party health system.",
-                "No gold was spent."
+                "You pay for a proper bed and a hot meal."
             ]
         },
         {

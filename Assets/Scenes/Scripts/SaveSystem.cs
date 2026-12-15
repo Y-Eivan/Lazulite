@@ -4,9 +4,9 @@ using System.IO;
 using UnityEngine;
 
 // Everything needed to continue a run. GameSession builds one at each "safe point" (arriving on the
-// map, finishing or leaving a stop, winning a fight), and the pause menu's SAVE writes the latest
-// one to disk. So a save made in the middle of an event resumes on the map before that event,
-// which stops rewards from being claimed twice by saving and reloading.
+// map, finishing or leaving a stop, winning a fight) and writes it to disk by itself after each finished
+// stage and each won fight. A run continued after quitting mid-event resumes on the map before that
+// event, which stops rewards from being claimed twice by quitting and reloading.
 [Serializable]
 public class RunSave
 {
@@ -18,8 +18,9 @@ public class RunSave
     public int stage = 1;
     public int stagesPerChapter = 4;
     public int gold;
-    public List<string> characterIds = new();
+    public List<HeroState> party = new();
     public List<string> itemIds = new();
+    public List<RunBuff> buffs = new();
 
     public MapData map;
     public int currentNodeId = -1;

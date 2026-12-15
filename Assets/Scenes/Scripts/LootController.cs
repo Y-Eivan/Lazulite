@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,6 +12,7 @@ public class LootController : MonoBehaviour
     LootChoice selectedChoice;
     int lineIndex;
     bool claimed;
+    bool heroJoined;
 
     void Start()
     {
@@ -112,8 +114,35 @@ public class LootController : MonoBehaviour
         {
             lineIndex++;
             if (lineIndex < selectedChoice.resultLines.Length) ShowResultLine();
-            else GoBack();
+            else AfterReward();
         });
+    }
+
+    // After a boss's reward, one more hero joins the party: the player picks who.
+    void AfterReward()
+    {
+        GameSession session = GameSession.GetOrCreate();
+        List<HeroDef> missing = session.IsBossReward ? session.MissingHeroes() : new List<HeroDef>();
+        if (missing.Count == 0)
+        {
+            GoBack();
+            return;
+        }
+
+        vnUI.speakerText.text = "New Ally";
+        vnUI.BeginChoices("Who joins the party?");
+        foreach (HeroDef hero in missing)
+        {
+            HeroDef joining = hero;
+            vnUI.AddChoice(joining.name, () =>
+            {
+                if (heroJoined) return;
+                heroJoined = true;
+                session.AddHero(joining.id);
+                vnUI.speakerText.text = joining.name;
+                vnUI.ShowDialogue($"{joining.name} joins the party!", GoBack);
+            });
+        }
     }
 
     void GoBack()

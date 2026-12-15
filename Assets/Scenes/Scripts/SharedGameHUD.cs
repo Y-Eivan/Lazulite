@@ -27,7 +27,13 @@ public class SharedGameHUD : MonoBehaviour
     [SerializeField] GameObject[] partySlots;
     [SerializeField] TMP_Text[] partyNames;
     [SerializeField] TMP_Text partyEmptyText;
-    [SerializeField] Button saveButton;
+    [Tooltip("The card image in each party slot; its art is picked per hero from Hero Cards.")]
+    [SerializeField] Image[] partyCards;
+    [SerializeField] HeroCardArt[] heroCards;
+    [SerializeField] TMP_Text goldText;
+    [Tooltip("Full-screen Team and Backpack pages; without them the buttons open text panels.")]
+    [SerializeField] PauseTeamScreen teamScreen;
+    [SerializeField] PauseBagScreen bagScreen;
 
     [Header("Panels")]
     [SerializeField] GameObject modal;
@@ -57,8 +63,18 @@ public class SharedGameHUD : MonoBehaviour
         public PanelWords(string left, string right, string watermark)
         { this.left = left; this.right = right; this.watermark = watermark; }
     }
+    [System.Serializable]
+    struct HeroCardArt
+    {
+        public string heroId;
+        public Sprite card;
+    }
+
     static readonly PanelWords LogWords = new PanelWords("DIALOGUE", "LOG", "LOGS");
     static readonly PanelWords PartyBagWords = new PanelWords("PARTY", "BAG", "PARTY");
+    static readonly PanelWords BagWords = new PanelWords("BACK", "PACK", "ITEMS");
+    static readonly PanelWords TeamWords = new PanelWords("THE", "TEAM", "TEAM");
+    static readonly PanelWords MapWords = new PanelWords("CITY", "MAP", "MAP");
     static readonly PanelWords ReturnWords = new PanelWords("RETURN", "TITLE", "EXIT");
 
     VNDialogueUI vnUI;
@@ -83,6 +99,8 @@ public class SharedGameHUD : MonoBehaviour
     bool Paused => pauseLayer != null && pauseLayer.activeSelf;
     bool PanelOpen => modal.activeSelf;
     bool SettingsOpen => settingsPage != null && settingsPage.IsOpen;
+    bool TeamOpen => teamScreen != null && teamScreen.IsOpen;
+    bool BagOpen => bagScreen != null && bagScreen.IsOpen;
 
     void Awake()
     {
@@ -123,12 +141,6 @@ public class SharedGameHUD : MonoBehaviour
                 blocker.color = Color.clear;
             }
             blocker.raycastTarget = true;
-        }
-        if (saveButton != null)
-        {
-            saveButton.interactable = true;
-            if (saveButton.onClick.GetPersistentEventCount() == 0) // the HUD rebuilder wires it itself
-                saveButton.onClick.AddListener(SaveGame);
         }
 
         if (pauseLayer != null) pauseLayer.SetActive(false);
@@ -184,6 +196,8 @@ public class SharedGameHUD : MonoBehaviour
             if (hidden) ShowUI();
             else if (SettingsOpen) settingsPage.Back();
             else if (PanelOpen) ClosePanel();
+            else if (TeamOpen) teamScreen.Back();
+            else if (BagOpen) bagScreen.Back();
             else TogglePause();
         }
         else if (PressedPause() && !hidden && !restoring)
@@ -241,6 +255,8 @@ public class SharedGameHUD : MonoBehaviour
     {
         if (pauseLayer == null || hidden) return;
         RefreshPartySlots();
+        if (goldText != null) goldText.text = GameSession.GetOrCreate().gold.ToString();
+        HidePages();
         pauseLayer.SetActive(true);
         playback.ResetWait();
     }
@@ -250,6 +266,7 @@ public class SharedGameHUD : MonoBehaviour
         if (pauseLayer == null) return;
         if (SettingsOpen) settingsPage.Close();
         if (PanelOpen) ClosePanel();
+        HidePages();
         pauseLayer.SetActive(false);
         playback.ResetWait();
     }
@@ -257,28 +274,108 @@ public class SharedGameHUD : MonoBehaviour
     void RefreshPartySlots()
     {
         if (partySlots == null) return;
-        List<string> ids = GameSession.GetOrCreate().characterIds;
-        int shown = 0;
+        // The slots show who fights next (up to 3), with their HP (blue bar) and SP (red bar).
+        List<HeroState> lineup = GameSession.GetOrCreate().BattleLineup();
         for (int i = 0; i < partySlots.Length; i++)
         {
-            bool used = ids != null && i < ids.Count && !string.IsNullOrWhiteSpace(ids[i]);
-            if (partySlots[i] != null) partySlots[i].SetActive(used);
-            if (used)
-            {
-                shown++;
-                if (partyNames != null && i < partyNames.Length && partyNames[i] != null)
-                    partyNames[i].text = ids[i].ToUpperInvariant();
-            }
+            HeroState hero = i < lineup.Count ? lineup[i] : null;
+            if (partySlots[i] != null) partySlots[i].SetActive(hero != null);
+            if (hero == null || partySlots[i] == null) continue;
+
+            if (partyNames != null && i < partyNames.Length && partyNames[i] != null)
+                partyNames[i].text = GameData.HeroName(hero.id).ToUpperInvariant();
+            Sprite card = CardArt(hero.id);
+            if (card != null && partyCards != null && i < partyCards.Length && partyCards[i] != null)
+                partyCards[i].sprite = card;
+            SetBarFill(partySlots[i].transform, "HpBar/Fill", hero.maxHp > 0 ? (float)hero.hp / hero.maxHp : 0f);
+            SetBarFill(partySlots[i].transform, "SecondBar/Fill", hero.maxSp > 0 ? (float)hero.sp / hero.maxSp : 0f);
         }
         if (partyEmptyText != null) partyEmptyText.gameObject.SetActive(false); // no "No party members yet" text
+    }
+
+    Sprite CardArt(string heroId)
+    {
+        if (heroCards != null)
+            foreach (HeroCardArt art in heroCards)
+                if (art.heroId == heroId) return art.card;
+        return null;
+    }
+
+    // Shrinks a bar's fill from the right to show how full it is.
+    static void SetBarFill(Transform slot, string path, float fraction)
+    {
+        var fill = slot.Find(path) as RectTransform;
+        if (fill == null) return;
+        fraction = Mathf.Clamp01(fraction);
+        fill.gameObject.SetActive(fraction > 0f);
+        var image = fill.GetComponent<Image>();
+        if (image != null && image.type == Image.Type.Filled) image.fillAmount = fraction; // art bars: crop the sprite
+        else fill.anchorMax = new Vector2(fraction, fill.anchorMax.y);
+    }
+
+    void HidePages()
+    {
+        if (teamScreen != null) teamScreen.Hide();
+        if (bagScreen != null) bagScreen.Hide();
+    }
+
+    // The pause screen's three big buttons. Backpack and Team open their own pages
+    // (text panels if a scene's HUD doesn't have them yet).
+    public void OpenBag()
+    {
+        if (bagScreen != null)
+        {
+            bagScreen.Open(null);
+            return;
+        }
+        GameSession session = GameSession.GetOrCreate();
+        string text = "Gold: " + session.gold + "\n\n" + ListOwned(session.itemIds, "Your bag is empty.");
+        OpenPanel("Backpack", text, BagWords);
+    }
+
+    public void OpenParty()
+    {
+        if (teamScreen != null)
+        {
+            teamScreen.Open(RefreshPartySlots); // the pause cards follow the new order
+            return;
+        }
+        GameSession session = GameSession.GetOrCreate();
+        var text = new StringBuilder();
+        foreach (HeroState hero in session.party)
+            text.AppendLine($"{GameData.HeroName(hero.id)}   HP {hero.hp}/{hero.maxHp}   SP {hero.sp}/{hero.maxSp}");
+        if (session.party.Count == 0) text.AppendLine("No party members yet.");
+        if (session.buffs.Count > 0)
+        {
+            text.Append("\nActive bonuses\n");
+            foreach (RunBuff buff in session.buffs) text.AppendLine(buff.Describe());
+        }
+        OpenPanel("Team", text.ToString(), TeamWords);
+    }
+
+    // On the map, closes the pause screen to show it; during a stop, the map can't be opened.
+    public void OpenMap()
+    {
+        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameSession.MapScene) ClosePause();
+        else OpenPanel("Map", "The map opens again when this stop is finished.", MapWords);
     }
 
     public void OpenPartyBag()
     {
         GameSession session = GameSession.GetOrCreate();
-        string body = "Party\n" + ListOwned(session.characterIds, "No party members yet.") +
-            "\nBag\nGold: " + session.gold + "\n" + ListOwned(session.itemIds, "Your bag is empty.");
-        OpenPanel("Party / Bag", body, PartyBagWords);
+        var text = new StringBuilder("Party\n");
+        foreach (HeroState hero in session.party)
+            text.AppendLine($"{GameData.HeroName(hero.id)}   HP {hero.hp}/{hero.maxHp}   SP {hero.sp}/{hero.maxSp}");
+        if (session.party.Count == 0) text.AppendLine("No party members yet.");
+
+        if (session.buffs.Count > 0)
+        {
+            text.Append("\nActive bonuses\n");
+            foreach (RunBuff buff in session.buffs) text.AppendLine(buff.Describe());
+        }
+
+        text.Append("\nBag\nGold: ").Append(session.gold).Append('\n').Append(ListOwned(session.itemIds, "Your bag is empty."));
+        OpenPanel("Party / Bag", text.ToString(), PartyBagWords);
     }
 
     static string ListOwned(List<string> ids, string empty)
@@ -292,7 +389,7 @@ public class SharedGameHUD : MonoBehaviour
         }
         var text = new StringBuilder();
         foreach (var entry in counts)
-            text.AppendLine(entry.Key + (entry.Value > 1 ? " x" + entry.Value : ""));
+            text.AppendLine(GameData.ItemName(entry.Key) + (entry.Value > 1 ? " x" + entry.Value : ""));
         return text.Length == 0 ? empty + "\n" : text.ToString();
     }
 
@@ -426,27 +523,14 @@ public class SharedGameHUD : MonoBehaviour
         playback.ResetWait();
     }
 
-    // ---- Save ----
-
-    public void SaveGame()
-    {
-        if (SaveSystem.Save(GameSession.GetOrCreate(), out RunSave saved, out string error))
-        {
-            string resume = saved.ResumeScene == GameSession.MapScene
-                ? "the map, at the start of this stop"
-                : "this fight's reward";
-            OpenPanel("Game Saved", "Game saved.\n\nContinue on the main menu picks up from " + resume + ".");
-        }
-        else OpenPanel("Save Failed", error);
-    }
-
     // ---- Return to main menu ----
 
     public void AskReturnToMenu()
     {
+        // The game saves itself after each finished stage and each won fight (GameSession).
         string warning = SaveSystem.HasSave
-            ? "Progress since your last save will be lost."
-            : "This run has not been saved.";
+            ? "Progress since the last finished stage will be lost."
+            : "This run hasn't been saved yet: it saves after the first finished stage.";
         OpenPanel("Return to Main Menu?", warning + "\n\nReturn to the main menu?", ReturnWords);
         confirmReturnButton.SetActive(true);
     }

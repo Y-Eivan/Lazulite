@@ -27,7 +27,9 @@ public class BattleFlowController : MonoBehaviour
 
     void Start()
     {
-        if (!GameSession.GetOrCreate().BeginStage("BattleScene"))
+        GameSession session = GameSession.GetOrCreate();
+        if (session.HasEventFight) return; // an event started this fight; the event is the active stop
+        if (!session.BeginStage("BattleScene"))
             SceneManager.LoadScene(GameSession.MapScene);
     }
 
@@ -38,7 +40,10 @@ public class BattleFlowController : MonoBehaviour
         if (leaving) return;
         leaving = true;
         Time.timeScale = 1f;
-        string next = GameSession.GetOrCreate().RecordBattleVictory()
+        GameSession session = GameSession.GetOrCreate();
+        string next;
+        if (session.HasEventFight) next = session.WinEventFight(); // back to the event for its result
+        else next = session.RecordBattleVictory()
             ? "LootScene"
             : GameSession.MapScene; // fight wasn't registered: don't strand the player
         StartCoroutine(FightClearedThenLoad(clearedName, font, next));
@@ -133,7 +138,13 @@ public class BattleFlowController : MonoBehaviour
     public void ReturnWithoutVictory()
     {
         Time.timeScale = 1f;
-        GameSession.GetOrCreate().CancelStage("BattleScene");
+        GameSession session = GameSession.GetOrCreate();
+        if (session.HasEventFight)
+        {
+            session.CancelEventFight();
+            session.CancelStage("ExploreScene");
+        }
+        else session.CancelStage("BattleScene");
         SceneManager.LoadScene(GameSession.MapScene);
     }
 

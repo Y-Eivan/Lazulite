@@ -342,11 +342,7 @@ public class BattleUIController : MonoBehaviour
     {
         currentItems.Clear();
         if (battleManager != null)
-        {
-            if (battleManager.healthPotion != null) currentItems.Add(battleManager.healthPotion);
-            if (battleManager.spElixir != null) currentItems.Add(battleManager.spElixir);
-            if (battleManager.atkBooster != null) currentItems.Add(battleManager.atkBooster);
-        }
+            currentItems.AddRange(battleManager.BagItems); // the run's bag (items.json)
 
         if (selectedItemIndex >= currentItems.Count)
             selectedItemIndex = 0;

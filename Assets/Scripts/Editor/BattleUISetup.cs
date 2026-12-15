@@ -223,6 +223,9 @@ public class BattleUISetup : EditorWindow
             anchoredPos: Vector2.zero,
             sizeDelta: Vector2.zero);
         SetAspectFitter(bossPanel, 1874f / 168f);
+        // Width from the anchors above, height from the art. (FitInParent ignored the anchors and stretched the bar
+        // across the whole top strip, under the 1X and pause buttons.)
+        bossPanel.GetComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.WidthControlsHeight;
 
         GameObject bossNameObj = CreateOrFind(bossPanel, "BossNameText");
         TextMeshProUGUI bossNameTMP = GetOrAdd<TextMeshProUGUI>(bossNameObj);
@@ -295,11 +298,11 @@ public class BattleUISetup : EditorWindow
             sizeDelta: Vector2.zero);
 
         GameObject btn2X = CreateSpriteButton(timeCtrl, "Btn_2X",
-            new Vector2(0.01f, 0.22f), new Vector2(0.47f, 1.0f),
+            new Vector2(0.01f, 0f), new Vector2(0.47f, 1.0f),
             icon1x != null ? icon1x : icon2x, "1X", novecentoFont);
 
         GameObject btnPauseObj = CreateSpriteButton(timeCtrl, "Btn_Pause",
-            new Vector2(0.51f, 0.22f), new Vector2(0.99f, 1.0f),
+            new Vector2(0.51f, 0f), new Vector2(0.99f, 1.0f),
             iconPause, "||", novecentoFont);
 
         GameObject timeLabelObj = CreateOrFind(timeCtrl, "TimeLabel");
@@ -331,6 +334,9 @@ public class BattleUISetup : EditorWindow
             pivot: new Vector2(0.5f, 0.5f),
             anchoredPos: Vector2.zero,
             sizeDelta: Vector2.zero);
+        // The 1x/2x and pause art already has TIME / PAUSE written under it, so these labels stay hidden.
+        timeLabelObj.SetActive(false);
+        pauseLabelObj.SetActive(false);
 
         // ============================================================
         // 2. BATTLE MENU ROOT - Modular Combat UI Assets

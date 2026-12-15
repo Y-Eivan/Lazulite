@@ -449,8 +449,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSession
   gold: 10
-  characterIds: []
+  party: []
   itemIds: []
+  buffs: []
   runSeed: 0
   chapter: 1
   stage: 1

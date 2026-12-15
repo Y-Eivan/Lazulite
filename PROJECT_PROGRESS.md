@@ -1,5 +1,97 @@
 # Lazulite progress
 
+## Art import + new pause screen - 16 December 2026
+
+- **Art import:** 63 files from the art team, renamed and sorted; the map is in `ArtReference/README.md` (with the Figma screenshots and what's still missing). `ArtImportSettings.cs` makes new PNGs in `Scenes/Assets/UI/` and `Resources/ItemIcons/` UI sprites (no mipmaps, max 2048) and makes music stream. Item icons load by item id (`GameData.ItemIcon`); the battle's Items menu uses them.
+- **Pause screen** (map, events, rest, loot), built by **Lazulite → Rebuild 16 Dec Screens (Pause, Team, Bag, Main Menu)** (`PauseScreenBuilder.cs`), from the Figma "Paused" frame:
+  - Reuses existing art where it was already in the project: Exit and Settings are the battle's top-bar icons (`Combat/TopBarIcons/totitleScreen.png`, `Settings.png`), Resume is the map's corner arrow (`Map/arrowRight.png`), and the PAUSE title and upside-down city are the battle pause's (`BIGPAUSE.png`, `upsidedown.png`) with the same cursor parallax. No Save button: the game saves itself after each finished stage and each won fight (`GameSession.CheckpointAndSave`). The "Stage 1-2 | Gold 20" line is gone (the gold counter shows the gold).
+  - top right: gold counter next to Resume
+  - left: the next fight's heroes as their blue cards (300 px wide), with the bar art (`Pause/pause_bar_frame/hp/sp.png`): the blue HP and red SP lines shrink from the right
+  - right: Backpack, Map (closes the pause on the map; elsewhere says the map opens after this stop), Team.
+- **Team page** (`PauseTeamScreen`, from `team_party.png` + TeamParty notes): 3 slanted slots (the middle one upside down), frames with a drop shadow, big 1/2/3 numbers, "EMPTY" frame for an empty slot. Click a slot, then a hero in the side bar (80% opacity, 25% black shadow), to put that hero there. The slots are the party's order, which `BattleLineup()` already uses, so the next fight uses the new order and the save keeps it. Until there is tall hero art, each slot shows the hero's card cropped to the face, with name and HP/SP.
+- **Backpack page** (`PauseBagScreen`, from `backpack.png`): scrolling grid of item cards, 4 per row (card, name tag, icon, count). Click a card for what the item does. Items without an icon show the dashed empty square.
+- Both pages: white page with the faint word behind, Back (top left; Esc also goes back), gold and Resume (top right).
+- **Battle top bar** (BattleScene + `BattleUISetup`): the boss bar now keeps to its own width (its fitter stretched it across the whole top strip, under 1X and pause), and the extra TIME / PAUSE labels are hidden (the button art already has them).
+- **Team page fixes:** slot 2 is upside down even when empty, each slot has the mockup's dark grey (#2C2C2C) drop shadow, the numbers draw over all the slots, the side bar uses its art's own 80% blue with a black 25% strip as its shadow, positions re-measured from the mockup.
+- **Main menu:** the hero close-ups (`MainMenu/menu_shard_<id>.png`) now fill the dark blue polygon (a Mask on `DarkBluePanel`), a random hero each time the menu opens (`MainMenuHeroShard`). Done by the same menu item (`MainMenuHeroArtBuilder.cs`).
+  - The diagonal line and bottom gradient are kept. The menu item can be run again; it replaces what it built.
+
+## Party, items and the 10 events - 16 December 2026
+
+Built from the team's two Google Docs: "Lazelite - Encounters & Random Events" and "Lazelite Items". The rules about heroes came from the user. Compiles cleanly; **not yet play-tested in Unity**.
+
+**Heroes**
+- 4 heroes: Raven, Yves, Nero and Lumi. Up to 3 fight at once.
+- A run starts with Raven only. After each boss reward, the player picks one missing hero to join (`LootController.AfterReward`).
+- Heroes reset every run.
+- The pick-3-of-4 selection screen isn't built yet. Until it is, `GameSession.BattleLineup()` sends the first 3 heroes in join order. The selection screen should change that method.
+
+**Run data**
+- New files in `Assets/Resources/GameData/`:
+  - `characters.json`: heroes and the starting hero
+  - `items.json`: 16 items and the starting bag (2 Bandages)
+  - `enemies.json`: Experiment 819, Loader Bot, Lazer Drone
+- `GameData.cs` loads them.
+- `GameSession` (saved in `RunSave`) now holds:
+  - `party`: HP, SP and max HP for each hero
+  - `buffs`: bonuses that last a number of stops
+  - an event fight that's in progress (not saved)
+- `characterIds` was replaced by `party`. Older saves load with Raven only.
+
+**Battle** (`BattleManager.Run.cs` and `BattleManager.Effects.cs` are new partial files; changes to `BattleManager.cs` are small hooks)
+- Run fights (map Fight nodes and event fights) load:
+  - the lineup's HP and SP
+  - the bag
+  - the event's enemy
+  - event buffs
+- After a win, HP, SP, max HP and the bag are written back. Downed heroes get back up at 1 HP.
+- Restart now resets to the start of the fight, not to full HP.
+- Unused party slots and their HUD cards are hidden.
+- Playing BattleScene directly in the editor keeps the scene's 3 heroes and gives a test bag with one of every item.
+- **Turn effects:** damage up/down, invulnerable, can't act (charging, recovering, frozen), next-attack bonus, stun, bleed, lifesteal, deflect (lower against bosses), Undead and shields. A "turn" is one round (party acts, then the enemy acts). Effects count down at the end of the round.
+- All 15 items from the doc work, plus Protein Powder. They use the three old item icons until they get their own.
+- The hard-coded Health Potion / SP Cell / Atk Booster are no longer in the menu. The fields stay because their icons are borrowed.
+- **One enemy slot:** event fights combine their enemies into one stand-in with the total HP and attack (e.g. "2x Lazer Drone"), using the Experiment 819 sprite. Map Fight nodes are unchanged (Experiment 819).
+
+**Events** (`encounters.json`, `EncounterData.cs`, `ExploreController.cs`)
+- ENC_01 to ENC_10 are in. The intro and result lines are placeholders.
+- New event features:
+  - choices that need a hero
+  - gold and item costs
+  - "X or Y" rewards: seeded, so a reload gives the same one
+  - party and hero HP/SP/max HP changes
+  - buffs that last a number of stages
+  - gold paid at the next stop
+  - `fight` choices: the battle, then the event's win result
+- Every hero, item and enemy id is checked when the file loads. `ENCOUNTER_CONTENT_GUIDE.md` documents every field.
+- The old `sealed_cache_example` event was removed.
+
+**Elsewhere**
+- Rest now heals: 30% for Standard, 60 HP for Premium, which costs 30 Gold.
+- Loot's "Hero (Placeholder)" choice was removed, since heroes now join after bosses.
+- The pause screen's party slots show who fights next, with HP/SP in the bars. Party/Bag lists heroes with HP/SP, active bonuses, and item names.
+
+**My calls on gaps in the docs** (the team can change any of these):
+- Doc names that differed: Bloody Scalpel = Bloody Knife, Pedestal Sword = Stone Sword, Necromancy Potion = Necro Potion, Vampiric Syringe = Vampire Syringe. The item doc's names are used.
+- **Protein Powder** isn't in the item doc. Placeholder: +10 max HP for the run and heal 10.
+- ENC_06's failed pod roll gives -25 HP plus a Protein Powder. The success gives +20 max HP to every hero.
+- **Vampire Syringe** heals 0.5% of damage dealt, as written. That rounds up to 1 HP a hit; 50% may have been meant.
+- **Eastern Blade** has no duration in the doc: 3 turns.
+- Revive items revive the first downed ally.
+- Event damage never drops a hero below 1 HP. "-X HP" and "+20 Max HP" apply to the whole party unless a hero is named.
+- ENC_09's "share supplies" uses Bandages first, then a Medkit, else 20 HP from every hero. "Spare coins" gives both the +40 Gold at the next stop and +15% DEF.
+- The ENC_02 and ENC_04 fights give no reward beyond surviving, as in the doc.
+- Loader Bot (80 HP, 14 ATK) and Lazer Drone (45 HP, 9 ATK) stats are guesses.
+- Fallen Halo isn't given by any event yet.
+
+**Test in Play mode:**
+- New Game → Raven only, 2 Bandages.
+- Event nodes: each choice; hero-only choices hidden; can't-afford choices greyed out.
+- ENC_04 / ENC_10 fight → battle → win → the event's result.
+- Every item in the battle (play BattleScene directly for the test bag).
+- Boss (test win) → reward → pick a hero → next chapter.
+- Rest heals. Save/Continue keeps HP and buffs.
+
 ## Map pause menu + battle pause parallax - 10 December 2026
 
 - **Map pause:** MapScene's MapCanvas now holds a SharedGameHUD prefab instance (also added by `MapSceneBuilder`). In a scene with no VNDialogueUI/ExplorationUI, `SharedGameHUD` hides the Hide/Log/Auto/Skip bar, so the map only gets the pause screen (Esc / P): Party/Bag, Settings, Save, Exit.
