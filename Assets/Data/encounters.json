@@ -1,62 +1,455 @@
 {
     "encounters": [
         {
-            "id": "sealed_cache_example",
-            "type": "Treasure",
-            "displayName": "Sealed Cache",
-            "hint": "A locked cache may hold a reward.",
-            "weight": 1,
+            "id": "enc_01",
+            "type": "Risk & Reward",
+            "displayName": "Corrupted Paradox Terminal",
+            "hint": "A broken terminal hums with paradox energy.",
+            "weight": 10,
             "introLines": [
-                "A small cache rests beside the path.",
-                "A three-symbol lock keeps its lid shut."
+                "A cracked terminal flickers in the dark, its screen crawling with paradox static.",
+                "Something inside it is still running."
             ],
             "choices": [
                 {
-                    "id": "try_lock",
-                    "label": "Try the lock",
-                    "kind": "puzzle",
-                    "puzzle": {
-                        "prompt": "The inscription reads: Which symbol follows the sun at night?",
-                        "options": ["Moon", "Flame", "Leaf"],
-                        "correctOptionIndex": 0,
-                        "successResult": {
-                            "lines": ["The lock clicks open. You find coins and an artifact inside."],
-                            "goldDelta": 20,
-                            "itemIds": ["ARTIFACT_ID_TBD"]
-                        },
-                        "failureResult": {
-                            "lines": ["The lock stays shut. You leave the cache behind."],
-                            "goldDelta": 0,
-                            "itemIds": []
-                        }
+                    "id": "raven_touch",
+                    "label": "Have Raven touch the screen",
+                    "kind": "result",
+                    "requiresHero": "raven",
+                    "result": {
+                        "lines": ["Raven presses a palm to the glass. The static bites back, and something drops out of the casing."],
+                        "randomItems": [
+                            { "itemIds": ["bloody_knife"] },
+                            { "itemIds": ["war_potion"] }
+                        ],
+                        "partyHpDelta": -15
                     }
                 },
                 {
-                    "id": "force_lock",
-                    "label": "Force it open",
-                    "kind": "chance",
-                    "chance": {
-                        "successRate": 0.7,
-                        "successResult": {
-                            "lines": ["The lock gives way. You find a few coins."],
-                            "goldDelta": 10,
-                            "itemIds": []
-                        },
-                        "failureResult": {
-                            "lines": ["The lock jams. You leave the cache behind."],
-                            "goldDelta": 0,
-                            "itemIds": []
-                        }
+                    "id": "force_casing",
+                    "label": "Force open the casing",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["You pry the casing open and pocket the salvage inside."],
+                        "goldDelta": 50
                     }
                 },
                 {
-                    "id": "leave_cache",
+                    "id": "leave_terminal",
                     "label": "Leave it alone",
                     "kind": "result",
                     "result": {
-                        "lines": ["You continue down the path."],
-                        "goldDelta": 0,
-                        "itemIds": []
+                        "lines": ["You leave the terminal to its static."]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "enc_02",
+            "type": "Combat / Resource",
+            "displayName": "Trapped Storage Unit",
+            "hint": "A dormant machine guards a storage unit.",
+            "weight": 10,
+            "introLines": [
+                "A storage unit sits half-buried in rubble, wired to a dormant Loader Bot.",
+                "Its system is damaged, but its backup battery still glows."
+            ],
+            "choices": [
+                {
+                    "id": "nero_destroy",
+                    "label": "Destroy it from afar (Nero)",
+                    "kind": "result",
+                    "requiresHero": "nero",
+                    "result": {
+                        "lines": ["Nero takes it out with one clean shot from a safe distance. Scrap scatters everywhere."],
+                        "goldDelta": 30
+                    }
+                },
+                {
+                    "id": "extract_battery",
+                    "label": "Extract its backup battery",
+                    "kind": "fight",
+                    "result": {
+                        "lines": ["You reach for the battery. The Loader Bot's eyes light up."]
+                    },
+                    "fight": {
+                        "enemyIds": ["loader_bot"],
+                        "winResult": {
+                            "lines": ["The Loader Bot powers down for good."]
+                        }
+                    }
+                },
+                {
+                    "id": "repair_system",
+                    "label": "Attempt to repair its system",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["You patch its wiring. The unit vents a warm, soothing mist over the party."],
+                        "partyHealPercent": 20
+                    }
+                }
+            ]
+        },
+        {
+            "id": "enc_03",
+            "type": "Shop / Gamble",
+            "displayName": "Black Market Merchant",
+            "hint": "A merchant with questionable goods.",
+            "weight": 10,
+            "introLines": [
+                "A hooded merchant waves you over from behind a crate of unlabeled goods.",
+                "\"Everything's for sale. Questions cost extra.\""
+            ],
+            "choices": [
+                {
+                    "id": "mystery_box",
+                    "label": "Buy Mystery Box (-40 Coins)",
+                    "kind": "result",
+                    "goldCost": 40,
+                    "result": {
+                        "lines": ["The merchant slides a battered box across the crate."],
+                        "randomItems": [
+                            { "itemIds": ["devils_lottery"] },
+                            { "itemIds": ["eastern_blade"] }
+                        ]
+                    }
+                },
+                {
+                    "id": "ask_intel",
+                    "label": "Ask for intel on the area (-15 Coins)",
+                    "kind": "result",
+                    "goldCost": 15,
+                    "result": {
+                        "lines": ["The merchant points out a safe route and throws in some supplies."],
+                        "randomItems": [
+                            { "itemIds": ["medkit"] },
+                            { "itemIds": ["bandages", "bandages"] }
+                        ]
+                    }
+                },
+                {
+                    "id": "walk_away",
+                    "label": "Refuse and walk away",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["You leave the merchant to their crates."]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "enc_04",
+            "type": "Combat Ambush",
+            "displayName": "Lazer Drone Patrol",
+            "hint": "A drone patrol sweeps the area.",
+            "weight": 10,
+            "introLines": [
+                "Two Lazer Drones drift through the ruins, sweeping the ground with red light.",
+                "They haven't spotted you yet."
+            ],
+            "choices": [
+                {
+                    "id": "surprise_attack",
+                    "label": "Launch a surprise attack (First Strike)",
+                    "kind": "fight",
+                    "result": {
+                        "lines": ["You strike before they can turn around."]
+                    },
+                    "fight": {
+                        "enemyIds": ["lazer_drone", "lazer_drone"],
+                        "enemyHpPercent": 80,
+                        "winResult": {
+                            "lines": ["The last drone sparks and crashes into the rubble."]
+                        }
+                    }
+                },
+                {
+                    "id": "hide",
+                    "label": "Hide behind the rubble",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["You stay low until the patrol passes."]
+                    }
+                },
+                {
+                    "id": "yves_draw_fire",
+                    "label": "Draw their fire (Yves)",
+                    "kind": "fight",
+                    "requiresHero": "yves",
+                    "result": {
+                        "lines": ["Yves steps into the open, raising a guard as the drones lock on."]
+                    },
+                    "fight": {
+                        "enemyIds": ["lazer_drone", "lazer_drone"],
+                        "shieldHeroId": "yves",
+                        "shieldAmount": 20,
+                        "winResult": {
+                            "lines": ["The drones fall silent, and Yves finally steps back."]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "enc_05",
+            "type": "Lore / Buff",
+            "displayName": "Echoes of Lumi's Memory",
+            "hint": "A monument that Lumi seems to recognize.",
+            "weight": 10,
+            "requiresHero": "lumi",
+            "introLines": [
+                "Lumi stops in front of a cracked monument.",
+                "For a moment, Lumi seems to remember something."
+            ],
+            "choices": [
+                {
+                    "id": "lumi_touch",
+                    "label": "Let Lumi touch the monument",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["Light runs through the cracks as Lumi touches the stone. The party feels its energy return."],
+                        "partySpPercent": 25,
+                        "buffs": [
+                            { "stat": "skill", "amount": 10, "stages": 1 }
+                        ]
+                    }
+                },
+                {
+                    "id": "keep_moving",
+                    "label": "Urge Lumi to keep moving",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["Lumi nods and turns away. The short pause did everyone some good."],
+                        "partyHealPercent": 10
+                    }
+                }
+            ]
+        },
+        {
+            "id": "enc_06",
+            "type": "Risk & Reward",
+            "displayName": "Esper Stasis Pod",
+            "hint": "A sealed pod with something alive inside.",
+            "weight": 10,
+            "introLines": [
+                "A stasis pod hums against the wall, its glass fogged from the inside.",
+                "A control panel beside it still blinks."
+            ],
+            "choices": [
+                {
+                    "id": "shatter_pod",
+                    "label": "Shatter the glass pod",
+                    "kind": "chance",
+                    "chance": {
+                        "successRate": 0.5,
+                        "successResult": {
+                            "lines": ["The pod's fluid washes over the party. You feel stronger."],
+                            "partyMaxHpDelta": 20
+                        },
+                        "failureResult": {
+                            "lines": ["The pod bursts in a spray of glass. Among the shards, you find a sealed canister."],
+                            "partyHpDelta": -25,
+                            "itemIds": ["protein_powder"]
+                        }
+                    }
+                },
+                {
+                    "id": "hack_panel",
+                    "label": "Hack the control panel",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["The panel spits out a medical cartridge and a few credits."],
+                        "itemIds": ["adrenaline_shot"],
+                        "goldDelta": 25
+                    }
+                },
+                {
+                    "id": "ignore_pod",
+                    "label": "Ignore the pod",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["You leave the pod humming in the dark."]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "enc_07",
+            "type": "Rest Spot",
+            "displayName": "Abandoned Guard Post",
+            "hint": "A quiet, empty guard post.",
+            "weight": 10,
+            "introLines": [
+                "An abandoned guard post stands at the crossroads. It's quiet, for once.",
+                "The weapon lockers along the wall are still closed."
+            ],
+            "choices": [
+                {
+                    "id": "rest",
+                    "label": "Rest and tend to wounds",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["The party takes a moment to patch up."],
+                        "partyHealPercent": 35
+                    }
+                },
+                {
+                    "id": "search_lockers",
+                    "label": "Search the weapon lockers",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["Most lockers are empty, but one still has something useful inside."],
+                        "randomItems": [
+                            { "itemIds": ["stone_sword"] },
+                            { "itemIds": ["broken_shield"] }
+                        ],
+                        "goldDelta": 20
+                    }
+                }
+            ]
+        },
+        {
+            "id": "enc_08",
+            "type": "Paradox / Gamble",
+            "displayName": "Spatial Rift Anomaly",
+            "hint": "A tear in space crackles nearby.",
+            "weight": 10,
+            "introLines": [
+                "A tear in the air crackles in the middle of the road.",
+                "Things flicker in and out of it."
+            ],
+            "choices": [
+                {
+                    "id": "raven_absorb",
+                    "label": "Have Raven absorb the energy",
+                    "kind": "result",
+                    "requiresHero": "raven",
+                    "result": {
+                        "lines": ["Raven pulls the rift's energy in. It hurts, but power surges through Raven's arms."],
+                        "heroId": "raven",
+                        "heroHpDelta": -20,
+                        "buffs": [
+                            { "heroId": "raven", "stat": "atk", "amount": 30, "stages": 2 }
+                        ]
+                    }
+                },
+                {
+                    "id": "toss_coins",
+                    "label": "Toss some Coins into the rift",
+                    "kind": "result",
+                    "goldCost": 30,
+                    "result": {
+                        "lines": ["The coins vanish. A moment later, something falls out."],
+                        "randomItems": [
+                            { "itemIds": ["medusas_snake"] },
+                            { "itemIds": ["vampire_syringe"] }
+                        ]
+                    }
+                },
+                {
+                    "id": "step_away",
+                    "label": "Step away from the rift",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["You give the rift a wide berth."]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "enc_09",
+            "type": "Moral Choice",
+            "displayName": "Wounded Survivor",
+            "hint": "Someone injured calls out for help.",
+            "weight": 10,
+            "introLines": [
+                "A wounded survivor slumps against a wall, pressing a hand to their side.",
+                "\"Please... anything helps.\""
+            ],
+            "choices": [
+                {
+                    "id": "share_supplies",
+                    "label": "Share medical supplies (-1 Bandages, -1 Medkit, or -20 HP)",
+                    "kind": "result",
+                    "costItemIds": ["bandages", "medkit"],
+                    "costPartyHp": 20,
+                    "result": {
+                        "lines": ["The survivor thanks you and presses something into your hand."],
+                        "randomItems": [
+                            { "itemIds": ["necro_potion"] },
+                            { "itemIds": ["potent_painkillers"] }
+                        ]
+                    }
+                },
+                {
+                    "id": "spare_coins",
+                    "label": "Spare some Coins (-25 Coins)",
+                    "kind": "result",
+                    "goldCost": 25,
+                    "result": {
+                        "lines": ["The survivor promises to repay you, and tells you how to stay safe up ahead."],
+                        "nextStageGold": 40,
+                        "buffs": [
+                            { "stat": "def", "amount": 15, "stages": 1 }
+                        ]
+                    }
+                },
+                {
+                    "id": "ignore_survivor",
+                    "label": "Ignore and keep walking",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["You keep walking."]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "enc_10",
+            "type": "Combat / Loot",
+            "displayName": "Locked Logistics Warehouse",
+            "hint": "A guarded warehouse full of crates.",
+            "weight": 10,
+            "introLines": [
+                "A logistics warehouse looms ahead, its doors chained shut.",
+                "Through the gaps, you can see crates and a patrol of machines."
+            ],
+            "choices": [
+                {
+                    "id": "storm_in",
+                    "label": "Storm in and seize the crates",
+                    "kind": "fight",
+                    "result": {
+                        "lines": ["You break the chains and charge in. The machines turn to meet you."]
+                    },
+                    "fight": {
+                        "enemyIds": ["loader_bot", "lazer_drone"],
+                        "winResult": {
+                            "lines": ["With the guards down, you crack open the crates."],
+                            "goldDelta": 80,
+                            "randomItems": [
+                                { "itemIds": ["stone_sword"] },
+                                { "itemIds": ["rage_potion"] }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "id": "nero_sneak",
+                    "label": "Sneak in for the nearest crate (Nero)",
+                    "kind": "result",
+                    "requiresHero": "nero",
+                    "result": {
+                        "lines": ["Nero slips through a gap and comes back with a handful of credits."],
+                        "goldDelta": 35
+                    }
+                },
+                {
+                    "id": "retreat",
+                    "label": "Retreat",
+                    "kind": "result",
+                    "result": {
+                        "lines": ["You decide the crates aren't worth it."]
                     }
                 }
             ]

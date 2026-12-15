@@ -1,0 +1,4 @@
+1. Uses 1,2,3 from other folders
+2. Please create the hexagons for the character portrait thru unity. I can't export the sprite for it.
+3. The rectanglwe 75 is the frame for the character. 1 and 3 uses it, while 2 is upside down. Give it a drop shadow, color match screenshot
+4. Rectangle 77 is the side bar's bg with a dropshadow (80% opacity, shadow is black 25%)

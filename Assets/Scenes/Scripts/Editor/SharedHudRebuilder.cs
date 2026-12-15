@@ -150,7 +150,6 @@ static class SharedHudRebuilder
 
         Square(pause, "PartyBagButton", "PARTY\n<size=70%>BAG</size>", new Vector2(-191, 269), -3, hud.OpenPartyBag, true);
         Square(pause, "SettingsButton", "SETTINGS", new Vector2(-256, -2), -6, hud.OpenSettings, true);
-        Square(pause, "SaveButton", "SAVE", new Vector2(-386, -283), -12, hud.SaveGame, true);
         pause.gameObject.SetActive(false);
 
         // ---------- Shared panel skin ----------

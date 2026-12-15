@@ -38,13 +38,15 @@ public class VNDialogueUI : MonoBehaviour
         choicePanel.SetActive(true);
     }
 
-    public void AddChoice(string label, UnityAction action)
+    // Returns the button, e.g. to grey it out (interactable = false) when the player can't afford it.
+    public Button AddChoice(string label, UnityAction action)
     {
         Button button = Instantiate(choiceTemplate, choiceList);
         button.gameObject.SetActive(true);
         button.GetComponentInChildren<TMP_Text>(true).text = label;
         button.onClick.RemoveAllListeners();
         button.onClick.AddListener(action);
+        return button;
     }
 
     void ClearChoices()

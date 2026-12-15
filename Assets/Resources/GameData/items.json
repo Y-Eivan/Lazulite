@@ -1,0 +1,129 @@
+{
+    "startingItems": ["bandages", "bandages"],
+    "items": [
+        {
+            "id": "vampire_syringe",
+            "name": "Vampire Syringe",
+            "description": "For 3 turns, each attack heals the user by 0.5% of the damage they deal.",
+            "turns": 3,
+            "amount": 0.5,
+            "icon": "heal"
+        },
+        {
+            "id": "broken_shield",
+            "name": "Broken Shield",
+            "description": "The user takes no damage from attacks for 1 turn.",
+            "turns": 1,
+            "icon": "buff"
+        },
+        {
+            "id": "adrenaline_shot",
+            "name": "Adrenaline Shot",
+            "description": "For 5 turns, the user takes 15% less damage.",
+            "turns": 5,
+            "amount": 15,
+            "icon": "buff"
+        },
+        {
+            "id": "potent_painkillers",
+            "name": "Potent Painkillers",
+            "description": "For 2 turns, the user takes 35% less damage.",
+            "turns": 2,
+            "amount": 35,
+            "icon": "buff"
+        },
+        {
+            "id": "stone_sword",
+            "name": "Stone Sword",
+            "description": "The user charges and can't act for 3 turns. Afterwards, their next attack deals 200% more damage.",
+            "turns": 3,
+            "amount": 200,
+            "icon": "buff"
+        },
+        {
+            "id": "medusas_snake",
+            "name": "Medusa's Snake",
+            "description": "The user's next attack stuns the target for 1 turn.",
+            "turns": 1,
+            "icon": "buff"
+        },
+        {
+            "id": "eastern_blade",
+            "name": "Eastern Blade",
+            "description": "For 3 turns, the user has a 50% chance to deflect damage back to the attacker (30% against bosses).",
+            "turns": 3,
+            "chance": 50,
+            "bossChance": 30,
+            "icon": "buff"
+        },
+        {
+            "id": "necro_potion",
+            "name": "Necro Potion",
+            "description": "Revives a downed ally at full HP with Undead: if the enemy isn't eliminated within 1 turn, they go down again.",
+            "forDowned": true,
+            "turns": 1,
+            "icon": "heal"
+        },
+        {
+            "id": "bandages",
+            "name": "Bandages",
+            "description": "Heals the user by 8% of their max HP.",
+            "amount": 8,
+            "icon": "heal"
+        },
+        {
+            "id": "medkit",
+            "name": "Medkit",
+            "description": "The user can't act for 1 turn. Afterwards, they heal 40% of their max HP.",
+            "turns": 1,
+            "amount": 40,
+            "icon": "heal"
+        },
+        {
+            "id": "bloody_knife",
+            "name": "Bloody Knife",
+            "description": "The user's next attack makes the target Bleed: they lose 2% of their max HP each turn for 4 turns.",
+            "turns": 4,
+            "amount": 2,
+            "icon": "buff"
+        },
+        {
+            "id": "fallen_halo",
+            "name": "Fallen Halo",
+            "description": "Revives a downed ally with 10% of their HP.",
+            "forDowned": true,
+            "amount": 10,
+            "icon": "heal"
+        },
+        {
+            "id": "devils_lottery",
+            "name": "Devil's Lottery",
+            "description": "25%: the user goes down. 20%: +100% damage for 3 turns. 25%: the user can't act for 5 turns. 25%: nothing. 5%: every enemy drops to 30% of their max HP.",
+            "icon": "sp"
+        },
+        {
+            "id": "rage_potion",
+            "name": "Rage Potion",
+            "description": "+25% damage for 3 turns, but the user loses 20% of their current HP.",
+            "turns": 3,
+            "amount": 25,
+            "icon": "buff"
+        },
+        {
+            "id": "war_potion",
+            "name": "War Potion",
+            "description": "+25% damage for 3 turns, but every enemy also deals 15% more damage for 3 turns.",
+            "turns": 3,
+            "amount": 25,
+            "enemyAmount": 15,
+            "icon": "buff"
+        },
+        {
+            "id": "protein_powder",
+            "name": "Protein Powder",
+            "description": "Raises the user's max HP by 10 for the rest of the run, and heals 10 HP. (Placeholder effect: not in the item doc yet.)",
+            "amount": 10,
+            "icon": "heal"
+        }
+    ]
+}

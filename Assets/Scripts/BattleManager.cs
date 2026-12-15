@@ -9,7 +9,9 @@ using TMPro;
 
 public enum BattleState { START, PLAYERTURN, ENEMYTURN, WON, LOST }
 
-public class BattleManager : MonoBehaviour
+// Also see BattleManager.Run.cs (party, enemy and bag from the run) and BattleManager.Effects.cs
+// (item effects and effects that last a number of turns).
+public partial class BattleManager : MonoBehaviour
 {
     public BattleState state;
 
@@ -118,6 +120,8 @@ public class BattleManager : MonoBehaviour
         if (backgroundController != null && bossAnimator != null)
             backgroundController.ApplyForBoss(bossAnimator.activeBoss);
 
+        LoadFromRun();
+
         state = BattleState.START;
         StartCoroutine(SetupBattle());
     }
@@ -203,6 +207,12 @@ public class BattleManager : MonoBehaviour
             Debug.Log($"Character slot {index + 1} cannot be selected (downed or missing).");
             return;
         }
+        if (!CanAct(partyMembers[index]))
+        {
+            Debug.Log($"{partyMembers[index].unitName} can't act this turn.");
+            Popup(partyMembers[index], ComicEffectType.BossHit, "CAN'T MOVE");
+            return;
+        }
 
         activeMemberIndex = index;
         RefreshSelectionVisuals();
@@ -258,10 +268,18 @@ public class BattleManager : MonoBehaviour
             return;
         }
 
-        if (activeMemberIndex < 0 || activeMemberIndex >= partyMembers.Count ||
-            partyMembers[activeMemberIndex] == null || partyMembers[activeMemberIndex].isDowned)
+        // Everyone left standing is charging, recovering or frozen: skip to the enemy's turn.
+        int firstReady = FindFirstReadyMemberIndex();
+        if (firstReady < 0)
         {
-            activeMemberIndex = firstAlive;
+            StartCoroutine(SkipPlayerTurn());
+            return;
+        }
+
+        if (activeMemberIndex < 0 || activeMemberIndex >= partyMembers.Count ||
+            !CanAct(partyMembers[activeMemberIndex]))
+        {
+            activeMemberIndex = firstReady;
         }
 
         RefreshSelectionVisuals();
@@ -337,10 +355,9 @@ public class BattleManager : MonoBehaviour
     {
         if (state != BattleState.PLAYERTURN || actionInProgress) return;
 
-        List<Item> inventoryList = new List<Item> { healthPotion, spElixir, atkBooster };
         if (itemUIController != null)
         {
-            itemUIController.OpenItemMenu(inventoryList);
+            itemUIController.OpenItemMenu(BagItems);
         }
     }
 
@@ -360,6 +377,7 @@ public class BattleManager : MonoBehaviour
         int baseDamage = Mathf.Max(20, activeUnit.attack);
         bool isCrit = Random.value < playerCritChance;
         int damage = isCrit ? Mathf.RoundToInt(baseDamage * critMultiplier) : baseDamage;
+        damage = ModifyOutgoingDamage(activeUnit, damage, special: false);
         Debug.Log($"{activeUnit.unitName} used Attack for {damage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
 
         activeUnit.GetComponent<PartyCharacterAnimator>()?.PlayAttack();
@@ -368,6 +386,7 @@ public class BattleManager : MonoBehaviour
 
         bool bossDefeated = bossUnit.TakeDamage(damage);
         UpdateBossHP();
+        ApplyOnHitEffects(activeUnit, bossUnit, damage, bossDefeated);
         if (attackVfx != null) attackVfx.PlayPlayerHit(bossUnit.transform, heavy: isCrit || bossDefeated);
 
         if (bossDefeated)
@@ -424,10 +443,12 @@ public class BattleManager : MonoBehaviour
 
             bool isCrit = Random.value < playerCritChance;
             int damage = isCrit ? Mathf.RoundToInt(45 * critMultiplier) : 45;
+            damage = ModifyOutgoingDamage(activeUnit, damage, special: true);
             Debug.Log($"{activeUnit.unitName} used SPECIAL for {damage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
 
             bool bossDefeated = bossUnit.TakeDamage(damage);
             UpdateBossHP();
+            ApplyOnHitEffects(activeUnit, bossUnit, damage, bossDefeated);
             if (attackVfx != null) attackVfx.PlaySpecialHit(bossUnit.transform);
 
             if (bossDefeated)
@@ -531,6 +552,14 @@ public class BattleManager : MonoBehaviour
     IEnumerator UseItemCoroutine(Item item)
     {
         Unit activeUnit = partyMembers[activeMemberIndex];
+
+        // Items from the bag (items.json) have their own effects.
+        ItemDef bagItem = item != null && item.count > 0 ? GameData.Item(item.itemId) : null;
+        if (bagItem != null)
+        {
+            yield return UseBagItem(item, bagItem);
+            yield break;
+        }
 
         if (item.count > 0)
         {
@@ -685,6 +714,7 @@ public class BattleManager : MonoBehaviour
         {
             // Tinted "FIGHT CLEARED:" screen, then the reward dialogue.
             TMPro.TMP_FontAsset font = uiController != null && uiController.winSubtitleText != null ? uiController.winSubtitleText.font : null;
+            SaveRunParty(); // HP, SP and the bag carry on to the next stop
             runFlow.WinBattle(bossUnit != null ? bossUnit.unitName : null, font);
             return;
         }
@@ -754,6 +784,9 @@ public class BattleManager : MonoBehaviour
         if (bossAnimator != null)
             bossAnimator.ResetToIdle();
 
+        // In a run, Restart goes back to how this fight started (the run's HP and bag), not full HP.
+        LoadFromRun();
+
         UpdateBossHP();
     }
 
@@ -769,6 +802,16 @@ public class BattleManager : MonoBehaviour
     {
         Debug.Log("Boss Turn!");
         yield return new WaitForSeconds(0.6f);
+
+        // Stunned (Medusa's Snake): the enemy loses this turn.
+        if (HasStatus(bossUnit, StatusType.Stunned))
+        {
+            Debug.Log($"{bossUnit.unitName} is stunned and skips its turn.");
+            Popup(bossUnit, ComicEffectType.Buff, "STUNNED");
+            yield return new WaitForSeconds(0.6f);
+            yield return FinishEnemyTurn();
+            yield break;
+        }
 
         if (bossAnimator != null)
             bossAnimator.PlayAttack();
@@ -794,6 +837,35 @@ public class BattleManager : MonoBehaviour
             int baseBossDamage = bossUnit != null ? Mathf.Max(15, bossUnit.attack) : 25;
             bool isCrit = Random.value < bossCritChance;
             int bossDamage = isCrit ? Mathf.RoundToInt(baseBossDamage * critMultiplier) : baseBossDamage;
+
+            // Shields, less damage taken, Broken Shield and Eastern Blade (see BattleManager.Effects.cs).
+            bossDamage = ModifyIncomingDamage(target, bossDamage, out IncomingHit hit);
+            if (hit == IncomingHit.Blocked)
+            {
+                Debug.Log($"{target.unitName} blocked the attack!");
+                Popup(target, ComicEffectType.Buff, "BLOCKED");
+                yield return FinishEnemyTurn();
+                yield break;
+            }
+            if (hit == IncomingHit.Deflected)
+            {
+                Debug.Log($"{target.unitName} deflected {bossDamage} damage back!");
+                Popup(target, ComicEffectType.Buff, "DEFLECT!");
+                bool bossDown = bossUnit.TakeDamage(bossDamage);
+                UpdateBossHP();
+                if (attackVfx != null) attackVfx.PlayPlayerHit(bossUnit.transform, heavy: bossDown);
+                Popup(bossUnit, bossDown ? ComicEffectType.Finisher : ComicEffectType.NormalHit, $"-{bossDamage}");
+                if (bossDown)
+                {
+                    if (bossAnimator != null) bossAnimator.PlayDie();
+                    CheckBattleOutcome(true);
+                    yield break;
+                }
+                if (bossAnimator != null) bossAnimator.PlayHurt();
+                yield return FinishEnemyTurn();
+                yield break;
+            }
+
             bool memberDowned = target.TakeDamage(bossDamage);
             if (attackVfx != null) attackVfx.PlayEnemyHit(target.transform, heavy: isCrit || memberDowned);
             Debug.Log($"Boss attacked {target.unitName} for {bossDamage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
@@ -836,6 +908,12 @@ public class BattleManager : MonoBehaviour
                 Debug.Log($"{target.unitName} was downed!");
         }
 
+        yield return FinishEnemyTurn();
+    }
+
+    // End of the round: effects count down (bleeding, charging, Medkit, Undead...), then the party's turn.
+    IEnumerator FinishEnemyTurn()
+    {
         if (FindFirstAliveMemberIndex() < 0)
         {
             TriggerDefeat();
@@ -843,6 +921,9 @@ public class BattleManager : MonoBehaviour
         }
 
         yield return new WaitForSeconds(0.8f);
+        yield return EndOfRound();
+        if (state == BattleState.WON || state == BattleState.LOST) yield break;
+
         state = BattleState.PLAYERTURN;
         StartPlayerTurn();
     }

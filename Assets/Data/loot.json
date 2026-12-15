@@ -19,14 +19,6 @@
             "resultLines": [
                 "Artifact rewards are waiting for item data. No item was added."
             ]
-        },
-        {
-            "label": "Hero (Placeholder)",
-            "kind": "placeholder",
-            "goldAmount": 0,
-            "resultLines": [
-                "Hero rewards are waiting for character data. No hero was added."
-            ]
         }
     ]
 }

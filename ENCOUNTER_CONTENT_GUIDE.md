@@ -1,47 +1,73 @@
 # Explore encounter handoff
 
-The example in `Assets/Data/encounters.json` is a template for the friend writing **Explore** events. Each event is entered from the VN choice hub and returns there after its result. It is placeholder content, not final game writing. Fight, Rest, Loot, and boss rewards are separate systems.
+`Assets/Data/encounters.json` holds the **Event** node's random events. The 10 events from the team's "Lazelite - Encounters & Random Events" doc (ENC_01 to ENC_10) are in it. Their intro and result lines are placeholder writing; replace them freely. Each event is entered from an Event node on the map and returns to the map after its result.
+
+Heroes, items and enemies that events refer to live in `Assets/Resources/GameData/`: `characters.json`, `items.json` and `enemies.json`. Use the ids from those files.
 
 ## How to add an event
 
 1. Open `Assets/Data/encounters.json` in a text editor. Keep the outer `{"encounters": [...]}` structure.
-2. Copy the complete `sealed_cache_example` object, paste it after the existing object inside the array, and put a comma between them.
-3. Change the new `id` to a unique value, then replace its title, hint, dialogue, choices, and results. For each choice, set `kind` to `result`, `puzzle`, or `chance` and keep the matching outcome field.
-4. Save the file. Unity will reimport it; the Explore preview and scene read the new entries automatically. Play from `ExplorationScene` and select Explore to check the flow.
-5. If the data is incomplete, the Explore scene shows an error and the Unity Console identifies the encounter or choice to fix.
+2. Copy a whole event that looks like the one you want (for example `enc_07` for a simple one, `enc_04` for one with fights), paste it after the last event inside the array, and put a comma between them.
+3. Change the new `id` to a unique value, then replace its title, hint, dialogue, choices and results.
+4. Save the file. Unity reimports it and the Explore scene reads it automatically.
+5. If the data is incomplete or an id is misspelled, the Explore scene shows an error and the Unity Console names the event and choice to fix.
 
-You do not need to add a new Unity scene or change C# for another event in this format. The workbook is a design reference; this JSON file is what the Explore scene reads.
+You don't need a new Unity scene or any C# for a new event in this format.
 
-## Using the friend's event rows
+## An event
 
-Map `event_id` to a stable lowercase encounter `id` (for example, `EVENT_001` becomes `event_001`), and each `option_id` and `option_text` to a choice `id` and `label`. An option with `success_rate` becomes a `chance` choice: copy the rate as `successRate` and write both outcomes as `successResult` and `failureResult`. Add the event's dialogue in `introLines` and the outcome text in each result's `lines`.
+- `id`: unique, lowercase with underscores (`enc_11`).
+- `type`: a short category (`Risk & Reward`, `Combat Ambush`...).
+- `displayName`: the title shown as the speaker name. `hint`: one line that doesn't give away the outcome.
+- `weight`: how likely it is compared with other events. All 10 use `10`; `20` would be twice as likely.
+- `requiresHero` (optional): the event only appears when this hero is in the party. `enc_05` (Lumi's memory) uses `"lumi"`.
+- `introLines`: two or three short lines.
+- `choices`: one to three.
 
-The playable effects currently supported are **gold changes** (`goldDelta`) and **item ID rewards** (`itemIds`). `ADD_GOLD` maps to positive `goldDelta`; `ADD_ITEM` maps to an item ID; `NONE` uses `0` and `[]`. Spreadsheet effects such as party damage, healing, or debuffs need the character stat and battle systems before they can work in Explore. Keep those ideas in the source notes for now instead of representing them as a gold change.
+## A choice
 
-## What to make
+- `id` (unique inside the event), `label` (the button text) and `kind`: `result`, `chance`, `puzzle` or `fight`.
+- `requiresHero` (optional): the button is hidden unless that hero is in the party. Use it for every option that names a hero, like "Destroy it from afar (Nero)". The run starts with Raven only, so every event needs at least one choice without a hero requirement.
+- `goldCost` (optional): paid when the choice is picked. The button is greyed out when the party can't afford it. Write the price in the label too.
+- `costItemIds` + `costPartyHp` (optional): pays one of the first item in the list that the party has; with none of them, every hero loses `costPartyHp` HP instead (`enc_09`).
 
-Write **one complete encounter first** so we can test the full flow. After that works, add more encounters in the same format. For each encounter, provide:
+What each kind needs:
 
-- A unique, stable `id` in lowercase with underscores.
-- A short `type` such as `Treasure`, `Character`, or `Danger`. This appears as a possible encounter hint on the Explore button. Use the same spelling for the same category.
-- A short `displayName` and one-line `hint` that do not reveal the outcome.
-- A positive integer `weight`; `1` is the default. Higher numbers make an encounter more likely.
-- Two or three short `introLines` for the dialogue area.
-- One to three `choices`, each with a unique `id`, a short button `label`, a `kind`, and the matching outcome.
-- For an ordinary choice, a `result` with closing `lines`, `goldDelta`, and `itemIds`.
-- For a puzzle choice, a `puzzle` with a `prompt`, two or three `options`, a zero-based `correctOptionIndex`, and both `successResult` and `failureResult`.
-- For a chance choice, a `chance` with `successRate` from `0` to `1`, plus `successResult` and `failureResult`. For example, `0.7` means a 70% success chance. This matches the event outcomes in the draft spreadsheet.
+- `result`: a `result`.
+- `chance`: a `chance` with `successRate` from `0` to `1` (`0.5` = 50%), plus `successResult` and `failureResult`.
+- `puzzle`: a `puzzle` with a `prompt`, two or three `options`, `correctOptionIndex` (the first option is `0`), plus `successResult` and `failureResult`.
+- `fight`: a `fight` (below). An optional `result` with `lines` is shown just before the battle.
 
-Every branch needs a result, including leaving, failing, or declining. Keep button labels short enough to fit in the portrait-area buttons. A result can change gold with a positive or negative `goldDelta`; use `0` when gold does not change. Use an empty `itemIds` array when nothing is awarded.
+## A result
 
-## Artifact and item placeholders
+Every result needs `lines`. Everything else is optional; leave out what doesn't change.
 
-The example uses `ARTIFACT_ID_TBD` in `itemIds`. Leave this as a placeholder until the item designer gives us the real, stable ID. In your notes, describe only **when the artifact is earned** and any story role it needs to serve. The item designer owns its name, stats, and effect. Placeholder IDs ending in `_TBD` appear in the result but are **not added to inventory**. Replace them before final testing. If an encounter does not award an item, use `"itemIds": []`.
+| Field | What it does | Example |
+|---|---|---|
+| `goldDelta` | Gold up or down (never below 0). | `50`, `-15` |
+| `itemIds` | Gives all of these items. | `["adrenaline_shot"]` |
+| `randomItems` | Gives **one** of these bundles, picked at random. Used for "X or Y" rewards. | `[{"itemIds": ["medkit"]}, {"itemIds": ["bandages", "bandages"]}]` |
+| `partyHpDelta` | HP change for every hero. Events never drop anyone below 1 HP. | `-15` |
+| `partyHealPercent` | Heals every hero by this % of their max HP. | `20` |
+| `partySpPercent` | Restores this % of every hero's max SP. | `25` |
+| `partyMaxHpDelta` | Permanent max HP change for every hero. | `20` |
+| `heroId` + `heroHpDelta` | HP change for one hero. | `"raven"`, `-20` |
+| `buffs` | Bonuses that last a number of stops: `stat` is `atk` (% damage), `skill` (% special damage) or `def` (% less damage taken). Leave out `heroId` for the whole party. | `[{"heroId": "raven", "stat": "atk", "amount": 30, "stages": 2}]` |
+| `nextStageGold` | Gold paid when the next stop is finished. | `40` |
 
-## Scope for the first playable version
+A "stage" is one stop on the map. A buff from an event starts counting at the next stop, so `"stages": 1` covers the next fight or event.
 
-Use a multiple-choice puzzle, as shown by the example. It runs with the same choice buttons and needs no separate minigame assets. Write the puzzle answer so a player can understand it from the prompt; avoid relying on unfinished art. Keep encounter text brief enough for the dialogue box. The first test should prove that dialogue advances, either choice resolves, the puzzle can succeed or fail, rewards apply once, and returning to the hub preserves the result.
+## A fight
 
-## Data format notes
+| Field | What it does |
+|---|---|
+| `enemyIds` | Enemies from `enemies.json`. Repeat an id for two of the same: `["lazer_drone", "lazer_drone"]`. |
+| `enemyHpPercent` | The enemies start with this % of their HP (`80` = "start at -20% HP"). Leave out for full HP. |
+| `shieldHeroId` + `shieldAmount` | That hero starts the fight with a shield that absorbs this much damage. |
+| `winResult` | The result shown back in the event after winning. Its rewards are the fight's reward. |
 
-Add entries inside the top-level `encounters` array, separated by commas. Keep JSON valid and all IDs unique. Each choice has a `kind` of `result`, `puzzle`, or `chance` and the matching field with the same name. Puzzles and chance choices use `successResult` and `failureResult` instead of a direct `result`. `correctOptionIndex` starts at `0`, so the first option is `0`, the second is `1`, and so on. Positive `goldDelta` gives gold; negative values remove gold, stopping at zero. `weight` is relative to other events: weight `2` is twice as likely as weight `1`.
+Losing an event fight ends the run, like any other fight. **For now the battle has one enemy slot**, so several enemies are combined into one stand-in with their total HP and attack, shown with the Experiment 819 sprite. It will use the real enemies once fights support more than one.
+
+## Placeholders
+
+Item ids ending in `_TBD` are allowed: the result says a reward is pending, and nothing is added. Every other item id must be in `items.json`.

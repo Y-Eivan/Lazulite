@@ -1,0 +1,37 @@
+{
+    "startingHeroes": ["raven"],
+    "heroes": [
+        {
+            "id": "raven",
+            "name": "Raven",
+            "characterType": "ShadowReaper",
+            "maxHp": 100,
+            "maxSp": 50,
+            "attack": 15
+        },
+        {
+            "id": "yves",
+            "name": "Yves",
+            "characterType": "SilverStriker",
+            "maxHp": 100,
+            "maxSp": 50,
+            "attack": 15
+        },
+        {
+            "id": "nero",
+            "name": "Nero",
+            "characterType": "CatRogue",
+            "maxHp": 100,
+            "maxSp": 50,
+            "attack": 15
+        },
+        {
+            "id": "lumi",
+            "name": "Lumi",
+            "characterType": "CrimsonMage",
+            "maxHp": 100,
+            "maxSp": 50,
+            "attack": 15
+        }
+    ]
+}

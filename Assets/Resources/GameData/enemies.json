@@ -1,0 +1,25 @@
+{
+    "enemies": [
+        {
+            "id": "experiment_819",
+            "name": "Experiment 819",
+            "maxHp": 100,
+            "attack": 15,
+            "isBoss": true
+        },
+        {
+            "id": "loader_bot",
+            "name": "Loader Bot",
+            "maxHp": 80,
+            "attack": 14,
+            "isBoss": false
+        },
+        {
+            "id": "lazer_drone",
+            "name": "Lazer Drone",
+            "maxHp": 45,
+            "attack": 9,
+            "isBoss": false
+        }
+    ]
+}

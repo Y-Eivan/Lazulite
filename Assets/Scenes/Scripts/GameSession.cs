@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,9 +9,17 @@ public class GameSession : MonoBehaviour
     // Every node scene returns here when it finishes.
     public const string MapScene = "MapScene";
 
+    // How many heroes fight at once. With more heroes than this, BattleLineup() picks who fights.
+    public const int BattleSlots = 3;
+
     public int gold;
-    public List<string> characterIds = new();
+    [Tooltip("The heroes in this run, in the order they joined. A run starts with characters.json's startingHeroes; each boss beaten adds one.")]
+    public List<HeroState> party = new();
     public List<string> itemIds = new();
+    [Tooltip("Bonuses that last a number of stages (from events).")]
+    public List<RunBuff> buffs = new();
+    // A fight started by an event choice; not saved (a save resumes on the map before the event).
+    [NonSerialized] EventFight eventFight;
 
     [Tooltip("Drives the map, event picks and chance rolls. Same seed = same run.")]
     public int runSeed;
@@ -49,6 +58,14 @@ public class GameSession : MonoBehaviour
 
     void Checkpoint() => checkpointJson = JsonUtility.ToJson(Snapshot());
 
+    // Records the safe point and writes it to disk: the game saves itself after each finished stage and
+    // each won fight (there's no Save button). Continue on the main menu resumes from here.
+    void CheckpointAndSave()
+    {
+        Checkpoint();
+        SaveSystem.Save(this, out _, out _); // a failure is logged by SaveSystem; the run carries on
+    }
+
     RunSave Snapshot()
     {
         // A stop that's in progress isn't saved: resume on the map before it. A won fight's reward is.
@@ -60,8 +77,9 @@ public class GameSession : MonoBehaviour
             stage = stage,
             stagesPerChapter = stagesPerChapter,
             gold = gold,
-            characterIds = new List<string>(characterIds),
+            party = new List<HeroState>(party),
             itemIds = new List<string>(itemIds),
+            buffs = new List<RunBuff>(buffs),
             map = map,
             currentNodeId = currentNodeId,
             activeNodeId = rewardWaiting ? activeNodeId : -1,
@@ -79,8 +97,10 @@ public class GameSession : MonoBehaviour
         stage = save.stage;
         stagesPerChapter = save.stagesPerChapter;
         gold = save.gold;
-        characterIds = save.characterIds ?? new List<string>();
+        party = save.party ?? new List<HeroState>();
+        party.RemoveAll(hero => hero == null || string.IsNullOrEmpty(hero.id));
         itemIds = save.itemIds ?? new List<string>();
+        buffs = save.buffs ?? new List<RunBuff>();
         map = save.map != null && save.map.nodes != null && save.map.nodes.Count > 0 ? save.map : null;
         currentNodeId = save.currentNodeId;
         activeNodeId = save.activeNodeId;
@@ -173,7 +193,7 @@ public class GameSession : MonoBehaviour
         bossRewardPending = activeStageScene == "BossScene";
         battleRewardPending = true;
         activeStageScene = "LootScene";
-        Checkpoint();
+        CheckpointAndSave();
         return true;
     }
 
@@ -182,6 +202,9 @@ public class GameSession : MonoBehaviour
         if (string.IsNullOrEmpty(activeStageScene) || activeStageScene != sceneName ||
             sceneName == "BossScene" || sceneName == "BattleScene")
             return false;
+
+        TickBuffs();
+        eventFight = null;
 
         if (activeNodeId >= 0)
         {
@@ -204,7 +227,7 @@ public class GameSession : MonoBehaviour
         activeStageScene = null;
         battleRewardPending = false;
         bossRewardPending = false;
-        Checkpoint();
+        CheckpointAndSave();
         return true;
     }
 
@@ -216,8 +239,165 @@ public class GameSession : MonoBehaviour
         {
             activeStageScene = null;
             activeNodeId = -1;
+            eventFight = null;
             Checkpoint();
         }
+    }
+
+    // ---- Party ----
+
+    public bool HasHero(string id) => Hero(id) != null;
+
+    public HeroState Hero(string id)
+    {
+        foreach (HeroState hero in party)
+            if (hero != null && hero.id == id) return hero;
+        return null;
+    }
+
+    // Adds a hero at full HP/SP. Returns false if they're unknown or already in the party.
+    public bool AddHero(string id)
+    {
+        HeroDef def = GameData.Hero(id);
+        if (def == null || HasHero(id)) return false;
+        party.Add(new HeroState { id = id, hp = def.maxHp, maxHp = def.maxHp, sp = def.maxSp, maxSp = def.maxSp });
+        return true;
+    }
+
+    // Heroes from characters.json who haven't joined yet (offered after a boss).
+    public List<HeroDef> MissingHeroes()
+    {
+        var missing = new List<HeroDef>();
+        foreach (HeroDef def in GameData.Heroes)
+            if (def != null && !HasHero(def.id)) missing.Add(def);
+        return missing;
+    }
+
+    // Who fights: the first BattleSlots heroes. The character selection screen will set this later.
+    public List<HeroState> BattleLineup()
+    {
+        var lineup = new List<HeroState>();
+        foreach (HeroState hero in party)
+        {
+            if (lineup.Count >= BattleSlots) break;
+            if (hero != null) lineup.Add(hero);
+        }
+        return lineup;
+    }
+
+    // Events and rests. Damage outside battle never drops a hero below 1 HP.
+    public void ChangePartyHp(int delta)
+    {
+        foreach (HeroState hero in party) ChangeHp(hero, delta);
+    }
+
+    public void ChangeHeroHp(string id, int delta) => ChangeHp(Hero(id), delta);
+
+    static void ChangeHp(HeroState hero, int delta)
+    {
+        if (hero == null) return;
+        hero.hp = Mathf.Clamp(hero.hp + delta, 1, hero.maxHp);
+    }
+
+    public void HealPartyPercent(float percent)
+    {
+        foreach (HeroState hero in party)
+            ChangeHp(hero, Mathf.CeilToInt(hero.maxHp * percent / 100f));
+    }
+
+    public void RestorePartySpPercent(float percent)
+    {
+        foreach (HeroState hero in party)
+            hero.sp = Mathf.Clamp(hero.sp + Mathf.CeilToInt(hero.maxSp * percent / 100f), 0, hero.maxSp);
+    }
+
+    // Permanent max HP change; current HP moves by the same amount.
+    public void ChangePartyMaxHp(int delta)
+    {
+        foreach (HeroState hero in party)
+        {
+            hero.maxHp = Mathf.Max(1, hero.maxHp + delta);
+            hero.hp = Mathf.Clamp(hero.hp + delta, 1, hero.maxHp);
+        }
+    }
+
+    // ---- Bag ----
+
+    public void AddItem(string id) => itemIds.Add(id);
+    public bool RemoveItem(string id) => itemIds.Remove(id);
+    public int CountItem(string id) => itemIds.FindAll(item => item == id).Count;
+
+    // ---- Buffs that last a number of stages ----
+
+    public void AddBuff(string heroId, string stat, float amount, int stages)
+    {
+        if (stages < 1 || string.IsNullOrEmpty(stat)) return;
+        buffs.Add(new RunBuff { heroId = heroId ?? "", stat = stat, amount = amount, stagesLeft = stages });
+    }
+
+    // Total bonus for one hero (party-wide buffs included), e.g. BuffAmount("raven", "atk") = 30.
+    public float BuffAmount(string heroId, string stat)
+    {
+        float total = 0f;
+        foreach (RunBuff buff in buffs)
+            if (buff.stat == stat && (string.IsNullOrEmpty(buff.heroId) || buff.heroId == heroId))
+                total += buff.amount;
+        return total;
+    }
+
+    // A stop was finished: buffs from earlier stops lose a stage; ones from this stop start counting.
+    void TickBuffs()
+    {
+        for (int i = buffs.Count - 1; i >= 0; i--)
+        {
+            RunBuff buff = buffs[i];
+            if (!buff.armed) { buff.armed = true; continue; }
+            buff.stagesLeft--;
+            if (buff.stagesLeft > 0) continue;
+            if (buff.stat == "gold") gold = (int)Math.Min(int.MaxValue, (long)gold + Mathf.RoundToInt(buff.amount));
+            buffs.RemoveAt(i);
+        }
+    }
+
+    // ---- Fights started by events ----
+
+    public EventFight EventFight => eventFight;
+    public bool HasEventFight => eventFight != null;
+    public bool IsBossReward => bossRewardPending;
+
+    // Called by the Explore scene. The event stays the active stop; the battle reads the fight.
+    public bool BeginEventFight(EventFight fight)
+    {
+        if (fight == null || activeStageScene != "ExploreScene") return false;
+        fight.won = false;
+        eventFight = fight;
+        return true;
+    }
+
+    // The battle was won: returns the scene that shows the event's result.
+    public string WinEventFight()
+    {
+        if (eventFight == null) return MapScene;
+        eventFight.won = true;
+        return "ExploreScene";
+    }
+
+    // Read by the Explore scene when it reopens after the fight.
+    public EventFight TakeWonEventFight()
+    {
+        if (eventFight == null || !eventFight.won) return null;
+        EventFight won = eventFight;
+        eventFight = null;
+        return won;
+    }
+
+    public void CancelEventFight() => eventFight = null;
+
+    void StartParty(bool newRun)
+    {
+        foreach (string id in GameData.StartingHeroes) AddHero(id);
+        if (party.Count == 0 && GameData.Heroes.Count > 0) AddHero(GameData.Heroes[0].id);
+        if (newRun) itemIds.AddRange(GameData.StartingItems);
     }
 
     void Awake()
@@ -229,12 +409,15 @@ public class GameSession : MonoBehaviour
         }
 
         Instance = this;
-        if (PendingLoad != null)
+        bool loaded = PendingLoad != null;
+        if (loaded)
         {
             Apply(PendingLoad);
             PendingLoad = null;
-            Checkpoint();
         }
+        // A new run (or a save from before parties existed) starts with characters.json's starting heroes.
+        if (party.Count == 0) StartParty(newRun: !loaded);
+        if (loaded) Checkpoint();
         if (runSeed <= 0) runSeed = RunRandom.NewSeed();
         stagesPerChapter = Mathf.Max(2, stagesPerChapter);
         chapter = Mathf.Max(1, chapter);
