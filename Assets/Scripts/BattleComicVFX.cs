@@ -51,11 +51,11 @@ public class BattleComicVFX : MonoBehaviour
     private Vector3 cameraOriginalPos;
     private bool hasSavedCameraPos = false;
 
-    private static readonly string[] NormalAttackCallouts = { "SLASH!", "HIT!", "STRIKE!", "POW!" };
-    private static readonly string[] CriticalCallouts = { "CRITICAL DAMAGE!", "CRITICAL!!" };
-    private static readonly string[] SpecialCallouts = { "SPECIAL BREAK!", "OVERDRIVE!" };
-    private static readonly string[] BossHitCallouts = { "BAM!", "SMASH!", "OUCH!" };
-    private static readonly string[] FinisherCallouts = { "FINISHER!!", "OBLITERATED!!" };
+    private static readonly string[] NormalAttackCallouts = { "" };
+    private static readonly string[] CriticalCallouts = { "CRITICAL!" };
+    private static readonly string[] SpecialCallouts = { "SPECIAL!" };
+    private static readonly string[] BossHitCallouts = { "" };
+    private static readonly string[] FinisherCallouts = { "FINISHER!" };
 
     void Awake()
     {
@@ -141,22 +141,26 @@ public class BattleComicVFX : MonoBehaviour
         Color accentSilColor = Color.clear;
         bool hasAccentSilhouette = heavy && TryGetAccentSilhouetteColor(effectType, out accentSilColor);
 
-        float calloutSize = heavy ? 40f : 34f;
-        float valueSize = heavy ? 54f : 44f;
+        float calloutSize = heavy ? 36f : 30f;
+        float valueSize = heavy ? 56f : 48f;
+        bool hasCallout = !string.IsNullOrEmpty(callout);
 
-        // Top Callout Text ("CRITICAL DAMAGE!", "SLASH!", etc.) with hard Persona silhouette behind it
-        CreatePersonaTextWithSilhouette(
-            popupObj.transform,
-            "Callout",
-            callout,
-            calloutSize,
-            calloutColor,
-            new Vector2(0f, 0.52f),
-            new Vector2(1f, 1.0f),
-            hasAccentSilhouette,
-            accentSilColor);
+        // Top Callout Text ("CRITICAL!", "SPECIAL!", etc.) only when non-empty (normal hits show clean damage only)
+        if (hasCallout)
+        {
+            CreatePersonaTextWithSilhouette(
+                popupObj.transform,
+                "Callout",
+                callout,
+                calloutSize,
+                calloutColor,
+                new Vector2(0f, 0.54f),
+                new Vector2(1f, 1.0f),
+                hasAccentSilhouette,
+                accentSilColor);
+        }
 
-        // Bottom Value Text ("-30!", "+25 SP", etc.) with hard Persona silhouette behind it
+        // Value Text ("-30!", "+25 SP", etc.) with crisp hard Persona silhouette behind it
         if (!string.IsNullOrEmpty(valueText))
         {
             CreatePersonaTextWithSilhouette(
@@ -165,8 +169,8 @@ public class BattleComicVFX : MonoBehaviour
                 valueText,
                 valueSize,
                 valueColor,
-                new Vector2(0f, 0.0f),
-                new Vector2(1f, 0.58f),
+                hasCallout ? new Vector2(0f, 0.0f) : new Vector2(0f, 0.16f),
+                hasCallout ? new Vector2(1f, 0.58f) : new Vector2(1f, 0.84f),
                 hasAccentSilhouette,
                 accentSilColor);
         }
@@ -242,8 +246,18 @@ public class BattleComicVFX : MonoBehaviour
         if (target != null)
             StartCoroutine(FlashAndRecoilCoroutine(target, heavyImpact, isAllyHit));
 
-        if (heavyImpact)
-            TriggerCameraShake(cameraShakeIntensity, 0.18f);
+        TriggerCameraShake(heavyImpact ? cameraShakeIntensity : cameraShakeIntensity * 0.45f, heavyImpact ? 0.18f : 0.10f);
+        StartCoroutine(HitstopCoroutine(heavyImpact ? 0.060f : 0.032f));
+    }
+
+    IEnumerator HitstopCoroutine(float realtimeDuration)
+    {
+        if (Time.timeScale <= 0.01f) yield break; // Don't interfere if game is paused
+        float prevScale = Time.timeScale;
+        Time.timeScale = 0.08f;
+        yield return new WaitForSecondsRealtime(realtimeDuration);
+        if (Time.timeScale > 0.01f) // Still unpaused
+            Time.timeScale = prevScale;
     }
 
     public void TriggerCameraShake(float intensity, float duration)

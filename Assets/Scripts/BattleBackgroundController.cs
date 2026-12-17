@@ -96,8 +96,8 @@ public class BattleBackgroundController : MonoBehaviour
 
         Camera cam = Camera.main;
         float worldHeight = cam != null && cam.orthographic ? cam.orthographicSize * 2f : 10f;
-        float aspect = cam != null ? Mathf.Max(cam.aspect, 16f / 9f) : 16f / 9f;
-        float worldWidth = worldHeight * aspect;
+        // Exact 16:9 world width matching AspectRatioEnforcer
+        float worldWidth = worldHeight * (16f / 9f);
 
         Vector2 spriteSize = spriteRenderer.sprite.bounds.size;
         if (spriteSize.x <= 0.001f || spriteSize.y <= 0.001f) return;

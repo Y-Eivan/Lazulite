@@ -47,6 +47,7 @@ public class PartyCharacterAnimator : MonoBehaviour
     private static readonly int HashSpecial = Animator.StringToHash("Special");
     private static readonly int HashHurt = Animator.StringToHash("Hurt");
     private static readonly int HashIsDowned = Animator.StringToHash("IsDowned");
+    private static readonly int HashIsWalking = Animator.StringToHash("IsWalking");
 
     void Awake()
     {
@@ -127,5 +128,18 @@ public class PartyCharacterAnimator : MonoBehaviour
     {
         if (animator != null && animator.runtimeAnimatorController != null)
             animator.SetBool(HashIsDowned, downed);
+    }
+
+    public void SetWalking(bool walking)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null) return;
+        foreach (var p in animator.parameters)
+        {
+            if (p.nameHash == HashIsWalking)
+            {
+                animator.SetBool(HashIsWalking, walking);
+                return;
+            }
+        }
     }
 }

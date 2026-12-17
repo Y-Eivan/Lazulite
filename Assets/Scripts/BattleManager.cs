@@ -342,19 +342,56 @@ public class BattleManager : MonoBehaviour
         StartCoroutine(UseItemCoroutine(item));
     }
 
+    // --- SMOOTH COMBAT CHOREOGRAPHY HELPERS ---
+
+    IEnumerator DashToPosition(Transform unitTransform, Vector3 targetLocalPos, float duration, float arcHeight)
+    {
+        if (unitTransform == null) yield break;
+        Vector3 startPos = unitTransform.localPosition;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            // Smooth cubic ease-out for snappy dash feel
+            float ease = 1f - Mathf.Pow(1f - t, 3f);
+            Vector3 pos = Vector3.Lerp(startPos, targetLocalPos, ease);
+            pos.y += Mathf.Sin(t * Mathf.PI) * arcHeight;
+            unitTransform.localPosition = pos;
+            yield return null;
+        }
+        unitTransform.localPosition = targetLocalPos;
+    }
+
     // --- ACTION COROUTINES ---
 
     IEnumerator PlayerAttack()
     {
         Unit activeUnit = partyMembers[activeMemberIndex];
+        UnitVisuals visuals = activeUnit.GetComponent<UnitVisuals>();
+        PartyCharacterAnimator charAnim = activeUnit.GetComponent<PartyCharacterAnimator>();
+
+        Vector3 homePos = visuals != null ? visuals.GetHomePosition() : activeUnit.transform.localPosition;
+        if (visuals != null) visuals.SetActing(true);
+
+        // 1. Snappy dash-in toward melee range in front of the boss
+        Vector3 meleePos = bossUnit != null
+            ? new Vector3(bossUnit.transform.localPosition.x - 2.35f, bossUnit.transform.localPosition.y - 0.15f, homePos.z)
+            : homePos + new Vector3(3.2f, 0f, 0f);
+
+        charAnim?.SetWalking(true);
+        yield return StartCoroutine(DashToPosition(activeUnit.transform, meleePos, 0.22f, 0.18f));
+        charAnim?.SetWalking(false);
+
         int baseDamage = Mathf.Max(20, activeUnit.attack);
         bool isCrit = Random.value < playerCritChance;
         int damage = isCrit ? Mathf.RoundToInt(baseDamage * critMultiplier) : baseDamage;
         Debug.Log($"{activeUnit.unitName} used Attack for {damage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
 
-        activeUnit.GetComponent<PartyCharacterAnimator>()?.PlayAttack();
+        // 2. Swing & impact synced cleanly
+        charAnim?.PlayAttack();
         if (sfxController != null) sfxController.PlayAttack();
-        yield return new WaitForSeconds(0.25f);
+        yield return new WaitForSeconds(0.18f);
 
         bool bossDefeated = bossUnit.TakeDamage(damage);
         UpdateBossHP();
@@ -393,7 +430,15 @@ public class BattleManager : MonoBehaviour
             else bossAnimator.PlayHurt();
         }
 
-        yield return new WaitForSeconds(0.65f);
+        yield return new WaitForSeconds(0.28f);
+
+        // 3. Smooth hop back to formation
+        charAnim?.SetWalking(true);
+        yield return StartCoroutine(DashToPosition(activeUnit.transform, homePos, 0.24f, 0.28f));
+        charAnim?.SetWalking(false);
+        if (visuals != null) visuals.SetActing(false);
+
+        yield return new WaitForSeconds(0.15f);
         CheckBattleOutcome(bossDefeated);
     }
 
@@ -404,11 +449,23 @@ public class BattleManager : MonoBehaviour
 
         if (activeUnit.currentSp >= skillCost)
         {
+            UnitVisuals visuals = activeUnit.GetComponent<UnitVisuals>();
+            PartyCharacterAnimator charAnim = activeUnit.GetComponent<PartyCharacterAnimator>();
+            Vector3 homePos = visuals != null ? visuals.GetHomePosition() : activeUnit.transform.localPosition;
+            if (visuals != null) visuals.SetActing(true);
+
             activeUnit.currentSp -= skillCost;
-            activeUnit.GetComponent<UnitVisuals>()?.UpdateVisuals();
-            activeUnit.GetComponent<PartyCharacterAnimator>()?.PlaySpecial();
+            visuals?.UpdateVisuals();
+
+            // 1. Confident forward lunge for Special
+            Vector3 castPos = homePos + new Vector3(1.65f, 0.05f, 0f);
+            charAnim?.SetWalking(true);
+            yield return StartCoroutine(DashToPosition(activeUnit.transform, castPos, 0.18f, 0.12f));
+            charAnim?.SetWalking(false);
+
+            charAnim?.PlaySpecial();
             if (sfxController != null) sfxController.PlaySpecial();
-            yield return new WaitForSeconds(0.3f);
+            yield return new WaitForSeconds(0.24f);
 
             bool isCrit = Random.value < playerCritChance;
             int damage = isCrit ? Mathf.RoundToInt(45 * critMultiplier) : 45;
@@ -432,7 +489,7 @@ public class BattleManager : MonoBehaviour
                 if (comicVfx != null)
                 {
                     comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
-                    comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.CriticalHit, $"-{damage}!", "CRITICAL SPECIAL!!");
+                    comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.CriticalHit, $"-{damage}!");
                 }
             }
             else
@@ -450,7 +507,15 @@ public class BattleManager : MonoBehaviour
                 else bossAnimator.PlayHurt();
             }
 
-            yield return new WaitForSeconds(0.65f);
+            yield return new WaitForSeconds(0.32f);
+
+            // 2. Smooth glide back to formation
+            charAnim?.SetWalking(true);
+            yield return StartCoroutine(DashToPosition(activeUnit.transform, homePos, 0.22f, 0.18f));
+            charAnim?.SetWalking(false);
+            if (visuals != null) visuals.SetActing(false);
+
+            yield return new WaitForSeconds(0.15f);
             CheckBattleOutcome(bossDefeated);
         }
         else
@@ -732,14 +797,24 @@ public class BattleManager : MonoBehaviour
     IEnumerator EnemyTurn()
     {
         Debug.Log("Boss Turn!");
-        yield return new WaitForSeconds(0.6f);
+        yield return new WaitForSeconds(0.35f);
+
+        Vector3 bossHome = bossUnit != null ? bossUnit.transform.localPosition : Vector3.zero;
+        if (bossUnit != null)
+        {
+            // Brief anticipation wind-up pullback, then lunge forward
+            yield return StartCoroutine(DashToPosition(bossUnit.transform, bossHome + new Vector3(0.35f, 0f, 0f), 0.14f, 0f));
+        }
 
         if (bossAnimator != null)
             bossAnimator.PlayAttack();
         if (sfxController != null)
             sfxController.PlayBossAttack();
 
-        yield return new WaitForSeconds(0.5f);
+        if (bossUnit != null)
+            yield return StartCoroutine(DashToPosition(bossUnit.transform, bossHome + new Vector3(-1.35f, 0f, 0f), 0.18f, 0.08f));
+        else
+            yield return new WaitForSeconds(0.25f);
 
         // Attack the currently selected (or first alive) party member
         Unit target = (activeMemberIndex >= 0 && activeMemberIndex < partyMembers.Count &&
@@ -799,13 +874,17 @@ public class BattleManager : MonoBehaviour
                 Debug.Log($"{target.unitName} was downed!");
         }
 
+        yield return new WaitForSeconds(0.20f);
+        if (bossUnit != null)
+            yield return StartCoroutine(DashToPosition(bossUnit.transform, bossHome, 0.24f, 0f));
+
         if (FindFirstAliveMemberIndex() < 0)
         {
             TriggerDefeat();
             yield break;
         }
 
-        yield return new WaitForSeconds(0.8f);
+        yield return new WaitForSeconds(0.25f);
         state = BattleState.PLAYERTURN;
         StartPlayerTurn();
     }

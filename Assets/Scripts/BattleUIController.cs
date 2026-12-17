@@ -99,11 +99,19 @@ public class BattleUIController : MonoBehaviour
     public Button btnRestart;
     public Button btnLoseBackToMenu;
 
-    [Header("--- PAUSE SCREEN ---")]
+    [Header("--- PAUSE SCREEN & SUB-SCREENS ---")]
     public GameObject pauseScreenPanel;
     public Button btnPauseResume;
     public Button btnPauseRestart;
     public Button btnPauseBackToMenu;
+    public Button btnPauseSettings;
+    public Button btnPauseParty;
+    public BattleTeamPartyUI teamPartyUI;
+    public BattleSettingsUI settingsUI;
+
+    [Header("--- HUD PANELS (Auto-hidden on Win/Lose) ---")]
+    public GameObject topBarPanel;
+    public GameObject partyHudPanel;
 
     [Header("References")]
     public BattleManager battleManager;
@@ -111,6 +119,9 @@ public class BattleUIController : MonoBehaviour
     private float currentTimeScale = 1f;
     private bool isPaused = false;
     private bool menuEnabled = true;
+    private float targetBossHp = 100f;
+    private float displayedBossHp = 100f;
+    private bool bossBarInitialized = false;
 
     private readonly List<Item> currentItems = new List<Item>();
     private int selectedItemIndex = 0;
@@ -133,10 +144,29 @@ public class BattleUIController : MonoBehaviour
     {
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            bool resultOpen = (winScreenPanel != null && winScreenPanel.activeSelf)
-                || (loseScreenPanel != null && loseScreenPanel.activeSelf);
-            if (!resultOpen)
-                TogglePause();
+            if (settingsUI != null && settingsUI.IsOpen)
+            {
+                settingsUI.Close();
+            }
+            else if (teamPartyUI != null && teamPartyUI.IsOpen)
+            {
+                teamPartyUI.HandleBack();
+            }
+            else
+            {
+                bool resultOpen = (winScreenPanel != null && winScreenPanel.activeSelf)
+                    || (loseScreenPanel != null && loseScreenPanel.activeSelf);
+                if (!resultOpen)
+                    TogglePause();
+            }
+        }
+
+        // Smooth Boss HP slider drain
+        if (bossHpSlider != null && bossBarInitialized)
+        {
+            float speed = Mathf.Max(30f, bossHpSlider.maxValue * 1.35f);
+            displayedBossHp = Mathf.MoveTowards(displayedBossHp, targetBossHp, Time.unscaledDeltaTime * speed);
+            bossHpSlider.value = displayedBossHp;
         }
     }
 
@@ -238,6 +268,8 @@ public class BattleUIController : MonoBehaviour
         // Pause screen buttons (Main Menu button intentionally has no function wired yet)
         if (btnPauseResume != null) btnPauseResume.onClick.AddListener(TogglePause);
         if (btnPauseRestart != null) btnPauseRestart.onClick.AddListener(OnRestartClicked);
+        if (btnPauseSettings != null) btnPauseSettings.onClick.AddListener(OpenSettingsFromPause);
+        if (btnPauseParty != null) btnPauseParty.onClick.AddListener(OpenTeamPartyFromPause);
     }
 
     void AttachHover(GameObject target, System.Action onEnter, System.Action onExit, bool useAlphaHitTest = false)
@@ -424,7 +456,8 @@ public class BattleUIController : MonoBehaviour
                 slotIcon.enabled = true;
                 bool isCenter = (s == 1);
                 float alpha = slotItem.count > 0 ? (isCenter ? 1f : 0.72f) : 0.30f;
-                slotIcon.color = new Color(1f, 1f, 1f, alpha);
+                // Official Figma item icons are crisp white silhouettes, tinted dark ink inside the white slot squares
+                slotIcon.color = new Color(0.08f, 0.13f, 0.22f, alpha);
             }
             else
             {
@@ -493,7 +526,13 @@ public class BattleUIController : MonoBehaviour
             }
             bossHpSlider.minValue = 0;
             bossHpSlider.maxValue = maxHp;
-            bossHpSlider.value = currentHp;
+            targetBossHp = currentHp;
+            if (!bossBarInitialized || currentHp >= maxHp)
+            {
+                displayedBossHp = currentHp;
+                bossHpSlider.value = displayedBossHp;
+                bossBarInitialized = true;
+            }
         }
     }
 
@@ -525,10 +564,56 @@ public class BattleUIController : MonoBehaviour
         if (isPaused) PlayConfirmSFX(); else PlayBackSFX();
         Time.timeScale = isPaused ? 0f : currentTimeScale;
 
+        if (!isPaused)
+        {
+            if (teamPartyUI != null) teamPartyUI.CloseImmediate();
+            if (settingsUI != null) settingsUI.CloseImmediate();
+        }
+
         SetPanelActive(pauseScreenPanel, isPaused);
+        if (isPaused && pauseScreenPanel != null)
+            pauseScreenPanel.transform.SetAsLastSibling();
 
         if (pauseLabelText != null)
             pauseLabelText.text = isPaused ? "PLAY" : "PAUSE";
+    }
+
+    public void OpenTeamPartyFromPause()
+    {
+        if (teamPartyUI == null) return;
+        PlayConfirmSFX();
+        SetPanelActive(pauseScreenPanel, false);
+        teamPartyUI.Open(() =>
+        {
+            if (isPaused)
+            {
+                SetPanelActive(pauseScreenPanel, true);
+                if (pauseScreenPanel != null) pauseScreenPanel.transform.SetAsLastSibling();
+            }
+        });
+    }
+
+    public void OpenSettingsFromPause()
+    {
+        if (settingsUI == null) return;
+        PlayConfirmSFX();
+        SetPanelActive(pauseScreenPanel, false);
+        settingsUI.Open(() =>
+        {
+            if (isPaused)
+            {
+                SetPanelActive(pauseScreenPanel, true);
+                if (pauseScreenPanel != null) pauseScreenPanel.transform.SetAsLastSibling();
+            }
+        });
+    }
+
+    public void ResumeFromSubScreen()
+    {
+        if (teamPartyUI != null) teamPartyUI.CloseImmediate();
+        if (settingsUI != null) settingsUI.CloseImmediate();
+        if (isPaused)
+            TogglePause();
     }
 
     // ========== RESULT SCREENS (WIN / LOSE) ==========
@@ -536,9 +621,11 @@ public class BattleUIController : MonoBehaviour
     public void ShowWinScreen(string defeatedBossName, bool hasNextStage = true)
     {
         DisableMenu();
+        SetCombatHudVisible(false);
         SetPanelActive(pauseScreenPanel, false);
         SetPanelActive(loseScreenPanel, false);
         SetPanelActive(winScreenPanel, true);
+        if (winScreenPanel != null) winScreenPanel.transform.SetAsLastSibling();
 
         if (winSubtitleText != null)
         {
@@ -555,9 +642,11 @@ public class BattleUIController : MonoBehaviour
     public void ShowLoseScreen(string reason = "ALL PARTY MEMBERS DOWNED")
     {
         DisableMenu();
+        SetCombatHudVisible(false);
         SetPanelActive(pauseScreenPanel, false);
         SetPanelActive(winScreenPanel, false);
         SetPanelActive(loseScreenPanel, true);
+        if (loseScreenPanel != null) loseScreenPanel.transform.SetAsLastSibling();
 
         if (loseSubtitleText != null && !string.IsNullOrEmpty(reason))
             loseSubtitleText.text = reason;
@@ -568,6 +657,25 @@ public class BattleUIController : MonoBehaviour
         SetPanelActive(winScreenPanel, false);
         SetPanelActive(loseScreenPanel, false);
         SetPanelActive(pauseScreenPanel, false);
+        if (teamPartyUI != null) teamPartyUI.CloseImmediate();
+        if (settingsUI != null) settingsUI.CloseImmediate();
+        SetCombatHudVisible(true);
+    }
+
+    void SetCombatHudVisible(bool visible)
+    {
+        if (topBarPanel == null)
+        {
+            Transform t = transform.Find("TopBar");
+            if (t != null) topBarPanel = t.gameObject;
+        }
+        if (partyHudPanel == null)
+        {
+            Transform p = transform.Find("PartyHUD");
+            if (p != null) partyHudPanel = p.gameObject;
+        }
+        SetPanelActive(topBarPanel, visible);
+        SetPanelActive(partyHudPanel, visible);
     }
 
     void OnNextStageClicked()
