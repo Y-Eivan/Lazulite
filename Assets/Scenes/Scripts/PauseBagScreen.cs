@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 // The pause screen's Backpack page (ArtReference/backpack.png): one card per kind of item the run holds,
 // with its icon, name and how many. Clicking a card shows what the item does.
+// Opened during a fight, it shows the fight's bag, so items used in this fight are already gone.
 // Built by Lazulite > Rebuild 16 Dec Screens.
 public class PauseBagScreen : MonoBehaviour
 {
@@ -75,7 +76,9 @@ public class PauseBagScreen : MonoBehaviour
         // Count each kind of item, keeping the order they were picked up in.
         var order = new List<string>();
         var counts = new Dictionary<string, int>();
-        foreach (string id in session.itemIds)
+        var hud = GetComponentInParent<SharedGameHUD>(true);
+        List<string> itemIds = (hud != null ? hud.Fight?.LiveItemIds() : null) ?? session.itemIds;
+        foreach (string id in itemIds)
         {
             if (string.IsNullOrWhiteSpace(id)) continue;
             if (counts.TryGetValue(id, out int count)) counts[id] = count + 1;

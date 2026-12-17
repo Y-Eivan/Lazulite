@@ -11,10 +11,12 @@ using TMPro;
 /// ITEMS Submenu (ItemBox scrollable selector),
 /// REST Submenu (REST / restClicked sprites),
 /// and TopBar controls (Bossbar, 1X/2X icons, Pause icon).
+/// The pause icon, Esc and P open the game's shared pause screen (SharedGameHUD, the same one as on the
+/// map and in events); this class only stops the fight's time while it's open (17 Dec).
 /// </summary>
 public enum MenuState { MAIN, ACT, ITEMS, REST }
 
-public class BattleUIController : MonoBehaviour
+public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
 {
     [Header("Menu State")]
     public MenuState currentMenuState = MenuState.MAIN;
@@ -99,21 +101,12 @@ public class BattleUIController : MonoBehaviour
     public Button btnRestart;
     public Button btnLoseBackToMenu;
 
-    [Header("--- PAUSE SCREEN ---")]
-    public GameObject pauseScreenPanel;
-    public Button btnPauseResume;
-    public Button btnPauseRestart;
-    public Button btnPauseBackToMenu;
-    [Tooltip("PauseScreen/PausedBar.png: the black slash on its own, so it can move with the cursor.")]
-    public Sprite pauseBarSprite;
-    [Tooltip("PauseScreen/PausedBG_NoBar.png: the pause background without the slash.")]
-    public Sprite pauseBgNoBarSprite;
-
     [Header("References")]
     public BattleManager battleManager;
 
     private float currentTimeScale = 1f;
     private bool isPaused = false;
+    private SharedGameHUD pauseHud;
     private bool menuEnabled = true;
 
     private readonly List<Item> currentItems = new List<Item>();
@@ -127,23 +120,22 @@ public class BattleUIController : MonoBehaviour
 
     void Start()
     {
+        // The shared pause screen (Lazulite > Use Shared Pause in Battle puts it in this scene).
+        pauseHud = FindFirstObjectByType<SharedGameHUD>(FindObjectsInactive.Include);
+        if (pauseHud != null) pauseHud.Fight = this;
+        else Debug.LogWarning("BattleScene has no SharedGameHUD, so the fight can't be paused. Run Lazulite > Use Shared Pause in Battle.");
+
         SetupButtonListeners();
-        // Cursor-follow depth effect on the pause screen, like the main menu (10 Dec).
-        PauseParallax.SetupBattlePause(pauseScreenPanel, pauseBarSprite, pauseBgNoBarSprite);
         UpdateTimeScaleVisual();
         HideResultScreens();
         ShowMainMenu();
     }
 
-    void Update()
+    void OnDestroy()
     {
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            bool resultOpen = (winScreenPanel != null && winScreenPanel.activeSelf)
-                || (loseScreenPanel != null && loseScreenPanel.activeSelf);
-            if (!resultOpen)
-                TogglePause();
-        }
+        if (pauseHud != null && ReferenceEquals(pauseHud.Fight, this)) pauseHud.Fight = null;
+        // Leaving while paused (Exit on the pause screen): the next scene runs at normal speed.
+        Time.timeScale = 1f;
     }
 
     void SetupButtonListeners()
@@ -221,7 +213,7 @@ public class BattleUIController : MonoBehaviour
 
         // Top right controls
         if (btnTimeScale != null) btnTimeScale.onClick.AddListener(ToggleTimeScale);
-        if (btnPause != null) btnPause.onClick.AddListener(TogglePause);
+        if (btnPause != null) btnPause.onClick.AddListener(OpenPauseScreen);
 
         // Party HUD card click selection
         for (int i = 0; i < partyCardButtons.Count; i++)
@@ -242,11 +234,6 @@ public class BattleUIController : MonoBehaviour
         if (btnRestart != null) btnRestart.onClick.AddListener(OnRestartClicked);
         if (btnWinBackToMenu != null) btnWinBackToMenu.onClick.AddListener(OnBackToMenuClicked);
         if (btnLoseBackToMenu != null) btnLoseBackToMenu.onClick.AddListener(OnBackToMenuClicked);
-
-        // Pause screen buttons
-        if (btnPauseResume != null) btnPauseResume.onClick.AddListener(TogglePause);
-        if (btnPauseRestart != null) btnPauseRestart.onClick.AddListener(OnRestartClicked);
-        if (btnPauseBackToMenu != null) btnPauseBackToMenu.onClick.AddListener(OnBackToMenuClicked);
     }
 
     void AttachHover(GameObject target, System.Action onEnter, System.Action onExit, bool useAlphaHitTest = false)
@@ -531,24 +518,40 @@ public class BattleUIController : MonoBehaviour
             timeScaleText.text = is2x ? "2X" : "1X";
     }
 
-    void TogglePause()
+    // ========== PAUSE (the shared pause screen, SharedGameHUD) ==========
+
+    public bool IsPaused => isPaused;
+
+    void OpenPauseScreen()
     {
-        isPaused = !isPaused;
+        if (pauseHud != null) pauseHud.OpenPause();
+    }
+
+    bool SharedGameHUD.IFightPause.CanPause => !ResultScreenOpen;
+
+    bool ResultScreenOpen => (winScreenPanel != null && winScreenPanel.activeSelf)
+        || (loseScreenPanel != null && loseScreenPanel.activeSelf);
+
+    void SharedGameHUD.IFightPause.OnPauseChanged(bool paused)
+    {
+        if (isPaused == paused) return;
+        isPaused = paused;
         if (isPaused) PlayConfirmSFX(); else PlayBackSFX();
         Time.timeScale = isPaused ? 0f : currentTimeScale;
-
-        SetPanelActive(pauseScreenPanel, isPaused);
 
         if (pauseLabelText != null)
             pauseLabelText.text = isPaused ? "PLAY" : "PAUSE";
     }
+
+    List<HeroState> SharedGameHUD.IFightPause.LiveLineup() => battleManager != null ? battleManager.LiveLineup() : null;
+    List<string> SharedGameHUD.IFightPause.LiveItemIds() => battleManager != null ? battleManager.LiveItemIds() : null;
 
     // ========== RESULT SCREENS (WIN / LOSE) ==========
 
     public void ShowWinScreen(string defeatedBossName, bool hasNextStage = true)
     {
         DisableMenu();
-        SetPanelActive(pauseScreenPanel, false);
+        if (pauseHud != null) pauseHud.ClosePause();
         SetPanelActive(loseScreenPanel, false);
         SetPanelActive(winScreenPanel, true);
 
@@ -582,7 +585,7 @@ public class BattleUIController : MonoBehaviour
     public void ShowLoseScreen(string reason = "ALL PARTY MEMBERS DOWNED")
     {
         DisableMenu();
-        SetPanelActive(pauseScreenPanel, false);
+        if (pauseHud != null) pauseHud.ClosePause();
         SetPanelActive(winScreenPanel, false);
         SetPanelActive(loseScreenPanel, true);
 
@@ -594,7 +597,6 @@ public class BattleUIController : MonoBehaviour
     {
         SetPanelActive(winScreenPanel, false);
         SetPanelActive(loseScreenPanel, false);
-        SetPanelActive(pauseScreenPanel, false);
     }
 
     void OnNextStageClicked()

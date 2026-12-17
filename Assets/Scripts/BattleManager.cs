@@ -128,8 +128,8 @@ public partial class BattleManager : MonoBehaviour
 
     void Update()
     {
-        if (state != BattleState.PLAYERTURN || actionInProgress)
-            return;
+        if (state != BattleState.PLAYERTURN || actionInProgress || (uiController != null && uiController.IsPaused))
+            return; // no 1/2/3 hero picking behind the pause screen
 
         HandleCharacterSelectionInput();
     }

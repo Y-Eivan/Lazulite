@@ -251,4 +251,36 @@ public partial class BattleManager
             for (int i = 0; i < item.count; i++) kept.Add(item.itemId);
         session.itemIds = kept;
     }
+
+    // For the pause screen (SharedGameHUD): the fighting heroes as they are right now, in slot order.
+    // Null when the battle is played on its own, so the pause screen shows the run's party instead.
+    public List<HeroState> LiveLineup()
+    {
+        if (!runMode || slotUnits == null) return null;
+        var lineup = new List<HeroState>();
+        foreach (Unit unit in slotUnits)
+        {
+            if (unit == null || !heroInSlot.TryGetValue(unit, out string id)) continue;
+            lineup.Add(new HeroState
+            {
+                id = id,
+                hp = Mathf.Max(0, unit.currentHp),
+                maxHp = unit.maxHp,
+                sp = Mathf.Max(0, unit.currentSp),
+                maxSp = unit.maxSp,
+            });
+        }
+        return lineup;
+    }
+
+    // The bag as it is now in this fight, in the run's format (one id per item), like SaveRunParty writes it.
+    public List<string> LiveItemIds()
+    {
+        GameSession session = GameSession.Instance;
+        if (!runMode || session == null) return null;
+        var ids = session.itemIds.FindAll(id => GameData.Item(id) == null);
+        foreach (Item item in BagItems)
+            for (int i = 0; i < item.count; i++) ids.Add(item.itemId);
+        return ids;
+    }
 }

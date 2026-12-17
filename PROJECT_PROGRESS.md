@@ -1,5 +1,20 @@
 # Lazulite progress
 
+## Battle uses the shared pause screen - 17 December 2026
+
+- **One pause screen everywhere:** the battle's pause icon, Esc and P now open the same pause screen as the map and events (`SharedGameHUD`): Exit and Settings, gold, Resume, the 3 party cards, and Backpack / Map / Team. The battle's own pause (Resume / Restart / Main Menu) is deleted. **Lazulite → Use Shared Pause in Battle** (`BattlePauseBuilder.cs`) puts the shared HUD in `BattleScene` and removes the old panel; run it once. Until it has been run, the battle can't be paused (a warning in the Console says so).
+- **What's different in a fight:**
+  - Time stops while it's open (`Time.timeScale = 0`) and comes back at the fight's speed (1x or 2x).
+  - There's no pause over the win or lose screen.
+  - The 1/2/3 hero keys don't work behind it.
+  - The party cards and the Team page show the fight's live HP and SP, and the Backpack shows the fight's bag (items used this fight are gone). Played on its own in the editor, the battle shows the run's party instead.
+  - The Team page can't swap heroes during a fight (clicking a slot does nothing), because the fight keeps the heroes it started with.
+  - Exit asks first, then goes to the main menu like anywhere else: the fight isn't saved, so Continue resumes on the map before it.
+- **How it's wired:** `SharedGameHUD.IFightPause` is a small interface the HUD calls during a fight. `BattleUIController` implements it (time, no pause on result screens) and asks `BattleManager` for the live party and bag (`LiveLineup` / `LiveItemIds`, in `BattleManager.Run.cs`). The HUD has its own canvas layer above the battle UI, so the battle's comic pop-ups can't draw over it.
+- **Restart** is gone from the pause screen only. The lose screen still has it (still to decide, TEAM_TODO section 1).
+- **Battle code touched (tell Davin):** `BattleUIController.cs` (the old pause fields, Esc handling and pause panel removed; implements the interface), `BattleManager.cs` (one condition: no hero keys while paused), `BattleManager.Run.cs` (two new methods), and `Editor/BattleUISetup.cs`, which no longer builds the old pause and deletes it if found. Its auto-run version wasn't bumped, so nothing re-runs by itself. `PauseParallax.SetupBattlePause` was removed; the shared pause still uses `PauseParallax`. `BattleFlowController` is unchanged.
+- Compiled outside Unity (game and editor code, 0 errors). **Not yet play-tested.**
+
 ## Real boss fights - 17 December 2026
 
 - **Boss nodes are real fights now.** The map's BOSS node opens `BossScene` as before, but it now shows a short intro that names the chapter's boss, then **Fight <boss>** loads the real battle (`BattleScene`). "Back to the map" leaves without fighting. The "Win boss (test)" button is gone.

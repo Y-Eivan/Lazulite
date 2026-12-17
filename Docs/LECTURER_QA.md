@@ -172,7 +172,7 @@ A real use: the boss intro, [BossController.cs:33–38](../Assets/Scenes/Scripts
 - **Clicking** moves to the next line; **Skip** finishes the typing instantly, then moves on ([SharedGameHUD.cs:217](../Assets/Scenes/Scripts/SharedGameHUD.cs#L217)).
 - **Choices:** any number, each a copy of a template button (`Instantiate`, [VNDialogueUI.cs:55](../Assets/Scenes/Scripts/VNDialogueUI.cs#L55)). A choice can be greyed out, e.g. Premium Rest without enough gold ([RestController.cs:90](../Assets/Scenes/Scripts/RestController.cs#L90)).
 - **Auto / Skip** timing is its own class, separate from the UI, so opening a menu can't pile up skipped lines, and it can never pick a choice for you. `VNPlaybackPacing.Tick`, [VNPlaybackPacing.cs:28–45](../Assets/Scenes/Scripts/VNPlaybackPacing.cs#L28): on [:31–32](../Assets/Scenes/Scripts/VNPlaybackPacing.cs#L31), choices on screen turn Skip off and stop advancing. The buttons are at [SharedGameHUD.cs:247–248](../Assets/Scenes/Scripts/SharedGameHUD.cs#L247).
-- **Dialogue log:** every line is recorded (`VNDialogueHistory.Add`, [VNDialogueHistory.cs:13](../Assets/Scenes/Scripts/VNDialogueHistory.cs#L13), called from [SharedGameHUD.cs:176](../Assets/Scenes/Scripts/SharedGameHUD.cs#L176)) and LOG shows it ([SharedGameHUD.cs:398](../Assets/Scenes/Scripts/SharedGameHUD.cs#L398)).
+- **Dialogue log:** every line is recorded (`VNDialogueHistory.Add`, [VNDialogueHistory.cs:13](../Assets/Scenes/Scripts/VNDialogueHistory.cs#L13), called from [SharedGameHUD.cs:176](../Assets/Scenes/Scripts/SharedGameHUD.cs#L176)) and LOG shows it ([SharedGameHUD.cs:401](../Assets/Scenes/Scripts/SharedGameHUD.cs#L401)).
 - **Name tag hides for narration:** `RefreshSpeakerTag`, [VNDialogueUI.cs:44](../Assets/Scenes/Scripts/VNDialogueUI.cs#L44).
 - **Same look everywhere:** the dialogue box, choices and top bar are shared prefabs (`SharedGameHUD`, `ChoicePanel`, `VNEventCanvas` in `Assets/Scenes/Prefabs/`), so a fix applies to every VN scene.
 
@@ -184,22 +184,22 @@ A real use: the boss intro, [BossController.cs:33–38](../Assets/Scenes/Scripts
 
 **Show:** the whole effect in three parts, [PauseParallax.cs](../Assets/Scripts/PauseParallax.cs)
 ```csharp
-// 1. Cursor → -1..1 (ReadCursor, line 136; the maths on lines 152–154)
+// 1. Cursor → -1..1 (ReadCursor, line 87; the maths on lines 103–105)
 Mathf.Clamp((local.x - area.center.x) / (area.width * 0.5f), -1f, 1f)
 
-// 2. Ease toward it, the same at any frame rate (LateUpdate, lines 109–115)
+// 2. Ease toward it, the same at any frame rate (LateUpdate, lines 60–66)
 float blend = 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime);
 cursor = Vector2.Lerp(cursor, target, blend);
 
-// 3. Move each layer by its own amount (Apply, lines 117–126)
+// 3. Move each layer by its own amount (Apply, lines 68–77)
 layer.target.anchoredPosition = layer.rest + Vector2.Scale(cursor, movement);
 ```
-Links: [ReadCursor :136](../Assets/Scripts/PauseParallax.cs#L136), [LateUpdate :109](../Assets/Scripts/PauseParallax.cs#L109), [Apply :117](../Assets/Scripts/PauseParallax.cs#L117).
+Links: [ReadCursor :87](../Assets/Scripts/PauseParallax.cs#L87), [LateUpdate :60](../Assets/Scripts/PauseParallax.cs#L60), [Apply :68](../Assets/Scripts/PauseParallax.cs#L68).
 
 **If they dig deeper:**
-- **Why `1 − e^(−smoothing × dt)`:** a plain `Lerp(a, b, 0.1f)` every frame moves faster on a 144 fps PC than on a 30 fps one. This formula gives the same feel at any frame rate ([PauseParallax.cs:112](../Assets/Scripts/PauseParallax.cs#L112)).
-- **Works while paused:** it uses `Time.unscaledDeltaTime`, because pausing sets `Time.timeScale = 0`.
-- **Each layer's amount:** `movement` ([PauseParallax.cs:22](../Assets/Scripts/PauseParallax.cs#L22)); `leftScale` moves it further when the cursor is on the left ([:24](../Assets/Scripts/PauseParallax.cs#L24), used on [:123](../Assets/Scripts/PauseParallax.cs#L123)). On the pause screen Team moves the most, Backpack the least.
+- **Why `1 − e^(−smoothing × dt)`:** a plain `Lerp(a, b, 0.1f)` every frame moves faster on a 144 fps PC than on a 30 fps one. This formula gives the same feel at any frame rate ([PauseParallax.cs:63](../Assets/Scripts/PauseParallax.cs#L63)).
+- **Works while paused:** it uses `Time.unscaledDeltaTime`, because pausing a fight sets `Time.timeScale = 0` to stop it ([BattleUIController.cs](../Assets/Scripts/BattleUIController.cs), `OnPauseChanged`).
+- **Each layer's amount:** `movement` ([PauseParallax.cs:22](../Assets/Scripts/PauseParallax.cs#L22)); `leftScale` moves it further when the cursor is on the left ([:24](../Assets/Scripts/PauseParallax.cs#L24), used on [:74](../Assets/Scripts/PauseParallax.cs#L74)). On the pause screen Team moves the most, Backpack the least.
 - **Main menu version:** [MainMenuParallax.cs:78–98](../Assets/Scenes/Scripts/MainMenuParallax.cs#L78). Same smoothing ([:84](../Assets/Scenes/Scripts/MainMenuParallax.cs#L84)). The artwork also tilts 2° and rolls 0.2° with the cursor for a 3D feel ([:97–98](../Assets/Scenes/Scripts/MainMenuParallax.cs#L97)).
 - **Performance:** once the cursor stops and everything has settled, it stops writing positions, so Unity doesn't redraw the UI for nothing ([MainMenuParallax.cs:88–89](../Assets/Scenes/Scripts/MainMenuParallax.cs#L88)).
 
@@ -463,13 +463,14 @@ static void Create()
 ```
 
 **Other menu items:**
-- [PauseScreenBuilder.cs:53](../Assets/Scenes/Scripts/Editor/PauseScreenBuilder.cs#L53): Rebuild 16 Dec Screens (Pause, Team, Bag, Main Menu)
+- [PauseScreenBuilder.cs:54](../Assets/Scenes/Scripts/Editor/PauseScreenBuilder.cs#L54): Rebuild 16 Dec Screens (Pause, Team, Bag, Main Menu)
 - [MapSceneBuilder.cs:27](../Assets/Scenes/Scripts/Editor/MapSceneBuilder.cs#L27): Build Map Scene
 - [ArtFontSetup.cs:40](../Assets/Scenes/Scripts/Editor/ArtFontSetup.cs#L40): Apply Fonts
 - [SettingsPageBuilder.cs:31](../Assets/Scenes/Scripts/Editor/SettingsPageBuilder.cs#L31): Build Settings Page
 - [MainMenuSettingsBuilder.cs:16](../Assets/Scenes/Scripts/Editor/MainMenuSettingsBuilder.cs#L16): Add Settings Page to Main Menu
+- [BattlePauseBuilder.cs:20](../Assets/Scenes/Scripts/Editor/BattlePauseBuilder.cs#L20): Use Shared Pause in Battle
 
-The Settings page is one prefab used on both the pause screen and the main menu, so changing it once changes both.
+The Settings page is one prefab used on both the pause screen and the main menu, so changing it once changes both. The pause screen is shared the same way: one prefab (`SharedGameHUD`) on the map, in events and in the battle.
 
 ---
 
@@ -500,7 +501,7 @@ Pick what was true for you. Candidates:
 - **Yours (git name `neku`):**
   - **Scenes:** every scene except BattleScene: main menu, map, the two exploration scenes, Rest, Loot, Boss intro and Shop, plus the loading screen and shared HUD that run on top of them.
   - **Run systems:** the map generator, run data and seeds, saving, party and items, the shop, events (data from the team's encounter doc), music.
-  - **Screens:** pause, Team, Bag and Settings, plus 10 of the 13 tools under the **Lazulite** menu, which build these from the Figma mockups (Davin wrote the other 3, for the battle).
+  - **Screens:** pause, Team, Bag and Settings, plus 11 of the 14 tools under the **Lazulite** menu, which build these from the Figma mockups (Davin wrote the other 3, for the battle). The battle uses your pause screen too.
   - **Battle connection:** `BattleFlowController` and `BattleManager.Run.cs` give the battle the run's party, enemy and boss, and report the result back; `BattleManager.Effects.cs` and `BattleAttackVFX.cs` add hit feel and effects.
 - **Davin:** the battle itself: turns, actions, battle UI, animation, sound and comic effects (`BattleManager`, `BattleUIController`, `BossAnimator`, `BattleComicVFX` and the rest of `Assets/Scripts/`).
 - **Art team:** characters, backgrounds and UI art, designed in Figma.

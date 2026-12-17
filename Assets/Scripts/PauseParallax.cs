@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 /// layer slides toward the cursor by its own amount, so big movers feel close and small movers feel far.
 /// Runs on unscaled time, so it works while the game is paused (Time.timeScale = 0).
 ///
-/// The battle pause screen gets this automatically: BattleUIController calls SetupBattlePause at Start.
+/// Used by the shared pause screen (map, events and the battle), set up by Lazulite > Rebuild 16 Dec Screens.
 /// </summary>
 public class PauseParallax : MonoBehaviour
 {
@@ -32,55 +32,6 @@ public class PauseParallax : MonoBehaviour
     Vector2 cursor;
     Camera uiCamera;
     bool captured;
-
-    // ---------- Battle pause setup ----------
-
-    // Movement amounts for the battle pause screen (canvas units at the screen edge).
-    static readonly Vector2 TitleMove = new Vector2(48f, 28f);   // "PAUSE": moves the most
-    static readonly Vector2 ButtonMove = new Vector2(12f, 8f);   // buttons: a little
-    static readonly Vector2 BarMove = new Vector2(12f, 8f);      // black slash: same as the buttons
-    static readonly Vector2 CityMove = new Vector2(4f, 2.5f);    // blue city: barely
-
-    /// Splits the slash out of the background (so it can move on its own) and adds the effect.
-    /// barSprite / cleanBgSprite are PauseScreen/PausedBar.png and PausedBG_NoBar.png; without them
-    /// the slash simply stays baked into the background and doesn't move.
-    public static PauseParallax SetupBattlePause(GameObject panel, Sprite barSprite, Sprite cleanBgSprite)
-    {
-        if (panel == null) return null;
-        PauseParallax parallax = panel.GetComponent<PauseParallax>();
-        if (parallax != null) return parallax;
-        parallax = panel.AddComponent<PauseParallax>();
-        parallax.pointerArea = (RectTransform)panel.transform;
-
-        if (barSprite != null && cleanBgSprite != null)
-        {
-            var bg = panel.GetComponent<UnityEngine.UI.Image>();
-            if (bg != null) bg.sprite = cleanBgSprite;
-
-            var barObj = new GameObject("SlashBar", typeof(RectTransform));
-            var bar = barObj.AddComponent<UnityEngine.UI.Image>();
-            bar.sprite = barSprite;
-            bar.raycastTarget = false;
-            var rt = (RectTransform)barObj.transform;
-            rt.SetParent(panel.transform, false);
-            rt.SetSiblingIndex(0); // behind the city, title and buttons, as in the original art
-            // Same place as in PausedBG.png (rows 232-1242 of 2160), 1% wider on each side so the
-            // ends never show while it moves.
-            rt.anchorMin = new Vector2(-0.01f, 0.4245f);
-            rt.anchorMax = new Vector2(1.01f, 0.8926f);
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            parallax.Add(rt, BarMove);
-        }
-
-        parallax.Add(Find(panel, "UpsideDownCity"), CityMove);
-        parallax.Add(Find(panel, "BigPauseTitle"), TitleMove);
-        parallax.Add(Find(panel, "Btn_PauseResume"), ButtonMove);
-        parallax.Add(Find(panel, "Btn_PauseRestart"), ButtonMove);
-        parallax.Add(Find(panel, "Btn_PauseBackToMenu"), ButtonMove);
-        return parallax;
-    }
-
-    static RectTransform Find(GameObject panel, string name) => panel.transform.Find(name) as RectTransform;
 
     public void Add(RectTransform target, Vector2 movement, float leftScale = 1f)
     {

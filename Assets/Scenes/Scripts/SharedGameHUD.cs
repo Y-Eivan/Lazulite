@@ -253,29 +253,32 @@ public class SharedGameHUD : MonoBehaviour
 
     public void OpenPause()
     {
-        if (pauseLayer == null || hidden) return;
+        if (pauseLayer == null || hidden || Paused || (Fight != null && !Fight.CanPause)) return;
         RefreshPartySlots();
         if (goldText != null) goldText.text = GameSession.GetOrCreate().gold.ToString();
         HidePages();
         pauseLayer.SetActive(true);
         playback.ResetWait();
+        Fight?.OnPauseChanged(true);
     }
 
     public void ClosePause()
     {
         if (pauseLayer == null) return;
+        bool wasPaused = Paused;
         if (SettingsOpen) settingsPage.Close();
         if (PanelOpen) ClosePanel();
         HidePages();
         pauseLayer.SetActive(false);
         playback.ResetWait();
+        if (wasPaused) Fight?.OnPauseChanged(false);
     }
 
     void RefreshPartySlots()
     {
         if (partySlots == null) return;
         // The slots show who fights next (up to 3), with their HP (blue bar) and SP (red bar).
-        List<HeroState> lineup = GameSession.GetOrCreate().BattleLineup();
+        List<HeroState> lineup = Fight?.LiveLineup() ?? GameSession.GetOrCreate().BattleLineup();
         for (int i = 0; i < partySlots.Length; i++)
         {
             HeroState hero = i < lineup.Count ? lineup[i] : null;
@@ -439,7 +442,7 @@ public class SharedGameHUD : MonoBehaviour
         restoring = false;
         if (SettingsOpen) settingsPage.Close();
         ClosePanel();
-        if (Paused) pauseLayer.SetActive(false);
+        if (Paused) ClosePause();
         hidden = true;
         hiddenSeconds = 0f;
         hideHintText.color = hintColor;
@@ -550,4 +553,19 @@ public class SharedGameHUD : MonoBehaviour
         if (vnUI != null) vnUI.DialogueLineShown -= OnLineShown;
         if (hub != null) hub.DialogueLineShown -= OnLineShown;
     }
+
+    // ---- Fights ----
+
+    // The battle uses this same pause screen. While a fight runs, BattleUIController sets Fight so the pause
+    // fits a fight: time stops, there's no pause over the win/lose screens, and the party cards and the
+    // Team/Backpack pages show the fight's HP, SP and bag right now instead of the run's from before the fight.
+    public interface IFightPause
+    {
+        bool CanPause { get; }                // false while the win or lose screen is up
+        void OnPauseChanged(bool paused);     // stops the fight's time, and restarts it at its speed (1x/2x)
+        List<HeroState> LiveLineup();         // the fighting heroes in slot order (null: use the run's)
+        List<string> LiveItemIds();           // the fight's bag (null: use the run's)
+    }
+
+    public IFightPause Fight { get; set; }
 }

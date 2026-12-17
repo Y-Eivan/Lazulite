@@ -7,6 +7,8 @@ using UnityEngine.UI;
 // The pause screen's Team page (ArtReference/team_party.png). It shows the 3 slots of the next fight
 // and, after a slot is clicked, a side bar listing the whole party: click a hero to put them in that slot.
 // BattleLineup() takes the first 3 heroes of the party, so the slots are simply the party's order.
+// Opened during a fight, it shows the fight's HP and SP, and the slots can't be changed: the fight
+// keeps the heroes it started with.
 // Built by Lazulite > Rebuild 16 Dec Screens.
 public class PauseTeamScreen : MonoBehaviour
 {
@@ -91,6 +93,7 @@ public class PauseTeamScreen : MonoBehaviour
 
     void PickSlot(int slot)
     {
+        if (Fight != null) return;
         pickingSlot = pickingSlot == slot ? -1 : slot;
         Refresh();
     }
@@ -139,7 +142,10 @@ public class PauseTeamScreen : MonoBehaviour
             if (i < slotNames.Length && slotNames[i] != null)
                 slotNames[i].text = GameData.HeroName(hero.id).ToUpperInvariant();
             if (i < slotStats.Length && slotStats[i] != null)
-                slotStats[i].text = $"HP {hero.hp}/{hero.maxHp}\nSP {hero.sp}/{hero.maxSp}";
+            {
+                HeroState shown = InFight(hero.id) ?? hero;
+                slotStats[i].text = $"HP {shown.hp}/{shown.maxHp}\nSP {shown.sp}/{shown.maxSp}";
+            }
         }
 
         if (sideBar != null) sideBar.SetActive(pickingSlot >= 0);
@@ -154,6 +160,20 @@ public class PauseTeamScreen : MonoBehaviour
             if (i < heroRowTags.Length && heroRowTags[i] != null)
                 heroRowTags[i].text = i < GameSession.BattleSlots ? "SLOT " + (i + 1) : "SITS OUT";
         }
+    }
+
+    // The pause was opened during a fight (SharedGameHUD.Fight), or null.
+    SharedGameHUD.IFightPause Fight => (hud != null ? hud : hud = GetComponentInParent<SharedGameHUD>(true))?.Fight;
+    SharedGameHUD hud;
+
+    // The hero as they are in the fight right now, or null outside a fight or if they aren't fighting.
+    HeroState InFight(string heroId)
+    {
+        List<HeroState> lineup = Fight?.LiveLineup();
+        if (lineup == null) return null;
+        foreach (HeroState hero in lineup)
+            if (hero.id == heroId) return hero;
+        return null;
     }
 
     HeroArt Art(string heroId)

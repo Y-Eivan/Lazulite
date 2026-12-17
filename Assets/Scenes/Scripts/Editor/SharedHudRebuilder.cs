@@ -23,6 +23,7 @@ static class SharedHudRebuilder
     {
         "Assets/Scenes/ExplorationScene.unity", "Assets/Scenes/ExploreScene.unity",
         "Assets/Scenes/RestScene.unity", "Assets/Scenes/LootScene.unity", "Assets/Scenes/BossScene.unity",
+        "Assets/Scenes/BattleScene.unity", // has the HUD after Lazulite > Use Shared Pause in Battle
     };
 
     static readonly Color Blue = new Color(0f, 0.584f, 1f);          // #0095FF, buttons and squares

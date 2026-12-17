@@ -9,7 +9,7 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Lays out the pause screen (map, events, rest, loot) from the art team's Figma "Paused" frame
+// Lays out the pause screen (map, events, rest, loot, battle) from the art team's Figma "Paused" frame
 // (ArtReference/pause.png). It reuses the art the battle and map already use where it exists:
 //  - top left: Exit and Settings (the battle's top-bar icons). No Save: the game saves itself after each stage.
 //  - top right: gold counter, and Resume (the map's corner arrow)
@@ -35,6 +35,7 @@ static partial class PauseScreenBuilder
         "Assets/Scenes/ExplorationScene.unity", "Assets/Scenes/ExploreScene.unity", "Assets/Scenes/RestScene.unity",
         "Assets/Scenes/LootScene.unity", "Assets/Scenes/BossScene.unity", "Assets/Scenes/MapScene.unity",
         "Assets/Scenes/ShopScene.unity", // skipped until Lazulite > Build Shop Scene has made it
+        "Assets/Scenes/BattleScene.unity", // has the HUD after Lazulite > Use Shared Pause in Battle
     };
     // Built by the older layout (SharedHudRebuilder) or by an earlier run of this builder.
     static readonly string[] Replaced =

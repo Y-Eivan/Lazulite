@@ -32,7 +32,8 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 - **A node scene must:** call `GameSession.GetOrCreate().BeginStage("<SceneName>")` in `Start`. When it ends, call `CompleteStage(...)` (or `RecordBattleVictory()` for fights) and load `GameSession.MapScene`.
 - **The battle hook** is `Assets/Scenes/Scripts/BattleFlowController.cs`. `BattleManager` adds it at Start:
   - `WinBattle(name, font)`: records the win, shows the FIGHT CLEARED screen, then opens the reward.
-  - `AbandonRun()`: returns to the main menu (lose screen, battle pause "Main Menu").
+  - `AbandonRun()`: returns to the main menu (lose screen "Main Menu").
+- **Pause in the battle (17 Dec):** the battle uses the shared pause screen (`SharedGameHUD`, added by **Lazulite → Use Shared Pause in Battle**). `BattleUIController` implements `SharedGameHUD.IFightPause`: it stops time while paused, blocks pausing over the win/lose screens and gives the pause screen the fight's live HP/SP and bag. Don't add a second pause screen to the battle.
 - **Saving** (`Assets/Scenes/Scripts/SaveSystem.cs`): automatic, no Save button. `GameSession` writes the save after each finished stage and each won fight. It saves the last safe point: on the map before the current stop, or at a won fight's reward. Main menu → CONTINUE loads it. A defeat keeps the save, so Continue works as a retry. **New data that should survive a reload (artifacts…) must be added to `RunSave` and to `GameSession.Snapshot()/Apply()`.**
 - **Seeded randomness:** use `GameSession.GetOrCreate().NodeRandom(salt)` instead of `UnityEngine.Random` for anything that should stay the same on reload.
 - **More detail:** `PROJECT_PROGRESS.md`, and the map generator explained line by line in `Docs/MapGeneration/`.
@@ -61,6 +62,7 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 - [x] Save / Continue (one slot).
 - [x] Pause menu on the map.
 - [x] Battle pause screen follows the cursor (`PauseParallax.cs`).
+- [x] Battle uses the same pause screen as the map and events; the old battle pause with Restart is deleted (17 Dec).
 
 ## 1. Battle ⭐ highest priority
 
@@ -72,7 +74,7 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 - [ ] **Character selection screen:** pick 3 of the 4 heroes. It should set the lineup that `GameSession.BattleLineup()` returns (today: the first 3 heroes in join order).
 - [ ] **Pick the enemy per fight from the run:** chapter + `NodeRandom`, so the same seed gives the same fights. The name shown on "FIGHT CLEARED:" comes from the enemy's `unitName`.
 - [ ] **On defeat:** replace the lose screen (Restart / Main Menu) with a proper Game Over screen (section 3).
-- [ ] **Decide on Restart** (lose and battle pause screens). A free retry undoes a roguelite's risk. Remove it, or make it cost something.
+- [ ] **Decide on Restart** (lose screen; it's gone from the pause screen since 17 Dec). A free retry undoes a roguelite's risk. Remove it, or make it cost something.
 - [ ] *(Optional)* Use `NodeRandom` for crits and enemy AI so reloading doesn't reroll a fight.
 - [ ] New boss attack frames: keep the feet at the same x as the boss's `Idle_0`, or the boss will look like it jumps.
 

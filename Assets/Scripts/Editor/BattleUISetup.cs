@@ -143,16 +143,9 @@ public class BattleUISetup : EditorWindow
             [PartyCharacterType.CrimsonMage] = LoadSprite($"{UI_COMBAT_DIR}/Team/Portrait_Lumi.png")
         };
 
-        Sprite pauseBgSprite = LoadSprite($"{UI_COMBAT_DIR}/PauseScreen/PausedBG.png");
-        Sprite pauseCitySprite = LoadSprite($"{UI_COMBAT_DIR}/PauseScreen/upsidedown.png");
-        Sprite bigPauseSprite = LoadSprite($"{UI_COMBAT_DIR}/PauseScreen/BIGPAUSE.png");
-
         Sprite icon1x = LoadSprite($"{UI_COMBAT_DIR}/TopBarIcons/1x.png");
         Sprite icon2x = LoadSprite($"{UI_COMBAT_DIR}/TopBarIcons/2x.png");
         Sprite iconPause = LoadSprite($"{UI_COMBAT_DIR}/TopBarIcons/pause.png");
-        Sprite iconResume = LoadSprite($"{UI_COMBAT_DIR}/TopBarIcons/exitMenu.png");
-        Sprite iconRestart = LoadSprite($"{UI_COMBAT_DIR}/TopBarIcons/Back.png");
-        Sprite iconTitleMenu = LoadSprite($"{UI_COMBAT_DIR}/TopBarIcons/totitleScreen.png");
 
         Sprite itemHealthIcon = LoadSprite($"{ITEMS_ICONS_DIR}/Item_HealthPotion.png");
         Sprite itemSpIcon = LoadSprite($"{ITEMS_ICONS_DIR}/Item_SpElixir.png");
@@ -975,28 +968,12 @@ public class BattleUISetup : EditorWindow
         }
 
         // ============================================================
-        // 5. PAUSE SCREEN (using PauseScreen + TopBarIcons assets) + WIN / LOSE SCREENS
+        // 5. WIN / LOSE SCREENS
+        // The pause screen is the game's shared one now (SharedGameHUD, put in the scene by
+        // Lazulite > Use Shared Pause in Battle, 17 Dec), so the old battle pause is removed if it's still here.
         // ============================================================
-        BuildPauseScreen(
-            canvasObj,
-            pauseBgSprite,
-            pauseCitySprite,
-            bigPauseSprite,
-            iconResume,
-            iconRestart,
-            iconTitleMenu,
-            novecentoFont,
-            out GameObject pausePanel,
-            out Button pauseResumeBtn,
-            out Button pauseRestartBtn,
-            out Button pauseMenuBtn);
-
-        uiCtrl.pauseScreenPanel = pausePanel;
-        uiCtrl.pauseBarSprite = LoadSprite($"{UI_COMBAT_DIR}/PauseScreen/PausedBar.png");
-        uiCtrl.pauseBgNoBarSprite = LoadSprite($"{UI_COMBAT_DIR}/PauseScreen/PausedBG_NoBar.png");
-        uiCtrl.btnPauseResume = pauseResumeBtn;
-        uiCtrl.btnPauseRestart = pauseRestartBtn;
-        uiCtrl.btnPauseBackToMenu = pauseMenuBtn;
+        Transform oldPause = canvasObj.transform.Find("PauseScreenPanel");
+        if (oldPause != null) Object.DestroyImmediate(oldPause.gameObject);
 
         BuildResultScreen(
             canvasObj,
@@ -1039,134 +1016,7 @@ public class BattleUISetup : EditorWindow
         EditorPrefs.SetInt(PrefKey, SETUP_VERSION);
         EditorUtility.SetDirty(uiCtrl);
         EditorUtility.SetDirty(canvasObj);
-        Debug.Log("Battle UI, Party HUD (longer HP/SP bars & dynamic portraits), Boss placement, Pause Screen, and Win/Lose Screens updated!");
-    }
-
-    static void BuildPauseScreen(
-        GameObject canvasObj,
-        Sprite pauseBgSprite,
-        Sprite pauseCitySprite,
-        Sprite bigPauseSprite,
-        Sprite resumeIcon,
-        Sprite restartIcon,
-        Sprite menuIcon,
-        TMP_FontAsset font,
-        out GameObject panelObj,
-        out Button resumeButton,
-        out Button restartButton,
-        out Button backToMenuButton)
-    {
-        panelObj = CreateOrFind(canvasObj, "PauseScreenPanel");
-        Image bgImg = GetOrAdd<Image>(panelObj);
-        bgImg.sprite = pauseBgSprite;
-        bgImg.color = pauseBgSprite != null ? Color.white : new Color(0.95f, 0.97f, 1f, 0.96f);
-        bgImg.preserveAspect = false;
-        bgImg.raycastTarget = true;
-        SetupRect(panelObj, canvasObj, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-        panelObj.transform.SetAsLastSibling();
-
-        // Upside-down blue city silhouette hanging from the upper-right
-        GameObject cityObj = CreateOrFind(panelObj, "UpsideDownCity");
-        Image cityImg = GetOrAdd<Image>(cityObj);
-        cityImg.sprite = pauseCitySprite;
-        cityImg.color = pauseCitySprite != null ? Color.white : new Color(1f, 1f, 1f, 0f);
-        cityImg.preserveAspect = true;
-        cityImg.raycastTarget = false;
-        SetupRect(cityObj, panelObj,
-            anchorMin: new Vector2(0.47f, 0.10f),
-            anchorMax: new Vector2(1.02f, 1.0f),
-            pivot: new Vector2(0.5f, 1f),
-            anchoredPos: Vector2.zero,
-            sizeDelta: Vector2.zero);
-
-        // Large tilted "PAUSE" graphic aligned cleanly along the diagonal slash
-        GameObject bigPauseObj = CreateOrFind(panelObj, "BigPauseTitle");
-        Image bigPauseImg = GetOrAdd<Image>(bigPauseObj);
-        bigPauseImg.sprite = bigPauseSprite;
-        bigPauseImg.color = bigPauseSprite != null ? Color.white : new Color(1f, 1f, 1f, 0f);
-        bigPauseImg.preserveAspect = true;
-        bigPauseImg.raycastTarget = false;
-        SetupRect(bigPauseObj, panelObj,
-            anchorMin: new Vector2(0.03f, 0.43f),
-            anchorMax: new Vector2(0.49f, 0.85f),
-            pivot: new Vector2(0.5f, 0.5f),
-            anchoredPos: Vector2.zero,
-            sizeDelta: Vector2.zero);
-
-        // Stylized icon action buttons along the lower-left (matching Lazulite blue style)
-        GameObject resumeObj = CreatePauseIconButton(panelObj, "Btn_PauseResume", "RESUME",
-            resumeIcon, new Vector2(0.06f, 0.11f), new Vector2(0.19f, 0.36f), font);
-
-        GameObject restartObj = CreatePauseIconButton(panelObj, "Btn_PauseRestart", "RESTART",
-            restartIcon, new Vector2(0.20f, 0.11f), new Vector2(0.33f, 0.36f), font);
-
-        GameObject menuObj = CreatePauseIconButton(panelObj, "Btn_PauseBackToMenu", "MAIN MENU",
-            menuIcon, new Vector2(0.34f, 0.11f), new Vector2(0.47f, 0.36f), font);
-
-        resumeButton = resumeObj.GetComponent<Button>();
-        restartButton = restartObj.GetComponent<Button>();
-        backToMenuButton = menuObj.GetComponent<Button>();
-
-        panelObj.SetActive(false);
-    }
-
-    static GameObject CreatePauseIconButton(
-        GameObject parent,
-        string name,
-        string label,
-        Sprite iconSprite,
-        Vector2 anchorMin,
-        Vector2 anchorMax,
-        TMP_FontAsset font)
-    {
-        GameObject btnObj = CreateOrFind(parent, name);
-        Image hitImg = GetOrAdd<Image>(btnObj);
-        hitImg.sprite = null;
-        hitImg.color = new Color(1f, 1f, 1f, 0.001f); // invisible click area covering icon + label
-        hitImg.raycastTarget = true;
-
-        Button btn = GetOrAdd<Button>(btnObj);
-        btn.transition = Selectable.Transition.ColorTint;
-        SetupRect(btnObj, parent, anchorMin, anchorMax, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-
-        GameObject iconObj = CreateOrFind(btnObj, "Icon");
-        Image iconImg = GetOrAdd<Image>(iconObj);
-        iconImg.sprite = iconSprite;
-        iconImg.color = iconSprite != null ? Color.white : new Color(0.02f, 0.44f, 0.85f, 1f);
-        iconImg.preserveAspect = true;
-        iconImg.raycastTarget = false;
-        SetupRect(iconObj, btnObj,
-            anchorMin: new Vector2(0.12f, 0.24f),
-            anchorMax: new Vector2(0.88f, 0.98f),
-            pivot: new Vector2(0.5f, 0.5f),
-            anchoredPos: Vector2.zero,
-            sizeDelta: Vector2.zero);
-
-        btn.targetGraphic = iconImg;
-        ColorBlock cb = btn.colors;
-        cb.normalColor = Color.white;
-        cb.highlightedColor = new Color(0.82f, 0.92f, 1f, 1f);
-        cb.pressedColor = new Color(0.65f, 0.80f, 0.96f, 1f);
-        btn.colors = cb;
-
-        GameObject textObj = CreateOrFind(btnObj, "Text");
-        textObj.SetActive(true);
-        TextMeshProUGUI tmp = GetOrAdd<TextMeshProUGUI>(textObj);
-        tmp.text = label;
-        tmp.fontSize = 22;
-        tmp.fontStyle = FontStyles.Bold;
-        tmp.alignment = TextAlignmentOptions.Center;
-        tmp.color = new Color(0.05f, 0.19f, 0.38f, 1f);
-        tmp.raycastTarget = false;
-        if (font != null) tmp.font = font;
-        SetupRect(textObj, btnObj,
-            anchorMin: new Vector2(-0.15f, 0.0f),
-            anchorMax: new Vector2(1.15f, 0.24f),
-            pivot: new Vector2(0.5f, 0.5f),
-            anchoredPos: Vector2.zero,
-            sizeDelta: Vector2.zero);
-
-        return btnObj;
+        Debug.Log("Battle UI, Party HUD (longer HP/SP bars & dynamic portraits), Boss placement and Win/Lose Screens updated!");
     }
 
     static void BuildResultScreen(
