@@ -32,6 +32,17 @@ static class ShopSceneBuilder
     static readonly float[] SlotX = { 743f, 861f, 979f, 1098f }; // bag slots, from the bar's left end
     static readonly Vector2 PanelForTopRow = new Vector2(0f, -152f);
     static readonly Vector2 PanelForBottomRow = new Vector2(0f, 215f);
+    // Card face layout, measured from the art team's sheet of all the item cards (card centre = 0,0).
+    // The icon box also holds the no-art square for items without an icon yet.
+    static readonly Vector2 CardIconPosition = new Vector2(3f, -22f);
+    static readonly Vector2 CardIconSize = new Vector2(122f, 122f);
+    static readonly Vector2 EmptyMarkPosition = new Vector2(8f, -18f);
+    static readonly Vector2 EmptyMarkSize = new Vector2(104f, 104f);
+    // Price: digits then coins, tucked into the card's bottom-right corner below the icon.
+    static readonly Vector2 PricePosition = new Vector2(-11f, 5f); // from the card's bottom-right corner
+    static readonly Vector2 PriceSize = new Vector2(120f, 40f);
+    const float PriceCoinSize = 36f;
+    const float PriceCoinGap = 8f;
 
     static TMP_FontAsset labelFont;
     static TMP_FontAsset bodyFont;
@@ -167,7 +178,7 @@ static class ShopSceneBuilder
             TMP_Text name = CardFace(card, out Image icon, out GameObject price, out TMP_Text priceText);
 
             RectTransform empty = NewRect("EmptyMark", card);
-            Place(empty, Center, Center, Center, new Vector2(8f, -20f), new Vector2(112f, 112f));
+            Place(empty, Center, Center, Center, EmptyMarkPosition, EmptyMarkSize);
             AddImage(empty, Load("shop_slot_empty"), Color.white, false).preserveAspect = true;
 
             RectTransform soldOut = NewRect("OutOfStock", card);
@@ -197,16 +208,17 @@ static class ShopSceneBuilder
         AutoSize(name, 10, 18);
 
         RectTransform iconRect = NewRect("Icon", card);
-        Place(iconRect, Center, Center, Center, new Vector2(10f, -20f), new Vector2(140f, 140f));
+        Place(iconRect, Center, Center, Center, CardIconPosition, CardIconSize);
         icon = AddImage(iconRect, null, Color.white, false);
         icon.preserveAspect = true;
 
         RectTransform price = NewRect("Price", card);
-        Place(price, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-22f, 12f), new Vector2(120f, 48f));
+        Place(price, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f), PricePosition, PriceSize);
         priceText = Label(price, "Amount", "0", 34, TextAlignmentOptions.Right);
-        Place(priceText.rectTransform, Vector2.zero, Vector2.one, Center, new Vector2(-24f, 0f), new Vector2(-48f, 0f));
+        float coinSpace = PriceCoinSize + PriceCoinGap; // the digits end where the coins begin
+        Place(priceText.rectTransform, Vector2.zero, Vector2.one, Center, new Vector2(-coinSpace / 2f, 0f), new Vector2(-coinSpace, 0f));
         RectTransform coin = NewRect("Coin", price);
-        Place(coin, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(42f, 42f));
+        Place(coin, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(PriceCoinSize, PriceCoinSize));
         AddImage(coin, Load("icon_gold"), Color.white, false).preserveAspect = true;
         priceGroup = price.gameObject;
         return name;

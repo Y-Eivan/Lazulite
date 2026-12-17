@@ -9,7 +9,7 @@
             "characterType": "ShadowReaper",
             "maxHp": 100,
             "maxSp": 50,
-            "attack": 50
+            "attack": 15
         },
         {
             "id": "yves",
