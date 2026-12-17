@@ -14,9 +14,15 @@ public class PauseTeamScreen : MonoBehaviour
     public struct HeroArt
     {
         public string heroId;
+        [Tooltip("The tall art shown in the 1/2/3 slots (UI/Heroes/hero_<id>_tall.png).")]
         public Sprite portrait;
+        [Tooltip("Where the face is in the portrait, 0-1 from its top left. The slot lines this point up near its top.")]
+        public Vector2 face;
         public Sprite listRow;
     }
+
+    // Where a slot puts the hero's face when HeroArt.face isn't set.
+    static readonly Vector2 DefaultFace = new Vector2(0.5f, 0.2f);
 
     [SerializeField] Button[] slotButtons;
     [SerializeField] GameObject[] slotFilled;     // frame, portrait, name and stats
@@ -115,9 +121,20 @@ public class PauseTeamScreen : MonoBehaviour
             if (hero == null) continue;
             if (i < slotPortraits.Length && slotPortraits[i] != null)
             {
-                Sprite portrait = Art(hero.id).portrait;
-                slotPortraits[i].sprite = portrait;
-                slotPortraits[i].enabled = portrait != null;
+                HeroArt art = Art(hero.id);
+                Image image = slotPortraits[i];
+                image.sprite = art.portrait;
+                image.enabled = art.portrait != null;
+                if (art.portrait != null)
+                {
+                    // The builder fixes the height and where the face goes; the width follows the picture, and the
+                    // pivot sits on the face so every hero's face lands on the same spot whatever the picture.
+                    RectTransform rt = image.rectTransform;
+                    Rect size = art.portrait.rect;
+                    rt.sizeDelta = new Vector2(rt.sizeDelta.y * size.width / size.height, rt.sizeDelta.y);
+                    Vector2 face = art.face == Vector2.zero ? DefaultFace : art.face;
+                    rt.pivot = new Vector2(face.x, 1f - face.y);
+                }
             }
             if (i < slotNames.Length && slotNames[i] != null)
                 slotNames[i].text = GameData.HeroName(hero.id).ToUpperInvariant();

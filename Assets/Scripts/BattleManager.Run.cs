@@ -33,7 +33,7 @@ public partial class BattleManager
     {
         ClearStatuses();
         GameSession session = GameSession.Instance;
-        runMode = session != null && (session.HasEventFight ||
+        runMode = session != null && (session.HasEventFight || session.InBossStop ||
             (session.ActiveStageScene == "BattleScene" && session.ActiveNodeId >= 0));
 
         if (!runMode)
@@ -85,12 +85,19 @@ public partial class BattleManager
         }
     }
 
-    // Event fights set the enemy from enemies.json. Map fights keep the scene's enemy for now.
+    // Boss nodes fight the chapter's boss and event fights their enemies, both from enemies.json.
+    // Map Fight nodes keep the scene's enemy for now.
     // The battle has one enemy slot, so several enemies (e.g. 2x Lazer Drone) are combined into one
     // stand-in with their total HP and attack, until fights support more than one enemy.
     void LoadRunEnemy(GameSession session)
     {
         enemyIsBoss = true;
+        if (session.InBossStop)
+        {
+            LoadChapterBoss(session.chapter);
+            return;
+        }
+
         EventFight fight = session.EventFight;
         if (fight == null || bossUnit == null || fight.enemyIds == null || fight.enemyIds.Length == 0) return;
 
@@ -125,6 +132,33 @@ public partial class BattleManager
         bossUnit.attack = attack;
         bossUnit.isDowned = false;
         enemyIsBoss = anyBoss;
+        UpdateBossHP();
+    }
+
+    // A Boss node's fight: the chapter's boss (GameData.ChapterBoss), with its own art, animations and
+    // background from its BossAnimator preset, and its HP and attack from enemies.json.
+    void LoadChapterBoss(int chapter)
+    {
+        EnemyDef def = GameData.ChapterBoss(chapter);
+        if (def == null || bossUnit == null)
+        {
+            Debug.LogWarning($"enemies.json has no boss for chapter {chapter}; the boss node fights the scene's enemy.");
+            return;
+        }
+
+        if (Enum.TryParse(def.bossType, out BossType type))
+        {
+            if (bossAnimator != null) bossAnimator.ApplyBossPreset(type);
+            if (backgroundController != null) backgroundController.ApplyForBoss(type);
+        }
+        else Debug.LogWarning($"Boss '{def.id}' has bossType '{def.bossType}', which isn't a BossType; it keeps the scene's boss art.");
+
+        bossUnit.unitName = def.name; // after the preset, which sets its own display name
+        bossUnit.maxHp = Mathf.Max(1, def.maxHp);
+        bossUnit.currentHp = bossUnit.maxHp;
+        bossUnit.attack = def.attack;
+        bossUnit.isDowned = false;
+        enemyIsBoss = true;
         UpdateBossHP();
     }
 

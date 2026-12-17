@@ -22,7 +22,7 @@ static class ChoicePanelPrefabBuilder
         "Assets/Scenes/LootScene.unity", "Assets/Scenes/BossScene.unity",
     };
 
-    static readonly Vector2 ChoiceSize = new Vector2(561f, 118f); // choiceFrame.png (701x147) at 80%
+    static readonly Vector2 ChoiceSize = new Vector2(631f, 132f); // choiceFrame.png (701x147) at 90% (17 Dec: bigger)
     static readonly Vector2 PointerSize = new Vector2(58f, 75f);  // choicePointer.png (72x94) at 80%
 
     [MenuItem("Lazulite/Build Shared Choice Panel")]
@@ -152,7 +152,10 @@ static class ChoicePanelPrefabBuilder
         Object.DestroyImmediate(list.GetComponent<HorizontalLayoutGroup>());
         var layout = list.gameObject.AddComponent<VerticalLayoutGroup>();
         layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.spacing = 28f;
+        layout.spacing = 50f; // a clear gap between the slanted frames
+        var listRect = (RectTransform)list;
+        listRect.sizeDelta = new Vector2(ChoiceSize.x, listRect.sizeDelta.y);
+        listRect.anchoredPosition = new Vector2(-ChoiceSize.x / 2f - 45f, 150f); // right side, clear of the dialogue box
         layout.childControlWidth = layout.childControlHeight = false;
         layout.childForceExpandWidth = layout.childForceExpandHeight = false;
         var listImage = list.GetComponent<Image>();
@@ -182,10 +185,19 @@ static class ChoicePanelPrefabBuilder
             label.color = Color.white;
             label.alignment = TextAlignmentOptions.Center;
             label.enableAutoSizing = true;
-            label.fontSizeMin = 22f;
-            label.fontSizeMax = 38f;
-            label.margin = new Vector4(70f, 10f, 80f, 10f); // keep text inside the slanted edges
+            label.fontSizeMin = 18f; // the longest choice (58 letters) fits on two lines at 18-22
+            label.fontSizeMax = 40f;
+            // Keeps text inside the blue: the frame's right end is cut diagonally and its top and bottom slope,
+            // so the box stops short of the right tip and sits in the band (checked against choiceFrame.png).
+            label.margin = new Vector4(56f, 20f, 135f, 45f);
+            var labelRect = label.rectTransform; // fills its frame, so the margins above are measured from the frame
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
             label.raycastTarget = false;
+            // Choices are reading text: Montserrat, like the dialogue (Lazulite > Apply Fonts makes the asset).
+            var bodyFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ArtFontSetup.BodyFontAsset);
+            if (bodyFont != null) { label.font = bodyFont; label.fontStyle &= ~FontStyles.Bold; }
 
             var pointerGo = new GameObject("Pointer", typeof(RectTransform), typeof(Image));
             var pointerRect = (RectTransform)pointerGo.transform;

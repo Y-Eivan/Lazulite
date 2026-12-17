@@ -12,7 +12,7 @@ public class ArtImportSettings : AssetPostprocessor
         "Assets/Resources/ItemIcons/",
     };
 
-    const string MusicFolder = "Assets/Audio/Music/";
+    const string MusicFolder = "Assets/Resources/Music/"; // MusicPlayer loads tracks from here by name
 
     void OnPreprocessTexture()
     {

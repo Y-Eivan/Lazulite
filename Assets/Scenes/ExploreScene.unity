@@ -376,6 +376,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: VNExploreCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 5949280960019440840, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 6428008870125846944, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
     - target: {fileID: 7783162814464275721, guid: 3eb14964ec021694c8693381180900c4, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0.19067383
@@ -383,6 +391,10 @@ PrefabInstance:
     - target: {fileID: 7783162814464275721, guid: 3eb14964ec021694c8693381180900c4, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -341.98877
+      objectReference: {fileID: 0}
+    - target: {fileID: 8199893734448354871, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_fontSize
+      value: 40
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -787,8 +799,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: REST (Return to Exploration)
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -924,8 +936,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: New Text
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

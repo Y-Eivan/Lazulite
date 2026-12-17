@@ -18,6 +18,8 @@ public class GameSession : MonoBehaviour
     public List<string> itemIds = new();
     [Tooltip("Bonuses that last a number of stages (from events).")]
     public List<RunBuff> buffs = new();
+    [Tooltip("Antley (the shop robot) has said hello this run; the greeting shows on the first shop only.")]
+    public bool metAntley;
     // A fight started by an event choice; not saved (a save resumes on the map before the event).
     [NonSerialized] EventFight eventFight;
 
@@ -37,6 +39,8 @@ public class GameSession : MonoBehaviour
     [SerializeField] List<int> visitedNodeIds = new();
 
     public bool IsBossStage => stage >= stagesPerChapter;
+    // True for the whole boss stop: its intro (BossScene) and its fight (BattleScene).
+    public bool InBossStop => activeStageScene == "BossScene";
     public bool HasPendingReward => battleRewardPending;
     public string ActiveStageScene => activeStageScene;
     public MapData Map => map;
@@ -80,6 +84,7 @@ public class GameSession : MonoBehaviour
             party = new List<HeroState>(party),
             itemIds = new List<string>(itemIds),
             buffs = new List<RunBuff>(buffs),
+            metAntley = metAntley,
             map = map,
             currentNodeId = currentNodeId,
             activeNodeId = rewardWaiting ? activeNodeId : -1,
@@ -101,6 +106,7 @@ public class GameSession : MonoBehaviour
         party.RemoveAll(hero => hero == null || string.IsNullOrEmpty(hero.id));
         itemIds = save.itemIds ?? new List<string>();
         buffs = save.buffs ?? new List<RunBuff>();
+        metAntley = save.metAntley;
         map = save.map != null && save.map.nodes != null && save.map.nodes.Count > 0 ? save.map : null;
         currentNodeId = save.currentNodeId;
         activeNodeId = save.activeNodeId;
@@ -124,6 +130,7 @@ public class GameSession : MonoBehaviour
         MapNodeType.Rest => "RestScene",
         MapNodeType.Loot => "LootScene",
         MapNodeType.Boss => "BossScene",
+        MapNodeType.Shop => "ShopScene",
         _ => null
     };
 
@@ -176,7 +183,7 @@ public class GameSession : MonoBehaviour
             return activeStageScene == sceneName;
 
         if (sceneName != "ExploreScene" && sceneName != "RestScene" && sceneName != "LootScene" &&
-            sceneName != "BattleScene" && sceneName != "BossScene") return false;
+            sceneName != "BattleScene" && sceneName != "BossScene" && sceneName != "ShopScene") return false;
 
         activeNodeId = -1;
         activeStageScene = sceneName;

@@ -1,5 +1,7 @@
 {
-    "startingHeroes": ["raven"],
+    "startingHeroes": [
+        "raven"
+    ],
     "heroes": [
         {
             "id": "raven",
@@ -7,7 +9,7 @@
             "characterType": "ShadowReaper",
             "maxHp": 100,
             "maxSp": 50,
-            "attack": 15
+            "attack": 50
         },
         {
             "id": "yves",

@@ -13,11 +13,12 @@
             ]
         },
         {
-            "label": "Artifact (Placeholder)",
-            "kind": "placeholder",
+            "label": "Take an Item",
+            "kind": "item",
             "goldAmount": 0,
+            "itemId": "",
             "resultLines": [
-                "Artifact rewards are waiting for item data. No item was added."
+                "You found {item}. It's in your bag."
             ]
         }
     ]

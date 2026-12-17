@@ -1,0 +1,16 @@
+{
+    "_readme": "Which music plays in which scene. Tracks are the file names in Assets/Resources/Music (no .mp3). Scenes with the same track keep it playing without restarting. chapter 0 = every chapter; an entry with a chapter number wins for that chapter (e.g. a different boss theme per act). An empty track means silence. A scene not listed keeps whatever is playing. BossScene is the whole boss stop: its intro and its fight (which happens in BattleScene).",
+    "fadeSeconds": 1.2,
+    "volume": 0.3,
+    "scenes": [
+        { "scene": "MainMenuScene",    "chapter": 0, "track": "music_title" },
+        { "scene": "MapScene",         "chapter": 0, "track": "music_title" },
+        { "scene": "ExplorationScene", "chapter": 0, "track": "music_title" },
+        { "scene": "ExploreScene",     "chapter": 0, "track": "music_title" },
+        { "scene": "RestScene",        "chapter": 0, "track": "music_title" },
+        { "scene": "LootScene",        "chapter": 0, "track": "music_title" },
+        { "scene": "ShopScene",        "chapter": 0, "track": "music_title" },
+        { "scene": "BattleScene",      "chapter": 0, "track": "music_boss_02" },
+        { "scene": "BossScene",        "chapter": 0, "track": "music_boss_03" }
+    ]
+}

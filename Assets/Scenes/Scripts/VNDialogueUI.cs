@@ -23,6 +23,7 @@ public class VNDialogueUI : MonoBehaviour
     {
         choicePanel.SetActive(false);
         ClearChoices();
+        RefreshSpeakerTag();
         typewriter.ShowLine(text);
         dialogueClickArea.onClick.RemoveAllListeners();
         dialogueClickArea.onClick.AddListener(next);
@@ -34,8 +35,18 @@ public class VNDialogueUI : MonoBehaviour
     {
         dialogueClickArea.interactable = false;
         ClearChoices();
+        RefreshSpeakerTag();
         typewriter.ShowInstant(prompt);
         choicePanel.SetActive(true);
+    }
+
+    // An empty speaker name (narration) hides the name tag instead of showing an empty one.
+    void RefreshSpeakerTag()
+    {
+        if (speakerText == null) return;
+        Transform tag = speakerText.transform.parent;
+        if (tag != null && tag.name == "SpeakerTag")
+            tag.gameObject.SetActive(!string.IsNullOrWhiteSpace(speakerText.text));
     }
 
     // Returns the button, e.g. to grey it out (interactable = false) when the player can't afford it.

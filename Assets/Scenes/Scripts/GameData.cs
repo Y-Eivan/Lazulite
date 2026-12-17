@@ -25,6 +25,7 @@ public class HeroFile
 public class ItemDef
 {
     public string id, name, description;
+    public int price;          // coins at a Shop node
     public bool forDowned;     // used on a downed ally (revives); otherwise on the character who uses it
     public int turns;          // how many turns the effect lasts
     public float amount;       // the item's main number, usually a percent (see its description)
@@ -47,6 +48,12 @@ public class EnemyDef
     public string id, name;
     public int maxHp = 100, attack = 15;
     public bool isBoss;
+    [Tooltip("Bosses: the chapter whose Boss node fights it (0 = not a chapter boss).")]
+    public int chapter;
+    [Tooltip("BossType name for the art, animations and background: Experiment819, SludgeCore or WastesUnit.")]
+    public string bossType;
+    [Tooltip("Bosses: the line shown before the fight.")]
+    public string intro;
 }
 
 [Serializable]
@@ -71,6 +78,19 @@ public static class GameData
     public static HeroDef Hero(string id) => Find(HeroData.heroes, id, h => h.id);
     public static ItemDef Item(string id) => Find(ItemData.items, id, i => i.id);
     public static EnemyDef Enemy(string id) => Find(EnemyData.enemies, id, e => e.id);
+
+    // The boss a chapter's Boss node fights: the boss with that chapter number in enemies.json. A later
+    // chapter without its own boss gets the last numbered boss. Null if no boss has a chapter number.
+    public static EnemyDef ChapterBoss(int chapter)
+    {
+        EnemyDef best = null;
+        foreach (EnemyDef enemy in EnemyData.enemies ?? Array.Empty<EnemyDef>())
+        {
+            if (enemy == null || !enemy.isBoss || enemy.chapter <= 0 || enemy.chapter > chapter) continue;
+            if (best == null || enemy.chapter > best.chapter) best = enemy;
+        }
+        return best;
+    }
 
     public static string HeroName(string id) => Hero(id)?.name ?? id;
     public static string ItemName(string id) => Item(id)?.name ?? id;

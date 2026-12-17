@@ -97,11 +97,12 @@ public class RestController : MonoBehaviour
         selectedChoice = choice;
         summary = ApplyRecovery(choice);
         lineIndex = 0;
-        vnUI.speakerText.text = choice.label;
+        vnUI.speakerText.text = ""; // narration: no name tag (it used to repeat the choice's label)
         ShowResultLine();
     }
 
     // recoveryType: PERCENT_MAX_HP (recoveryValue 0.3 = 30% of max HP), FLAT_HP (that much HP), or NONE.
+    // spRecovery: part of max SP refilled, 0.5 = 50% (SP doesn't refill during fights, so Rest is where it comes back).
     static string ApplyRecovery(RestChoice choice)
     {
         GameSession session = GameSession.GetOrCreate();
@@ -121,6 +122,11 @@ public class RestController : MonoBehaviour
         {
             session.ChangePartyHp(Mathf.RoundToInt(choice.recoveryValue));
             lines.Add($"Party HP +{choice.recoveryValue:0}");
+        }
+        if (choice.spRecovery > 0f)
+        {
+            session.RestorePartySpPercent(choice.spRecovery * 100f);
+            lines.Add(choice.spRecovery >= 1f ? "Party SP fully restored" : $"Party SP +{choice.spRecovery * 100f:0}%");
         }
         return string.Join("\n", lines);
     }
@@ -175,6 +181,7 @@ public class RestController : MonoBehaviour
         public string label;
         public string recoveryType;
         public float recoveryValue;
+        public float spRecovery;     // part of max SP refilled: 0.5 = 50%, 1 = full
         public int costGold;
         public string[] resultLines;
     }

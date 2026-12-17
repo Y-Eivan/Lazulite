@@ -30,6 +30,7 @@ public class BattleSFXController : MonoBehaviour
     public AudioClip uiMoveClip;
 
     private AudioSource audioSource;
+    const float OverallLevel = 0.5f;
 
     void Awake()
     {
@@ -50,7 +51,8 @@ public class BattleSFXController : MonoBehaviour
         audioSource.pitch = varyPitch
             ? Random.Range(1f - pitchVariation, 1f + pitchVariation)
             : 1f;
-        audioSource.PlayOneShot(clip, masterVolume * volumeScale);
+        // OverallLevel: the sounds were too loud next to the music (17 Dec). The Settings SFX slider now applies too.
+        audioSource.PlayOneShot(clip, masterVolume * volumeScale * OverallLevel * GameSettings.SfxVolume);
     }
 
     public void PlayAttack() => PlayClip(attackSlashClip, 0.95f);

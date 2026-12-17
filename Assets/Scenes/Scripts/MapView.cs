@@ -52,6 +52,7 @@ public class MapView : MonoBehaviour
         new NodeLook { type = MapNodeType.Rest, title = "REST", subtitle = "SAFE ZONE" },
         new NodeLook { type = MapNodeType.Loot, title = "LOOT", subtitle = "SUPPLIES" },
         new NodeLook { type = MapNodeType.Boss, title = "DANGER", subtitle = "EXTREME THREAT" },
+        new NodeLook { type = MapNodeType.Shop, title = "SHOP", subtitle = "ANTLEY'S" },
     };
     [Header("Art (from UI/Map; empty = tinted placeholder)")]
     [SerializeField] Sprite tileSprite;

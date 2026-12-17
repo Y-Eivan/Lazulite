@@ -6,7 +6,8 @@ using UnityEngine.UI;
 
 // Connects the battle (BattleScene / BattleManager) to the run. BattleManager adds this component
 // to itself at Start, so nothing has to be placed in the scene by hand.
-//   - Start:  registers the fight with GameSession (or goes back to the map if it wasn't started there)
+//   - Start:  registers the fight with GameSession (or goes back to the map if it wasn't started there).
+//             A Boss node's fight is already registered as the "BossScene" stop, so a win gives the boss reward.
 //   - WinBattle:  records the victory, shows a tinted "FIGHT CLEARED:" screen, then opens the
 //                 battle reward dialogue (LootScene)
 //   - AbandonRun:  ends the run and returns to the main menu (defeat, or "Main Menu" buttons)
@@ -29,6 +30,7 @@ public class BattleFlowController : MonoBehaviour
     {
         GameSession session = GameSession.GetOrCreate();
         if (session.HasEventFight) return; // an event started this fight; the event is the active stop
+        if (session.InBossStop) return;    // a Boss node's intro (BossScene) began the stop; this is its fight
         if (!session.BeginStage("BattleScene"))
             SceneManager.LoadScene(GameSession.MapScene);
     }
@@ -144,7 +146,7 @@ public class BattleFlowController : MonoBehaviour
             session.CancelEventFight();
             session.CancelStage("ExploreScene");
         }
-        else session.CancelStage("BattleScene");
+        else session.CancelStage(session.InBossStop ? "BossScene" : "BattleScene");
         SceneManager.LoadScene(GameSession.MapScene);
     }
 

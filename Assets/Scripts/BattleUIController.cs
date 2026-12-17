@@ -394,6 +394,8 @@ public class BattleUIController : MonoBehaviour
         }
     }
 
+    static readonly Color LineArtIconColor = new Color32(29, 60, 82, 255); // shop_item_card.png's navy
+
     void UpdateItemUI()
     {
         if (currentItems.Count == 0)
@@ -429,7 +431,12 @@ public class BattleUIController : MonoBehaviour
                 slotIcon.enabled = true;
                 bool isCenter = (s == 1);
                 float alpha = slotItem.count > 0 ? (isCenter ? 1f : 0.72f) : 0.30f;
-                slotIcon.color = new Color(1f, 1f, 1f, alpha);
+                // The art team's item icons (Resources/ItemIcons) are white line art made for the dark shop cards,
+                // so on these white slots they're drawn in the shop card's navy. The old placeholder icons keep their colours.
+                bool whiteLineArt = slotItem.icon == GameData.ItemIcon(slotItem.itemId);
+                Color tint = whiteLineArt ? LineArtIconColor : Color.white;
+                tint.a = alpha;
+                slotIcon.color = tint;
             }
             else
             {

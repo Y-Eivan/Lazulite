@@ -333,7 +333,9 @@ MonoBehaviour:
   title: {fileID: 118303227869932546}
   labelBar: {fileID: 5173459303098297670}
   subtitle: {fileID: 3232002390794944939}
-  pulse: 0.05
+  hoverScale: 1.12
+  hoverTilt: -6
+  hoverSpeed: 14
 --- !u!225 &8282357304215925830
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -488,8 +490,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: ENCOUNTER
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -701,8 +703,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: EVENT
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

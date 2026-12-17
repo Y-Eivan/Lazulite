@@ -20,6 +20,8 @@ public class PauseParallax : MonoBehaviour
         public RectTransform target;
         [Tooltip("Movement at the screen edge, in canvas units (1920x1080 reference).")]
         public Vector2 movement = new Vector2(12f, 8f);
+        [Tooltip("Sideways movement is multiplied by this while the cursor is left of centre (1 = same both ways).")]
+        public float leftScale = 1f;
         [NonSerialized] public Vector2 rest;
     }
 
@@ -80,10 +82,10 @@ public class PauseParallax : MonoBehaviour
 
     static RectTransform Find(GameObject panel, string name) => panel.transform.Find(name) as RectTransform;
 
-    public void Add(RectTransform target, Vector2 movement)
+    public void Add(RectTransform target, Vector2 movement, float leftScale = 1f)
     {
         if (target == null) return;
-        var layer = new Layer { target = target, movement = movement };
+        var layer = new Layer { target = target, movement = movement, leftScale = leftScale };
         if (captured) layer.rest = target.anchoredPosition;
         layers.Add(layer);
     }
@@ -116,7 +118,11 @@ public class PauseParallax : MonoBehaviour
     {
         foreach (Layer layer in layers)
             if (layer.target != null)
-                layer.target.anchoredPosition = layer.rest + Vector2.Scale(cursor, layer.movement);
+            {
+                Vector2 movement = layer.movement;
+                if (cursor.x < 0f) movement.x *= layer.leftScale;
+                layer.target.anchoredPosition = layer.rest + Vector2.Scale(cursor, movement);
+            }
     }
 
     void OnDisable()

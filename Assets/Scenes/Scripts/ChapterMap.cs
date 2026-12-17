@@ -5,7 +5,8 @@ using UnityEngine;
 // Chapter map data and the seeded generator (Slay the Spire style).
 // The map only decides each node's TYPE; the specific event is still drawn from that type's
 // JSON pool when the player enters the node.
-public enum MapNodeType { Fight, Event, Rest, Loot, Boss }
+// New types go at the end: saved maps store node types as numbers.
+public enum MapNodeType { Fight, Event, Rest, Loot, Boss, Shop }
 
 [Serializable]
 public class MapNode
@@ -52,6 +53,12 @@ public class MapSettings
     [Min(1)] public int firstRestColumn = 3;
     [Tooltip("The column right before the boss is always Rest.")]
     public bool restBeforeBoss = true;
+
+    [Header("Shop")]
+    [Tooltip("Every map gets exactly one Shop, in the columns below (counting from 1).")]
+    public bool oneShopPerMap = true;
+    [Min(1)] public int shopFirstColumn = 3;
+    [Min(1)] public int shopLastColumn = 5;
 }
 
 public static class MapGenerator
@@ -120,6 +127,7 @@ public static class MapGenerator
         foreach (MapNode node in map.nodes) node.next.Sort();
 
         AssignTypes(map, settings, last, rng);
+        if (settings.oneShopPerMap) PlaceShop(map, settings, last, rng);
         return map;
     }
 
@@ -175,6 +183,40 @@ public static class MapGenerator
             node.type = PickWeighted(preferred, rng) ?? PickWeighted(allowed, rng) ??
                 PickWeighted(options, rng) ?? MapNodeType.Fight;
         }
+    }
+
+    // 4. Turn one node in the shop columns into the Shop: a Fight or Event if there is one (so the few Rest
+    //    and Loot stops stay), otherwise any node there except the forced Rest. Prefer the node with the most
+    //    lines in and out, so most routes can reach it. Never the column before the boss or the boss.
+    static void PlaceShop(MapData map, MapSettings s, int last, System.Random rng)
+    {
+        int first = Mathf.Max(0, s.shopFirstColumn - 1);
+        int end = Mathf.Min(s.shopLastColumn - 1, last - 1);
+        if (end < first) return;
+
+        var links = new int[map.nodes.Count];
+        foreach (MapNode node in map.nodes)
+            foreach (int child in node.next)
+            {
+                links[node.id]++;
+                links[child]++;
+            }
+
+        MapNode best = null;
+        int bestScore = -1;
+        foreach (bool fightOrEventOnly in new[] { true, false })
+        {
+            foreach (MapNode node in map.nodes)
+            {
+                if (node.column < first || node.column > end || node.type == MapNodeType.Boss) continue;
+                bool fightOrEvent = node.type == MapNodeType.Fight || node.type == MapNodeType.Event;
+                if (fightOrEventOnly && !fightOrEvent) continue;
+                int score = links[node.id] * 1000 + rng.Next(1000); // ties broken at random
+                if (score > bestScore) { best = node; bestScore = score; }
+            }
+            if (best != null) break;
+        }
+        if (best != null) best.type = MapNodeType.Shop;
     }
 
     static MapNodeType? PickWeighted(List<(MapNodeType type, int weight)> options, System.Random rng)

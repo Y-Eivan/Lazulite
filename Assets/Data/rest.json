@@ -9,6 +9,7 @@
             "label": "Standard Rest",
             "recoveryType": "PERCENT_MAX_HP",
             "recoveryValue": 0.3,
+            "spRecovery": 0.5,
             "costGold": 0,
             "resultLines": [
                 "The party takes a quiet rest."
@@ -19,6 +20,7 @@
             "label": "Premium Rest (30 Gold)",
             "recoveryType": "FLAT_HP",
             "recoveryValue": 60,
+            "spRecovery": 1,
             "costGold": 30,
             "resultLines": [
                 "You pay for a proper bed and a hot meal."

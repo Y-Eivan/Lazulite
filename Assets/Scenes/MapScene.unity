@@ -480,8 +480,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: CHAPTER 1   SEED 0
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1011,6 +1011,9 @@ MonoBehaviour:
     lootWeight: 10
     firstRestColumn: 3
     restBeforeBoss: 1
+    oneShopPerMap: 1
+    shopFirstColumn: 3
+    shopLastColumn: 5
   testSeed: 0
   scroll: {fileID: 2062013020}
   lineLayer: {fileID: 93044879}
@@ -1046,6 +1049,10 @@ MonoBehaviour:
   - type: 4
     title: DANGER
     subtitle: EXTREME THREAT
+    sprite: {fileID: 0}
+  - type: 5
+    title: SHOP
+    subtitle: ANTLEY'S
     sprite: {fileID: 0}
   tileSprite: {fileID: 21300000, guid: da9a4aa2060a478491398dc010d205a4, type: 3}
   bossTileSprite: {fileID: 21300000, guid: 106f5bce5c254e0a984b2a953140ab90, type: 3}
@@ -1138,8 +1145,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: YOU'RE HERE
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

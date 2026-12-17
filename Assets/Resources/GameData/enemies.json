@@ -1,11 +1,13 @@
 {
+    "_readme": "Enemies for fights. Event fights name enemies by id (encounters.json enemyIds). A chapter boss has isBoss true and a chapter number: the Boss node of that chapter fights it. Chapters after the last numbered boss reuse that boss until more are added. bossType picks the boss art, animations and battle background (Experiment819, SludgeCore or WastesUnit; BossAnimator presets in BattleScene). intro is the line shown before the boss fight.",
     "enemies": [
         {
             "id": "experiment_819",
             "name": "Experiment 819",
             "maxHp": 100,
             "attack": 15,
-            "isBoss": true
+            "isBoss": true,
+            "bossType": "Experiment819"
         },
         {
             "id": "loader_bot",
@@ -20,6 +22,36 @@
             "maxHp": 45,
             "attack": 9,
             "isBoss": false
+        },
+        {
+            "id": "wastes_unit",
+            "name": "W.ASTES Unit",
+            "maxHp": 140,
+            "attack": 15,
+            "isBoss": true,
+            "chapter": 1,
+            "bossType": "WastesUnit",
+            "intro": "The scrap heaps shift. A waste-disposal machine the size of a house drags itself upright, its crusher jaws grinding. W.ASTES UNIT has found something new to dispose of."
+        },
+        {
+            "id": "sludge_core",
+            "name": "Sludge Core",
+            "maxHp": 240,
+            "attack": 18,
+            "isBoss": true,
+            "chapter": 2,
+            "bossType": "SludgeCore",
+            "intro": "Deep in the flooded lab, the green sludge in the tanks starts to move as one. Something at its centre is pulling it all together. SLUDGE CORE rises from the vats."
+        },
+        {
+            "id": "experiment_819_boss",
+            "name": "Experiment 819",
+            "maxHp": 360,
+            "attack": 22,
+            "isBoss": true,
+            "chapter": 3,
+            "bossType": "Experiment819",
+            "intro": "The overpass goes quiet. The thing from the labs is waiting at the far end, bigger than before, and it has been waiting for you. EXPERIMENT 819 will not let you pass."
         }
     ]
 }

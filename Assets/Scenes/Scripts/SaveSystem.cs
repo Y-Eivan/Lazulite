@@ -21,6 +21,7 @@ public class RunSave
     public List<HeroState> party = new();
     public List<string> itemIds = new();
     public List<RunBuff> buffs = new();
+    public bool metAntley; // missing in older saves = false: the greeting shows once more
 
     public MapData map;
     public int currentNodeId = -1;

@@ -1,13 +1,18 @@
-# Lazulite – To-do checklist (updated 16 December 2026)
+# Lazulite – To-do checklist (updated 17 December 2026)
 
 What's left, in priority order. Sections 1–4 are code; section 5 is the game's content (enemies, characters, artifacts, story, events, music); sections 6–7 are art and housekeeping.
 
 ## Next up (agreed 16 December 2026)
 
-1. [ ] **Shop node:** a new map node type with its own scene, built from the Shop mockups (`ArtReference/shop.png`; art in `Scenes/Assets/UI/Shop/`). Items have prices (`Item.price`). The story has Antley running it, with a shop tutorial; no Antley art yet.
-2. [ ] **Dialogue choices:** long choice text overflows its button. The labels already auto-size (22–38, `ChoicePanelPrefabBuilder.cs`), so the button needs to grow or the text to wrap. Needs a screenshot of a case that overflows.
-3. [ ] **Team page:** put the tall character art in the 1/2/3 slots (replacing the face crop), and mark the slot being picked with an arrow pointing down instead of the bright blue outline (`Map/youAreHereArrow.png` may fit). Needs the tall art for Raven, Yves, Nero and Lumi.
-4. [ ] **Music:** a player that keeps one track going across scenes and switches per scene, using the Music volume setting. Imported so far: `music_title`, `music_boss_02`, `music_boss_03` (`Assets/Audio/Music/`). The map, events, rest, battle and game over still need tracks.
+1. [x] **Shop node (17 Dec):** one SHOP node per map, in columns 3–5. It opens `ShopScene` (**Lazulite → Build Shop Scene**), built from the mockup: 4–6 random items to buy with gold, the bag along the bottom, and Antley's hello on the first shop of a run. Prices are `price` in `items.json`. Details in `PROJECT_PROGRESS.md`.
+   - [ ] Antley's art (a portrait for the hello) and the shop tutorial from the story doc.
+   - [ ] Icons for the 5 items that have none yet (Necro Potion, Rage Potion, Protein Powder, Broken Shield, Vampire Syringe). The shop and the bag show a dashed square for them.
+2. [x] **Dialogue choices:** long choice text spilled out of the blue shape. The text box now sits inside the shape and shrinks to two lines (17 Dec). Choices, dialogue, item descriptions and tips are now Montserrat; every label is Novecento Bold (**Lazulite → Apply Fonts**).
+3. **Team page**
+   - [x] Tall art in the 1/2/3 slots (17 Dec): `Heroes/hero_<id>_tall.png`, head to belt as in the mockup. The slots no longer show name and HP/SP text (the mockup has none; HP/SP is on the pause screen's cards).
+   - [ ] Mark the slot being picked with an arrow pointing down instead of the bright blue outline (`Map/youAreHereArrow.png` may fit).
+4. [x] **Music player:** `MusicPlayer` keeps one track going across scenes and crossfades when the scene's track changes, at the Music volume setting. Scene → track is `Assets/Resources/GameData/music.json`; tracks are in `Assets/Resources/Music/`. Now: title theme on the menu, map, events, rest and loot; `music_boss_02` in fights; `music_boss_03` in boss fights.
+   - [ ] Still needs tracks (art/music team): map, events, rest, normal battle, game over, victory, and a chapter 1 boss theme. A new track is a file in `Resources/Music` plus a line in `music.json`.
 
 ## How the game flows now (read first)
 
@@ -17,7 +22,8 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
                                      Event → ExploreScene     (VN event from Assets/Data/encounters.json)
                                      Rest  → RestScene        (Assets/Data/rest.json)
                                      Loot  → LootScene        (Assets/Data/loot.json)
-                                     Boss  → BossScene        (placeholder: "Win boss (test)")
+                                     Shop  → ShopScene        (one per map; prices in items.json)
+                                     Boss  → BossScene        (boss intro) → BattleScene (the chapter's boss)
                         won Fight → "FIGHT CLEARED:" screen → LootScene (reward) → back to MapScene
                         Boss reward claimed → next chapter, new map
 ```
@@ -59,7 +65,9 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 ## 1. Battle ⭐ highest priority
 
 - [ ] **Check the feel in Play mode.** Tune `BattleAttackVFX` (colours, size, hit point, hit-stop), the boss's **Attack motion** values and the `PauseParallax` amounts.
-- [ ] **Boss nodes:** replace `BossScene`'s test button with the real battle. Choose the boss from the chapter (e.g. chapter 1 → `BossType.WastesUnit`) with `BossAnimator.ApplyBossPreset(...)`.
+- [x] **Boss nodes (17 Dec):** `BossScene` shows the boss's intro, then the real battle against the chapter's boss: chapter 1 W.ASTES Unit, 2 Sludge Core, 3 Experiment 819, each with its own background. Bosses, stats and intros are in `enemies.json` (`chapter`, `bossType`, `intro`).
+  - [ ] Check in Play mode that Sludge Core and W.ASTES stand in the right spot and don't jump when attacking.
+  - [ ] Tune the boss HP/attack after play-testing (now 140/15, 240/18, 360/22).
 - [ ] **Normal Fight nodes:** today every fight is the party vs. one boss (Experiment 819). Normal fights need regular enemies. The battle code supports **one** enemy; add support for 2–3 enemies, or decide fights stay 1-vs-party. Events already ask for 2-enemy fights (2x Lazer Drone, Loader Bot + Lazer Drone). For now these are combined into one stand-in enemy with the Experiment 819 sprite (`BattleManager.LoadRunEnemy`). Item effects that say "all enemies" (War Potion, Devil's Lottery) are ready for more than one.
 - [ ] **Character selection screen:** pick 3 of the 4 heroes. It should set the lineup that `GameSession.BattleLineup()` returns (today: the first 3 heroes in join order).
 - [ ] **Pick the enemy per fight from the run:** chapter + `NodeRandom`, so the same seed gives the same fights. The name shown on "FIGHT CLEARED:" comes from the enemy's `unitName`.
@@ -89,7 +97,9 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
   - shown in Party/Bag
   - The Loot choice "Artifact (Placeholder)" should give a real one.
 - [x] **Recruiting heroes:** decided and built. A run starts with Raven, and each boss adds one hero. The Loot "Hero (Placeholder)" choice was removed.
-- [ ] **Main menu:** turn on Settings (reuse `Assets/Scenes/Prefabs/SettingsPage.prefab`) and Credits.
+- [x] **Main menu Settings (17 Dec):** opens the pause screen's Settings page (**Lazulite → Add Settings Page to Main Menu**).
+- [ ] **Main menu Credits.**
+- [x] **Rest refills SP (17 Dec):** Standard +50% SP, Premium full SP (`spRecovery` in `rest.json`).
 - [ ] **Map extras:** hidden "?" nodes (planned, not built). Maybe an on-screen pause button (today only Esc / P).
 - [ ] **Shop** (decide): if yes, it's a new node type in `ChapterMap.cs` with its own scene and item prices (`Item.price` exists).
 
@@ -105,7 +115,7 @@ So writers and designers can add content without touching code.
 
 ## 5. Content to make 🎨✍️🎵 (writers, designers, art, audio)
 
-The systems work, but there's almost no variety yet. Right now there are **10 events**, **16 items**, **1 loot table**, **1 rest text**, **3 bosses** (only Experiment 819 is used), **4 party characters** (Raven, Yves, Nero, Lumi; 3 fight at once) and **no music**.
+The systems work, but there's almost no variety yet. Right now there are **10 events**, **16 items**, **1 loot table**, **1 rest text**, **3 bosses** (one per chapter; Experiment 819 also stands in for every normal fight), **4 party characters** (Raven, Yves, Nero, Lumi; 3 fight at once) and **3 music tracks** (title, 2 boss themes).
 
 ### Story
 - [ ] **Main story outline:** what happens per chapter, and how the run starts and ends.
@@ -122,7 +132,8 @@ The systems work, but there's almost no variety yet. Right now there are **10 ev
 
 ### Enemies
 - [ ] **Normal enemies:** 3–5 per chapter, each with a name, stats, an attack pattern and idle/attack/hurt/die animations.
-- [ ] **Bosses per chapter:** assign Experiment 819, Sludge Core and Wastes Unit to chapters, and add more if there are more chapters.
+- [x] **Bosses per chapter:** W.ASTES Unit (1), Sludge Core (2), Experiment 819 (3). Add more if there are more chapters (later chapters reuse the last boss).
+- [ ] **Boss intro lines** in `enemies.json` (`intro`) are stand-in writing; replace them with the story's.
 - [ ] **Variety in fights:** different attacks (single target, hit everyone, buffs/debuffs) so fights don't all play the same.
 
 ### Characters
@@ -147,7 +158,7 @@ The systems work, but there's almost no variety yet. Right now there are **10 ev
 - [ ] Sprites and animations for new enemies and any new heroes (section 5).
 - [ ] Artifact and item icons. The 16 items borrow the old potion/elixir/booster icons; name them `item_<id>_icon.png` (ids in `items.json`).
 - [ ] Loader Bot and Lazer Drone sprites and animations. Event fights use Experiment 819 as a stand-in.
-- [x] Pause screen art imported; the new pause screen, its Team and Backpack pages, and the main menu's hero art built (see `ArtReference/README.md` for what's still missing: 5 item icons, tall hero art for the team slots, Antley, the Guardian Mech).
+- [x] Pause screen art imported; the new pause screen, its Team and Backpack pages, and the main menu's hero art built (see `ArtReference/README.md` for what's still missing: 5 item icons, Antley, the Guardian Mech).
 
 ## 7. Housekeeping
 

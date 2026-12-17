@@ -239,6 +239,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: VNExploreCanvas
       objectReference: {fileID: 0}
+    - target: {fileID: 5949280960019440840, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 6428008870125846944, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 8199893734448354871, guid: 3eb14964ec021694c8693381180900c4, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

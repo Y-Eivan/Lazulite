@@ -29,10 +29,12 @@ static partial class PauseScreenBuilder
     const string BattlePauseArt = "Assets/Scenes/Assets/UI/Combat/PauseScreen/";
     const string MapArt = "Assets/Scenes/Assets/UI/Map/";
     static readonly string[] HeroIds = { "raven", "yves", "nero", "lumi" };
+    const float PauseButtonLeftScale = 1.5f; // pause buttons slide 1.5x further left than right
     static readonly string[] ScenePaths =
     {
         "Assets/Scenes/ExplorationScene.unity", "Assets/Scenes/ExploreScene.unity", "Assets/Scenes/RestScene.unity",
         "Assets/Scenes/LootScene.unity", "Assets/Scenes/BossScene.unity", "Assets/Scenes/MapScene.unity",
+        "Assets/Scenes/ShopScene.unity", // skipped until Lazulite > Build Shop Scene has made it
     };
     // Built by the older layout (SharedHudRebuilder) or by an earlier run of this builder.
     static readonly string[] Replaced =
@@ -80,6 +82,7 @@ static partial class PauseScreenBuilder
         // Scene copies of the HUD may still hold changes to the removed objects.
         foreach (string path in ScenePaths)
         {
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null) continue;
             Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
             GameObject[] instances = scene.GetRootGameObjects()
                 .SelectMany(r => r.GetComponentsInChildren<Transform>(true))
@@ -97,7 +100,9 @@ static partial class PauseScreenBuilder
     {
         var hud = root.GetComponent<SharedGameHUD>();
         Transform pause = Need(root.transform, "PauseLayer");
-        font = root.GetComponentsInChildren<TMP_Text>(true).Select(t => t.font).First(f => f != null);
+        // Novecento Bold, like the rest of the game's labels (Lazulite > Apply Fonts).
+        font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ArtFontSetup.LabelFontAsset)
+               ?? root.GetComponentsInChildren<TMP_Text>(true).Select(t => t.font).First(f => f != null);
         foreach (string name in Replaced)
         {
             Transform old = pause.Find(name);
@@ -173,7 +178,11 @@ static partial class PauseScreenBuilder
         parallax.pointerArea = (RectTransform)pause;
         parallax.Add(city, new Vector2(4f, 2.5f));
         parallax.Add(title, new Vector2(48f, 28f));
-        foreach (RectTransform button in new[] { backpack, map, team }) parallax.Add(button, new Vector2(12f, 8f));
+        // 17 Dec: the buttons move more than in the battle pause, each one more than the one above it
+        // (Backpack < Map < Team), and further to the left than to the right.
+        parallax.Add(backpack, new Vector2(16f, 10f), PauseButtonLeftScale);
+        parallax.Add(map, new Vector2(22f, 13f), PauseButtonLeftScale);
+        parallax.Add(team, new Vector2(28f, 16f), PauseButtonLeftScale);
 
         // ---------- Team and Backpack pages, on top of everything above ----------
         BuildPages(pause, hud);

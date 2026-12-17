@@ -1,8 +1,12 @@
 {
-    "startingItems": ["bandages", "bandages"],
+    "startingItems": [
+        "bandages",
+        "bandages"
+    ],
     "items": [
         {
             "id": "vampire_syringe",
+            "price": 12,
             "name": "Vampire Syringe",
             "description": "For 3 turns, each attack heals the user by 0.5% of the damage they deal.",
             "turns": 3,
@@ -11,6 +15,7 @@
         },
         {
             "id": "broken_shield",
+            "price": 18,
             "name": "Broken Shield",
             "description": "The user takes no damage from attacks for 1 turn.",
             "turns": 1,
@@ -18,6 +23,7 @@
         },
         {
             "id": "adrenaline_shot",
+            "price": 15,
             "name": "Adrenaline Shot",
             "description": "For 5 turns, the user takes 15% less damage.",
             "turns": 5,
@@ -26,6 +32,7 @@
         },
         {
             "id": "potent_painkillers",
+            "price": 15,
             "name": "Potent Painkillers",
             "description": "For 2 turns, the user takes 35% less damage.",
             "turns": 2,
@@ -34,6 +41,7 @@
         },
         {
             "id": "stone_sword",
+            "price": 20,
             "name": "Stone Sword",
             "description": "The user charges and can't act for 3 turns. Afterwards, their next attack deals 200% more damage.",
             "turns": 3,
@@ -42,6 +50,7 @@
         },
         {
             "id": "medusas_snake",
+            "price": 15,
             "name": "Medusa's Snake",
             "description": "The user's next attack stuns the target for 1 turn.",
             "turns": 1,
@@ -49,6 +58,7 @@
         },
         {
             "id": "eastern_blade",
+            "price": 22,
             "name": "Eastern Blade",
             "description": "For 3 turns, the user has a 50% chance to deflect damage back to the attacker (30% against bosses).",
             "turns": 3,
@@ -58,6 +68,7 @@
         },
         {
             "id": "necro_potion",
+            "price": 15,
             "name": "Necro Potion",
             "description": "Revives a downed ally at full HP with Undead: if the enemy isn't eliminated within 1 turn, they go down again.",
             "forDowned": true,
@@ -66,13 +77,15 @@
         },
         {
             "id": "bandages",
+            "price": 8,
             "name": "Bandages",
-            "description": "Heals the user by 8% of their max HP.",
-            "amount": 8,
+            "description": "Heals the user by 15% of their max HP.",
+            "amount": 100,
             "icon": "heal"
         },
         {
             "id": "medkit",
+            "price": 18,
             "name": "Medkit",
             "description": "The user can't act for 1 turn. Afterwards, they heal 40% of their max HP.",
             "turns": 1,
@@ -81,6 +94,7 @@
         },
         {
             "id": "bloody_knife",
+            "price": 15,
             "name": "Bloody Knife",
             "description": "The user's next attack makes the target Bleed: they lose 2% of their max HP each turn for 4 turns.",
             "turns": 4,
@@ -89,6 +103,7 @@
         },
         {
             "id": "fallen_halo",
+            "price": 20,
             "name": "Fallen Halo",
             "description": "Revives a downed ally with 10% of their HP.",
             "forDowned": true,
@@ -97,12 +112,14 @@
         },
         {
             "id": "devils_lottery",
+            "price": 12,
             "name": "Devil's Lottery",
             "description": "25%: the user goes down. 20%: +100% damage for 3 turns. 25%: the user can't act for 5 turns. 25%: nothing. 5%: every enemy drops to 30% of their max HP.",
             "icon": "sp"
         },
         {
             "id": "rage_potion",
+            "price": 15,
             "name": "Rage Potion",
             "description": "+25% damage for 3 turns, but the user loses 20% of their current HP.",
             "turns": 3,
@@ -111,6 +128,7 @@
         },
         {
             "id": "war_potion",
+            "price": 12,
             "name": "War Potion",
             "description": "+25% damage for 3 turns, but every enemy also deals 15% more damage for 3 turns.",
             "turns": 3,
@@ -120,6 +138,7 @@
         },
         {
             "id": "protein_powder",
+            "price": 25,
             "name": "Protein Powder",
             "description": "Raises the user's max HP by 10 for the rest of the run, and heals 10 HP. (Placeholder effect: not in the item doc yet.)",
             "amount": 10,

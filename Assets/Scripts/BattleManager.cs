@@ -490,9 +490,17 @@ public partial class BattleManager : MonoBehaviour
         else
         {
             Debug.Log($"Not enough SP for {activeUnit.unitName} to use Special!");
+            ShowNotEnoughSp(activeUnit, skillCost);
             actionInProgress = false;
             if (uiController != null) uiController.EnableMenu();
         }
+    }
+
+    // Without this a click on Special/Rest with too little SP looked like it did nothing.
+    void ShowNotEnoughSp(Unit unit, int cost)
+    {
+        if (comicVfx != null)
+            comicVfx.ShowComicPopup(unit.transform, ComicEffectType.NormalHit, $"NEED {cost} SP", "NOT ENOUGH SP!");
     }
 
     IEnumerator PlayerHeal()
@@ -517,6 +525,7 @@ public partial class BattleManager : MonoBehaviour
         else
         {
             Debug.Log($"Not enough SP for {activeUnit.unitName} to Rest/Heal!");
+            ShowNotEnoughSp(activeUnit, healCost);
             actionInProgress = false;
             if (uiController != null) uiController.EnableMenu();
         }
@@ -544,6 +553,7 @@ public partial class BattleManager : MonoBehaviour
         else
         {
             Debug.Log($"Not enough SP for {activeUnit.unitName} to Buff!");
+            ShowNotEnoughSp(activeUnit, buffCost);
             actionInProgress = false;
             if (uiController != null) uiController.EnableMenu();
         }

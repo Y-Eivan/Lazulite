@@ -452,6 +452,7 @@ MonoBehaviour:
   party: []
   itemIds: []
   buffs: []
+  metAntley: 0
   runSeed: 0
   chapter: 1
   stage: 1
@@ -722,6 +723,26 @@ PrefabInstance:
     - target: {fileID: 5577279806143237146, guid: e5e56f81ed83ed94096b54ccc5b7e21a, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -344.7409
+      objectReference: {fileID: 0}
+    - target: {fileID: 5985846827035204144, guid: e5e56f81ed83ed94096b54ccc5b7e21a, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 6392024558069120856, guid: e5e56f81ed83ed94096b54ccc5b7e21a, type: 3}
+      propertyPath: m_fontSize
+      value: 40
+      objectReference: {fileID: 0}
+    - target: {fileID: 7640348121627682666, guid: e5e56f81ed83ed94096b54ccc5b7e21a, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+    - target: {fileID: 7640348121627682666, guid: e5e56f81ed83ed94096b54ccc5b7e21a, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+    - target: {fileID: 8930286299965984167, guid: e5e56f81ed83ed94096b54ccc5b7e21a, type: 3}
+      propertyPath: m_fontSize
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 8972418338862515015, guid: e5e56f81ed83ed94096b54ccc5b7e21a, type: 3}
       propertyPath: m_AnchorMax.y

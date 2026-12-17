@@ -27,6 +27,13 @@ static partial class PauseScreenBuilder
 
     // ---------- Team ----------
 
+    // Team page slots: the tall art is this many times the slot's height, with the face this far down the slot.
+    const float PortraitScale = 1.25f;
+    const float FaceFromTop = 0.22f;
+    // Where each face is in its tall art (0-1 from the top left), in HeroIds order: raven, yves, nero, lumi.
+    static readonly Vector2[] HeroFaces =
+        { new Vector2(0.53f, 0.19f), new Vector2(0.55f, 0.18f), new Vector2(0.52f, 0.26f), new Vector2(0.52f, 0.20f) };
+
     static PauseTeamScreen BuildTeamPage(Transform pause, SharedGameHUD hud)
     {
         RectTransform page = NewPage(pause, "TeamScreen", "TEAM");
@@ -44,11 +51,9 @@ static partial class PauseScreenBuilder
         var empty = new Object[count];
         var selected = new Object[count];
         var portraits = new Object[count];
-        var names = new Object[count];
-        var stats = new Object[count];
         Sprite frameArt = Load(TeamArt + "team_slot_frame.png");
         Sprite emptyArt = Load(TeamArt + "team_slot_empty.png");
-        Sprite firstPortrait = Load(HeroArt + "hero_raven_card_blue.png");
+        Sprite firstPortrait = Load(HeroArt + "hero_raven_tall.png");
 
         for (int i = 0; i < count; i++)
         {
@@ -66,7 +71,7 @@ static partial class PauseScreenBuilder
             outline.gameObject.SetActive(false);
             selected[i] = outline.gameObject;
 
-            // ---- A hero in the slot: shadow, frame (cut to shape), face, name, HP/SP ----
+            // ---- A hero in the slot: shadow, then the frame cut to shape with the hero's tall art in it ----
             RectTransform full = Stretch(NewRect("Filled", slot), Vector2.zero);
             filled[i] = full.gameObject;
             RectTransform shadow = Silhouette(full, "Shadow", frameArt, ShadowGrey);
@@ -79,23 +84,13 @@ static partial class PauseScreenBuilder
             // The holder turns back upright inside the upside-down frame, so every portrait stands the same way.
             RectTransform holder = Stretch(NewRect("PortraitHolder", frame), Vector2.zero);
             holder.localEulerAngles = flip;
-            // Until there is tall art for these slots, the hero's card is cropped to their face at the top.
-            float cardWidth = r.z * 2.3f;
+            // The tall art (hero_<id>_tall.png), head to thighs as in the mockup: 1.25x the slot's height, with the
+            // face 22% down from the top. PauseTeamScreen sets the width and puts the pivot on each hero's face.
+            float artHeight = r.w * PortraitScale;
             RectTransform portrait = NewRect("Portrait", holder);
-            Place(portrait, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                new Vector2(cardWidth * 0.07f, 8), new Vector2(cardWidth, cardWidth * 469f / 916f));
+            Place(portrait, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.53f, 0.81f),
+                new Vector2(0, -r.w * FaceFromTop), new Vector2(artHeight * 0.75f, artHeight));
             portraits[i] = AddImage(portrait, firstPortrait, Color.white, false);
-
-            TMP_Text name = Text(full, "Name", "RAVEN", 46, Color.white, TextAlignmentOptions.Left);
-            Place(name.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -320), new Vector2(r.z - 60, 56));
-            name.enableAutoSizing = true;
-            name.fontSizeMin = 24;
-            name.fontSizeMax = 46;
-            names[i] = name;
-            TMP_Text stat = Text(full, "Stats", "HP 100/100\nSP 50/50", 26, Color.white, TextAlignmentOptions.TopLeft);
-            Place(stat.rectTransform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -380), new Vector2(r.z - 60, 80));
-            stat.fontStyle = FontStyles.Normal;
-            stats[i] = stat;
 
             // ---- No hero: the EMPTY frame (its own shape and shadow), flipped the same way ----
             RectTransform none = Stretch(NewRect("Empty", slot), Vector2.zero);
@@ -160,8 +155,8 @@ static partial class PauseScreenBuilder
         SetArray(screenSo, "slotEmpty", empty);
         SetArray(screenSo, "slotSelected", selected);
         SetArray(screenSo, "slotPortraits", portraits);
-        SetArray(screenSo, "slotNames", names);
-        SetArray(screenSo, "slotStats", stats);
+        SetArray(screenSo, "slotNames", new Object[0]); // the mockup's slots show only the art
+        SetArray(screenSo, "slotStats", new Object[0]);
         screenSo.FindProperty("sideBar").objectReferenceValue = bar.gameObject;
         screenSo.FindProperty("sideBarHint").objectReferenceValue = hint;
         SetArray(screenSo, "heroRows", rows);
@@ -174,7 +169,8 @@ static partial class PauseScreenBuilder
         {
             SerializedProperty entry = heroArt.GetArrayElementAtIndex(i);
             entry.FindPropertyRelative("heroId").stringValue = HeroIds[i];
-            entry.FindPropertyRelative("portrait").objectReferenceValue = Load(HeroArt + "hero_" + HeroIds[i] + "_card_blue.png");
+            entry.FindPropertyRelative("portrait").objectReferenceValue = Load(HeroArt + "hero_" + HeroIds[i] + "_tall.png");
+            entry.FindPropertyRelative("face").vector2Value = HeroFaces[i];
             entry.FindPropertyRelative("listRow").objectReferenceValue = Load(HeroArt + "hero_" + HeroIds[i] + "_list_row.png");
         }
         screenSo.ApplyModifiedPropertiesWithoutUndo();
@@ -262,6 +258,9 @@ static partial class PauseScreenBuilder
         TMP_Text infoBody = Text(panel, "Body", "", 24, Color.white, TextAlignmentOptions.Center);
         Place(infoBody.rectTransform, Vector2.zero, Vector2.one, Center, new Vector2(0, -24), new Vector2(-180, -120));
         infoBody.fontStyle = FontStyles.Normal;
+        // Item descriptions are reading text: Montserrat, once Lazulite > Apply Fonts has made it.
+        var bodyFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(ArtFontSetup.BodyFontAsset);
+        if (bodyFont != null) infoBody.font = bodyFont;
         infoBody.textWrappingMode = TextWrappingModes.Normal;
         infoBody.enableAutoSizing = true;
         infoBody.fontSizeMin = 14;

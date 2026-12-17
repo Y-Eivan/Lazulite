@@ -13,6 +13,7 @@ public class LootController : MonoBehaviour
     int lineIndex;
     bool claimed;
     bool heroJoined;
+    string foundItemName; // fills {item} in the result lines of an "item" choice
 
     void Start()
     {
@@ -53,8 +54,9 @@ public class LootController : MonoBehaviour
         {
             if (choice == null || string.IsNullOrWhiteSpace(choice.label) ||
                 !HasLines(choice.resultLines) ||
-                (choice.kind != "gold" && choice.kind != "placeholder") ||
-                choice.goldAmount < 0 || (choice.kind == "placeholder" && choice.goldAmount != 0))
+                (choice.kind != "gold" && choice.kind != "item") ||
+                choice.goldAmount < 0 || (choice.kind == "item" && choice.goldAmount != 0) ||
+                (choice.kind == "item" && !string.IsNullOrEmpty(choice.itemId) && GameData.Item(choice.itemId) == null))
                 return false;
         }
         return true;
@@ -101,16 +103,29 @@ public class LootController : MonoBehaviour
             session.gold = (int)Math.Max(0L,
                 Math.Min(int.MaxValue, (long)session.gold + choice.goldAmount));
         }
-        // Placeholder rewards display their result without adding unfinished items or heroes.
+        else if (choice.kind == "item")
+        {
+            // A set item (itemId) or, when blank, one picked at random from every item for this map node.
+            GameSession session = GameSession.GetOrCreate();
+            string id = choice.itemId;
+            if (string.IsNullOrEmpty(id) && GameData.Items.Count > 0)
+                id = GameData.Items[session.NodeRandom(RunRandom.LootItemSalt).Next(GameData.Items.Count)].id;
+            if (!string.IsNullOrEmpty(id))
+            {
+                session.AddItem(id);
+                foundItemName = GameData.ItemName(id);
+            }
+        }
 
-        vnUI.speakerText.text = choice.label;
+        vnUI.speakerText.text = ""; // narration: no name tag (it used to repeat the choice's label)
         lineIndex = 0;
         ShowResultLine();
     }
 
     void ShowResultLine()
     {
-        vnUI.ShowDialogue(selectedChoice.resultLines[lineIndex], () =>
+        string line = selectedChoice.resultLines[lineIndex].Replace("{item}", foundItemName ?? "nothing");
+        vnUI.ShowDialogue(line, () =>
         {
             lineIndex++;
             if (lineIndex < selectedChoice.resultLines.Length) ShowResultLine();
@@ -167,6 +182,7 @@ public class LootController : MonoBehaviour
         public string label;
         public string kind;
         public int goldAmount;
+        public string itemId; // "item" choices: which item; blank = a random one
         public string[] resultLines;
     }
 }

@@ -253,8 +253,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: ATTACK
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -743,8 +743,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: SPECIAL
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1362,6 +1362,13 @@ MonoBehaviour:
     controller: {fileID: 9100000, guid: 4f5c4f807bdfcbe4ebca5f992442d39c, type: 2}
     flipX: 0
     scale: {x: 2.1, y: 2.1, z: 1}
+  forwardDirection: -1
+  windUpDistance: 0.25
+  windUpTime: 0.15
+  lungeDistance: 0.6
+  lungeTime: 0.1
+  holdTime: 0.35
+  returnTime: 0.3
 --- !u!95 &103069936
 Animator:
   serializedVersion: 7
@@ -5965,8 +5972,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: NAME
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -6449,8 +6456,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: REST
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -9861,6 +9868,7 @@ MonoBehaviour:
   backgroundController: {fileID: 1981846759}
   sfxController: {fileID: 1282094178}
   comicVfx: {fileID: 1282094177}
+  attackVfx: {fileID: 0}
   playerCritChance: 0.28
   bossCritChance: 0.15
   critMultiplier: 1.5
@@ -11054,11 +11062,11 @@ MonoBehaviour:
   btnRestart: {fileID: 1476217541}
   btnLoseBackToMenu: {fileID: 279021768}
   pauseScreenPanel: {fileID: 312398868}
-  pauseBarSprite: {fileID: 21300000, guid: 5a1b2c3d4e5f60718293a4b5c6d7e801, type: 3}
-  pauseBgNoBarSprite: {fileID: 21300000, guid: 5a1b2c3d4e5f60718293a4b5c6d7e802, type: 3}
   btnPauseResume: {fileID: 2032447508}
   btnPauseRestart: {fileID: 47088113}
   btnPauseBackToMenu: {fileID: 1084327063}
+  pauseBarSprite: {fileID: 21300000, guid: 5a1b2c3d4e5f60718293a4b5c6d7e801, type: 3}
+  pauseBgNoBarSprite: {fileID: 21300000, guid: 5a1b2c3d4e5f60718293a4b5c6d7e802, type: 3}
   battleManager: {fileID: 1282094175}
 --- !u!1 &1381375507
 GameObject:
@@ -12256,8 +12264,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u25C0BACK"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -13551,7 +13559,7 @@ RectTransform:
   m_AnchorMin: {x: 0.19, y: 0.14}
   m_AnchorMax: {x: 0.76, y: 0.96}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: -3.6}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1673407727
 MonoBehaviour:
@@ -14642,8 +14650,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: ARE YOU SURE?
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -15290,8 +15298,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: ACT
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -17666,8 +17674,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: ITEMS
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 0}
-  m_sharedMaterial: {fileID: 0}
+  m_fontAsset: {fileID: 11400000, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
+  m_sharedMaterial: {fileID: -8562049722618953934, guid: 80f22a5a6acf93646a41eb83600ea712, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
