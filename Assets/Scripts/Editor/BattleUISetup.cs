@@ -151,7 +151,7 @@ public class BattleUISetup : EditorWindow
         Sprite itemSpIcon = LoadSprite($"{ITEMS_ICONS_DIR}/Item_SpElixir.png");
         Sprite itemAtkIcon = LoadSprite($"{ITEMS_ICONS_DIR}/Item_AtkBooster.png");
 
-        Sprite bgCitySprite = LoadSprite($"{BACKGROUND_DIR}/BG_CityOverpass.png");
+        Sprite bgCitySprite = LoadSprite($"{BACKGROUND_DIR}/BG_CityOverpass.jpeg");
         Sprite bgBioLabSprite = LoadSprite($"{BACKGROUND_DIR}/BG_BioLab.png");
         Sprite bgWastelandSprite = LoadSprite($"{BACKGROUND_DIR}/BG_WastelandJunkyard.png");
 

@@ -252,7 +252,6 @@ RectTransform:
   m_Children:
   - {fileID: 10021}
   - {fileID: 10401}
-  - {fileID: 10031}
   - {fileID: 10111}
   - {fileID: 10331}
   m_Father: {fileID: 10001}
@@ -360,7 +359,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 10030}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -371,7 +370,7 @@ RectTransform:
   - {fileID: 10081}
   - {fileID: 10091}
   - {fileID: 10101}
-  m_Father: {fileID: 10011}
+  m_Father: {fileID: 10111}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -951,6 +950,7 @@ RectTransform:
   - {fileID: 10211}
   - {fileID: 10251}
   - {fileID: 10291}
+  - {fileID: 10031}
   m_Father: {fileID: 10011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1011,6 +1011,8 @@ MonoBehaviour:
   continueButton: {fileID: 10134}
   newGameButton: {fileID: 10174}
   exitButton: {fileID: 10294}
+  settingsButton: {fileID: 0}
+  settingsPage: {fileID: 0}
   statusText: {fileID: 10333}
   loadingScreenPrefab: {fileID: 40005, guid: acab33f37f704789975f7ed0c944cf9c, type: 3}
 --- !u!114 &10123
