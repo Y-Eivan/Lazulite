@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -39,6 +40,8 @@ public class ShopController : MonoBehaviour
     [Tooltip("Shown for items that have no icon in Resources/ItemIcons yet.")]
     [SerializeField] Sprite missingIcon;
     [SerializeField] Button exitButton;
+    [Tooltip("Sound and movement after buying. Without it the shop just updates.")]
+    [SerializeField] ShopPurchaseEffects effects;
 
     [Header("Item info")]
     [SerializeField] GameObject infoLayer;
@@ -96,6 +99,7 @@ public class ShopController : MonoBehaviour
     readonly Dictionary<string, int> bagCounts = new Dictionary<string, int>();
     int bagSelected;
     int bagFirst;
+    readonly List<string> flying = new List<string>(); // bought, still on the way to the bag bar
 
     void Start()
     {
@@ -145,10 +149,16 @@ public class ShopController : MonoBehaviour
 
     void Refresh()
     {
-        GameSession session = GameSession.GetOrCreate();
-        if (coinsText != null) coinsText.text = "COINS: " + session.gold;
+        ShowCoins();
         for (int i = 0; i < cards.Length; i++) ShowCard(i);
         RefreshBag();
+    }
+
+    void ShowCoins()
+    {
+        int gold = GameSession.GetOrCreate().gold;
+        if (effects != null) effects.SetCoins(gold);
+        else if (coinsText != null) coinsText.text = "COINS: " + gold;
     }
 
     void ShowCard(int index)
@@ -216,18 +226,52 @@ public class ShopController : MonoBehaviour
         int price = Price(id);
         if (!ShopStock.CanAfford(session.gold, price)) return;
 
-        bought.Add(selected);
+        ShopCard card = cards[selected];
+        int index = selected;
+        bought.Add(index);
         session.gold -= price;
         session.AddItem(id);
         CloseInfo();
-        Refresh();
-        // Show the new item in the bag bar.
+        ShowCard(index);
+        if (effects == null || card?.button == null)
+        {
+            ShowCoins();
+            ItemLanded(id);
+            return;
+        }
+
+        // The item is already in the bag; the bag bar shows it once it has flown there.
+        flying.Add(id);
+        var cardRect = (RectTransform)card.button.transform;
+        Button slot = bagSlots.Length > 0 ? bagSlots[LandingSlot(id)]?.button : null;
+        effects.Play(cardRect, card.soldOut, card.icon != null ? card.icon.transform.position : cardRect.position,
+            GameData.ItemIcon(id) ?? missingIcon, slot != null ? (RectTransform)slot.transform : null,
+            price, session.gold, () => ItemLanded(id));
+    }
+
+    // The bag slot a bought item will end up in. Scrolls to it if the bag already has one.
+    int LandingSlot(string id)
+    {
         int kind = bagKinds.IndexOf(id);
         if (kind >= 0)
         {
             bagSelected = kind;
             RefreshBag();
         }
+        else kind = bagKinds.Count + flying.Distinct().Except(bagKinds).ToList().IndexOf(id); // new kinds go at the end
+        return Mathf.Clamp(kind - bagFirst, 0, bagSlots.Length - 1);
+    }
+
+    void ItemLanded(string id)
+    {
+        flying.Remove(id);
+        RefreshBag();
+        int kind = bagKinds.IndexOf(id);
+        if (kind < 0) return;
+        bagSelected = kind;
+        RefreshBag();
+        int slot = kind - bagFirst;
+        if (effects != null && slot < bagSlots.Length) effects.PopSlot(bagSlots[slot]?.button);
     }
 
     public void Exit()
@@ -251,7 +295,13 @@ public class ShopController : MonoBehaviour
             if (bagCounts.TryGetValue(id, out int count)) bagCounts[id] = count + 1;
             else { bagCounts[id] = 1; bagKinds.Add(id); }
         }
-        if (bagTotalText != null) bagTotalText.text = "TOTAL:\n" + session.itemIds.Count;
+        foreach (string id in flying)
+        {
+            if (!bagCounts.TryGetValue(id, out int count)) continue;
+            if (count > 1) bagCounts[id] = count - 1;
+            else { bagCounts.Remove(id); bagKinds.Remove(id); }
+        }
+        if (bagTotalText != null) bagTotalText.text = "TOTAL:\n" + (session.itemIds.Count - flying.Count);
 
         int slots = bagSlots.Length;
         bagSelected = Mathf.Clamp(bagSelected, 0, Mathf.Max(0, bagKinds.Count - 1));

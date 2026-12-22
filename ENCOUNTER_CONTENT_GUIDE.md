@@ -66,7 +66,7 @@ A "stage" is one stop on the map. A buff from an event starts counting at the ne
 | `shieldHeroId` + `shieldAmount` | That hero starts the fight with a shield that absorbs this much damage. |
 | `winResult` | The result shown back in the event after winning. Its rewards are the fight's reward. |
 
-Losing an event fight ends the run, like any other fight. **For now the battle has one enemy slot**, so several enemies are combined into one stand-in with their total HP and attack, shown with the Experiment 819 sprite. It will use the real enemies once fights support more than one.
+Losing an event fight ends the run, like any other fight. Each enemy listed is a separate one with its own HP and turn, up to 3. Their HP and attack rise with the chapter (`scaling` in `enemies.json`).
 
 ## Placeholders
 

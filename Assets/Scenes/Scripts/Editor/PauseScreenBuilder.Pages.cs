@@ -9,7 +9,7 @@ using UnityEngine.UI;
 //  - Team (ArtReference/team_party.png): 3 slanted slots (the middle one upside down, as the notes ask),
 //    big 1/2/3 numbers, and a side bar listing the party to pick from.
 //  - Backpack (ArtReference/backpack.png): a scrolling grid of item cards, 4 per row.
-// Both share the white page with the faint word behind, Back (top left), gold and Resume (top right).
+// Both share the white page with the faint word behind, Back (top left) and gold (top right).
 static partial class PauseScreenBuilder
 {
     const string TeamArt = "Assets/Scenes/Assets/UI/TeamParty/";
@@ -20,8 +20,8 @@ static partial class PauseScreenBuilder
     static void BuildPages(Transform pause, SharedGameHUD hud)
     {
         var so = new SerializedObject(hud);
-        so.FindProperty("teamScreen").objectReferenceValue = BuildTeamPage(pause, hud);
-        so.FindProperty("bagScreen").objectReferenceValue = BuildBagPage(pause, hud);
+        so.FindProperty("teamScreen").objectReferenceValue = BuildTeamPage(pause);
+        so.FindProperty("bagScreen").objectReferenceValue = BuildBagPage(pause);
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 
@@ -34,11 +34,11 @@ static partial class PauseScreenBuilder
     static readonly Vector2[] HeroFaces =
         { new Vector2(0.53f, 0.19f), new Vector2(0.55f, 0.18f), new Vector2(0.52f, 0.26f), new Vector2(0.52f, 0.20f) };
 
-    static PauseTeamScreen BuildTeamPage(Transform pause, SharedGameHUD hud)
+    static PauseTeamScreen BuildTeamPage(Transform pause)
     {
         RectTransform page = NewPage(pause, "TeamScreen", "TEAM");
         var screen = page.gameObject.AddComponent<PauseTeamScreen>();
-        TMP_Text gold = PageTopBar(page, hud, screen.Back);
+        TMP_Text gold = PageTopBar(page, screen.Back);
 
         // Measured from the mockup (canvas units, y from the top): each slot's centre and size, and the bottom
         // left corner of each big number.
@@ -212,11 +212,11 @@ static partial class PauseScreenBuilder
 
     // ---------- Backpack ----------
 
-    static PauseBagScreen BuildBagPage(Transform pause, SharedGameHUD hud)
+    static PauseBagScreen BuildBagPage(Transform pause)
     {
         RectTransform page = NewPage(pause, "BagScreen", "ITEMS");
         var screen = page.gameObject.AddComponent<PauseBagScreen>();
-        TMP_Text gold = PageTopBar(page, hud, screen.Back);
+        TMP_Text gold = PageTopBar(page, screen.Back);
 
         // Scrolling grid of cards, 4 per row.
         RectTransform scrollRect = NewRect("Scroll", page);
@@ -343,8 +343,8 @@ static partial class PauseScreenBuilder
         return page;
     }
 
-    // Back (top left), gold and Resume (top right), as on the pause screen. Returns the gold amount text.
-    static TMP_Text PageTopBar(RectTransform page, SharedGameHUD hud, UnityAction back)
+    // Back (top left) and gold (top right), as on the pause screen. Returns the gold amount text.
+    static TMP_Text PageTopBar(RectTransform page, UnityAction back)
     {
         RectTransform backButton = NewRect("BackButton", page);
         Place(backButton, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(40, -26), new Vector2(80, 89));
@@ -352,14 +352,8 @@ static partial class PauseScreenBuilder
         backArt.preserveAspect = true;
         MakeButton(backButton.gameObject, backArt, back);
 
-        RectTransform resume = NewRect("ResumeButton", page);
-        Place(resume, Vector2.one, Vector2.one, Vector2.one, new Vector2(-40, -26), new Vector2(80, 89));
-        Image resumeArt = AddImage(resume, Load(MapArt + "arrowRight.png"), Color.white, true);
-        resumeArt.preserveAspect = true;
-        MakeButton(resume.gameObject, resumeArt, hud.ClosePause);
-
         RectTransform gold = NewRect("GoldCounter", page);
-        Place(gold, Vector2.one, Vector2.one, Vector2.one, new Vector2(-136, -30), new Vector2(232, 89));
+        Place(gold, Vector2.one, Vector2.one, Vector2.one, new Vector2(-40, -20), new Vector2(232, 89));
         AddImage(gold, Load(PauseArt + "gold_counter_tag.png"), Color.white, false);
         TMP_Text goldText = Text(gold, "Amount", "0", 42, Color.white, TextAlignmentOptions.Right);
         Place(goldText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, 3), new Vector2(128, 64));

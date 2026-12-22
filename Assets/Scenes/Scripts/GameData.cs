@@ -11,7 +11,7 @@ public class HeroDef
     public string id, name;
     [Tooltip("PartyCharacterType name: ShadowReaper, SilverStriker, CatRogue or CrimsonMage.")]
     public string characterType;
-    public int maxHp = 100, maxSp = 50, attack = 15;
+    public int maxHp = 100, maxSp = 50, attack = 20;
 }
 
 [Serializable]
@@ -57,18 +57,31 @@ public class EnemyDef
     public string intro;
 }
 
-// One possible fight for a map Fight node: its enemies, combined like an event fight's.
+// How many enemies a map Fight node has: the percent chance of 1, 2 and 3 enemies, at the chapter's
+// first fight stage and at its last. Stages in between are blended.
 [Serializable]
-public class EnemyGroup
+public class GroupChance
 {
-    public string[] enemyIds;
+    public int chapter;
+    public float[] firstStage, lastStage;
 }
 
+// Extra HP and attack, in percent. Chapter 1 has none; it's a total, so it doesn't stack.
+[Serializable]
+public class EnemyScaling
+{
+    public float afterFirstBoss; // chapter 2
+    public float perChapter;     // added to the total for every chapter after that
+}
+
+// The maths on these (group sizes, scaling) is in EnemyBalance.
 [Serializable]
 public class EnemyFile
 {
     public EnemyDef[] enemies;
-    public EnemyGroup[] mapFights;
+    public string[] mapFightEnemies;
+    public GroupChance[] groupChances;
+    public EnemyScaling scaling;
 }
 
 public static class GameData
@@ -87,7 +100,7 @@ public static class GameData
     public static HeroDef Hero(string id) => Find(HeroData.heroes, id, h => h.id);
     public static ItemDef Item(string id) => Find(ItemData.items, id, i => i.id);
     public static EnemyDef Enemy(string id) => Find(EnemyData.enemies, id, e => e.id);
-    public static IReadOnlyList<EnemyGroup> MapFights => EnemyData.mapFights;
+    public static EnemyFile EnemySettings => EnemyData; // for EnemyBalance
 
     // The boss a chapter's Boss node fights: the boss with that chapter number in enemies.json. A later
     // chapter without its own boss gets the last numbered boss. Null if no boss has a chapter number.
@@ -152,7 +165,9 @@ public static class GameData
             {
                 enemyFile = Load<EnemyFile>("enemies") ?? new EnemyFile();
                 enemyFile.enemies ??= Array.Empty<EnemyDef>();
-                enemyFile.mapFights ??= Array.Empty<EnemyGroup>();
+                enemyFile.mapFightEnemies ??= Array.Empty<string>();
+                enemyFile.groupChances ??= Array.Empty<GroupChance>();
+                enemyFile.scaling ??= new EnemyScaling();
             }
             return enemyFile;
         }

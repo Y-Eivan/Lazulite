@@ -1,5 +1,5 @@
 {
-    "_readme": "Enemies for fights. Event fights name enemies by id (encounters.json enemyIds). A map Fight node picks one of the mapFights groups at random (the same one every time for that node). A chapter boss has isBoss true and a chapter number: the Boss node of that chapter fights it. Chapters after the last numbered boss reuse that boss until more are added. bossType picks the art and animations (BossAnimator presets in BattleScene): bosses Experiment819, SludgeCore or WastesUnit, which also pick the boss's background; regular enemies LoaderBot, LazerDrone, TzerCrab or ToxicSlime. Regular fights use the background of the chapter's boss. intro is the line shown before the boss fight.",
+    "_readme": "Enemies for fights. Event fights name enemies by id (encounters.json enemyIds). A map Fight node has 1 to 3 enemies, each picked at random from mapFightEnemies (the same ones every time for that node). groupChances: the percent chance of 1, 2 and 3 enemies per chapter, at the chapter's first fight stage and at its last (stages in between are blended); later chapters use the last entry. scaling: extra HP and attack in percent: chapter 1 has none, chapter 2 has afterFirstBoss, and each later chapter adds perChapter to that total. Chapter bosses keep their own stats in their own chapter. A chapter boss has isBoss true and a chapter number: the Boss node of that chapter fights it. Chapters after the last numbered boss reuse that boss until more are added. bossType picks the art and animations (BossAnimator presets in BattleScene): bosses Experiment819, SludgeCore or WastesUnit, which also pick the boss's background; regular enemies LoaderBot, LazerDrone, TzerCrab or ToxicSlime. Regular fights use the background of the chapter's boss. intro is the line shown before the boss fight.",
     "enemies": [
         {
             "id": "experiment_819",
@@ -12,32 +12,32 @@
         {
             "id": "loader_bot",
             "name": "Loader Bot",
-            "maxHp": 80,
-            "attack": 14,
+            "maxHp": 50,
+            "attack": 7,
             "isBoss": false,
             "bossType": "LoaderBot"
         },
         {
             "id": "lazer_drone",
             "name": "Lazer Drone",
-            "maxHp": 45,
-            "attack": 9,
+            "maxHp": 40,
+            "attack": 5,
             "isBoss": false,
             "bossType": "LazerDrone"
         },
         {
             "id": "tzer_crab",
             "name": "Tzer Crab",
-            "maxHp": 100,
-            "attack": 15,
+            "maxHp": 50,
+            "attack": 8,
             "isBoss": false,
             "bossType": "TzerCrab"
         },
         {
             "id": "toxic_slime",
             "name": "Toxic Slime",
-            "maxHp": 100,
-            "attack": 13,
+            "maxHp": 45,
+            "attack": 6,
             "isBoss": false,
             "bossType": "ToxicSlime"
         },
@@ -72,10 +72,11 @@
             "intro": "The overpass goes quiet. The thing from the labs is waiting at the far end, bigger than before, and it has been waiting for you. EXPERIMENT 819 will not let you pass."
         }
     ],
-    "mapFights": [
-        { "enemyIds": ["loader_bot"] },
-        { "enemyIds": ["lazer_drone", "lazer_drone"] },
-        { "enemyIds": ["tzer_crab"] },
-        { "enemyIds": ["toxic_slime"] }
-    ]
+    "mapFightEnemies": ["loader_bot", "lazer_drone", "tzer_crab", "toxic_slime"],
+    "groupChances": [
+        { "chapter": 1, "firstStage": [85, 15, 0], "lastStage": [60, 40, 0] },
+        { "chapter": 2, "firstStage": [45, 45, 10], "lastStage": [25, 50, 25] },
+        { "chapter": 3, "firstStage": [15, 45, 40], "lastStage": [5, 35, 60] }
+    ],
+    "scaling": { "afterFirstBoss": 10, "perChapter": 5 }
 }

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 40003}
   - component: {fileID: 40004}
   - component: {fileID: 40005}
+  - component: {fileID: 40006}
   m_Layer: 5
   m_Name: LoadingCanvas
   m_TagString: Untagged
@@ -111,6 +112,22 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &40006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 40000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9015522684764254bdf4ba3dad87d519, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LoadingScreenSplit
+  seconds: 0.6
+  lean: 320
+  edgeWidth: 14
+  edgeColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &40005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127,9 +144,9 @@ MonoBehaviour:
   dotsText: {fileID: 40113}
   clockText: {fileID: 40073}
   tipText: {fileID: 40053}
-  minimumDisplaySeconds: 1.5
   dotInterval: 0.35
-  barFillSpeed: 1.2
+  barFillSpeed: 4
+  split: {fileID: 40006}
   tips:
   - BUFFS AND DEBUFFS ARE MORE IMPORTANT THAN DEALING DAMAGE, ESPECIALLY AGAINST
     TANKIER ENEMIES, SO PLAN YOUR STRATEGY WISELY.

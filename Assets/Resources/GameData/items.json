@@ -135,14 +135,6 @@
             "amount": 25,
             "enemyAmount": 15,
             "icon": "buff"
-        },
-        {
-            "id": "protein_powder",
-            "price": 25,
-            "name": "Protein Powder",
-            "description": "Raises the user's max HP by 10 for the rest of the run, and heals 10 HP. (Placeholder effect: not in the item doc yet.)",
-            "amount": 10,
-            "icon": "heal"
         }
     ]
 }

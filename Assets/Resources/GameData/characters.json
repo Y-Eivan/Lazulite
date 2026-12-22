@@ -9,7 +9,7 @@
             "characterType": "ShadowReaper",
             "maxHp": 100,
             "maxSp": 50,
-            "attack": 15
+            "attack": 20
         },
         {
             "id": "yves",
@@ -17,7 +17,7 @@
             "characterType": "SilverStriker",
             "maxHp": 100,
             "maxSp": 50,
-            "attack": 15
+            "attack": 20
         },
         {
             "id": "nero",
@@ -25,7 +25,7 @@
             "characterType": "CatRogue",
             "maxHp": 100,
             "maxSp": 50,
-            "attack": 15
+            "attack": 20
         },
         {
             "id": "lumi",
@@ -33,7 +33,7 @@
             "characterType": "CrimsonMage",
             "maxHp": 100,
             "maxSp": 50,
-            "attack": 15
+            "attack": 20
         }
     ]
 }

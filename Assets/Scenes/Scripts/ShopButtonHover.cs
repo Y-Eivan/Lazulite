@@ -42,6 +42,13 @@ public class ShopButtonHover : MonoBehaviour,
         Apply();
     }
 
+    // Jumps to this size and settles back (the bag slot a new item lands in).
+    public void Pop(float size)
+    {
+        scale = size;
+        Apply();
+    }
+
     public void OnPointerEnter(PointerEventData eventData) { hovered = true; }
 
     public void OnPointerExit(PointerEventData eventData)

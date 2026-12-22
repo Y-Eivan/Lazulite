@@ -20,6 +20,7 @@ static class ShopSceneBuilder
     const string MapScenePath = "Assets/Scenes/MapScene.unity";
     const string HudPath = "Assets/Scenes/Prefabs/SharedGameHUD.prefab";
     const string Art = "Assets/Scenes/Assets/UI/Shop/";
+    const string PurchaseSound = "Assets/Audio/SFX/SFX_UI_Confirm.wav";
 
     static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
     static readonly Color Dim = new Color(1f, 1f, 1f, 0.75f);
@@ -102,6 +103,7 @@ static class ShopSceneBuilder
         BuildInfoLayer(canvas, so, shop);
         BuildGreeting(canvas, so, shop);
         AddHover(canvasGo);
+        AddPurchaseEffects(shop, so);
 
         so.FindProperty("missingIcon").objectReferenceValue = Load("shop_slot_empty");
         so.FindProperty("panelForTopRow").vector2Value = PanelForTopRow;
@@ -124,9 +126,9 @@ static class ShopSceneBuilder
         Debug.Log("Shop scene built: " + ScenePath + ". Start a new run to find the SHOP node in columns 3-5.");
     }
 
-    // Adds the hover feedback to the existing scene without rebuilding it, so hand edits stay.
-    [MenuItem("Lazulite/Add Shop Hover")]
-    static void AddHoverToScene()
+    // Adds the hover and purchase feedback to the existing scene without rebuilding it, so hand edits stay.
+    [MenuItem("Lazulite/Add Shop Feedback")]
+    static void AddFeedbackToScene()
     {
         Scene scene = SceneManager.GetSceneByPath(ScenePath);
         bool wasOpen = scene.isLoaded;
@@ -136,6 +138,9 @@ static class ShopSceneBuilder
         if (shop == null) Debug.LogError("No ShopController in " + ScenePath);
         else
         {
+            var so = new SerializedObject(shop);
+            AddPurchaseEffects(shop, so);
+            so.ApplyModifiedPropertiesWithoutUndo();
             Debug.Log("Shop hover added to " + AddHover(shop.gameObject) + " buttons.");
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -157,6 +162,21 @@ static class ShopSceneBuilder
             added++;
         }
         return added;
+    }
+
+    static void AddPurchaseEffects(ShopController shop, SerializedObject so)
+    {
+        if (shop.GetComponent<ShopPurchaseEffects>() != null) return; // keep its Inspector values
+        var effects = shop.gameObject.AddComponent<ShopPurchaseEffects>();
+        var coins = (TMP_Text)so.FindProperty("coinsText").objectReferenceValue;
+        var fx = new SerializedObject(effects);
+        fx.FindProperty("purchaseSound").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>(PurchaseSound);
+        fx.FindProperty("coinsText").objectReferenceValue = coins;
+        fx.FindProperty("coinsBanner").objectReferenceValue = coins != null ? coins.transform.parent : null;
+        fx.FindProperty("tileSprite").objectReferenceValue = Load("item_slot_bg");
+        fx.FindProperty("drawUnder").objectReferenceValue = ((GameObject)so.FindProperty("infoLayer").objectReferenceValue)?.transform;
+        fx.ApplyModifiedPropertiesWithoutUndo();
+        so.FindProperty("effects").objectReferenceValue = effects;
     }
 
     // ---------- Pieces ----------

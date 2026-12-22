@@ -9,14 +9,16 @@ using TMPro;
 
 public enum BattleState { START, PLAYERTURN, ENEMYTURN, WON, LOST }
 
-// Also see BattleManager.Run.cs (party, enemy and bag from the run) and BattleManager.Effects.cs
-// (item effects and effects that last a number of turns).
+// Also see BattleManager.Run.cs (party, enemies and bag from the run), BattleManager.Enemies.cs (the
+// 1-3 enemies of a fight and the marked one) and BattleManager.Effects.cs (item effects and effects
+// that last a number of turns).
 public partial class BattleManager : MonoBehaviour
 {
     public BattleState state;
 
     [Header("Units")]
     public List<Unit> partyMembers;
+    [Tooltip("The scene's enemy. Fights with 2 or 3 enemies add copies of it (BattleManager.Enemies.cs).")]
     public Unit bossUnit;
 
     [Header("UI & Animation Controllers")]
@@ -32,6 +34,10 @@ public partial class BattleManager : MonoBehaviour
     [Range(0f, 1f)] public float playerCritChance = 0.28f;
     [Range(0f, 1f)] public float bossCritChance = 0.15f;
     public float critMultiplier = 1.5f;
+
+    [Header("Enemy Turn")]
+    [Tooltip("Seconds between one enemy's hit and the next enemy's attack.")]
+    public float betweenEnemyAttacks = 0.45f;
 
     [Header("Legacy UI Elements (keep for compatibility)")]
     public Slider bossHpSlider;
@@ -145,6 +151,8 @@ public partial class BattleManager : MonoBehaviour
                 SelectPartyMember(1);
             else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
                 SelectPartyMember(2);
+            else if (Keyboard.current.tabKey.wasPressedThisFrame)
+                SelectNextEnemy();
         }
 
         // Mouse click on character sprite in the scene
@@ -159,6 +167,13 @@ public partial class BattleManager : MonoBehaviour
             Vector2 screenPos = Mouse.current.position.ReadValue();
             Vector3 worldPos3 = cam.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -cam.transform.position.z));
             Vector2 worldPos2 = new Vector2(worldPos3.x, worldPos3.y);
+
+            Unit clickedEnemy = EnemyAt(worldPos2);
+            if (clickedEnemy != null)
+            {
+                SelectEnemy(clickedEnemy);
+                return;
+            }
 
             // 1. Try 2D colliders first
             Collider2D[] hits = Physics2D.OverlapPointAll(worldPos2);
@@ -237,10 +252,7 @@ public partial class BattleManager : MonoBehaviour
 
     IEnumerator SetupBattle()
     {
-        if (bossUnit != null)
-        {
-            UpdateBossHP();
-        }
+        RefreshEnemyHud();
 
         if (partyMembers != null)
         {
@@ -283,6 +295,7 @@ public partial class BattleManager : MonoBehaviour
         }
 
         RefreshSelectionVisuals();
+        MarkStandingEnemy();
 
         if (uiController != null)
             uiController.EnableMenu();
@@ -374,7 +387,8 @@ public partial class BattleManager : MonoBehaviour
     IEnumerator PlayerAttack()
     {
         Unit activeUnit = partyMembers[activeMemberIndex];
-        int baseDamage = Mathf.Max(20, activeUnit.attack);
+        Unit target = Target;
+        int baseDamage = Mathf.Max(1, activeUnit.attack); // no higher minimum: it would swallow Buff's +5
         bool isCrit = Random.value < playerCritChance;
         int damage = isCrit ? Mathf.RoundToInt(baseDamage * critMultiplier) : baseDamage;
         damage = ModifyOutgoingDamage(activeUnit, damage, special: false);
@@ -384,18 +398,18 @@ public partial class BattleManager : MonoBehaviour
         if (sfxController != null) sfxController.PlayAttack();
         yield return new WaitForSeconds(0.25f);
 
-        bool bossDefeated = bossUnit.TakeDamage(damage);
-        UpdateBossHP();
-        ApplyOnHitEffects(activeUnit, bossUnit, damage, bossDefeated);
-        if (attackVfx != null) attackVfx.PlayPlayerHit(bossUnit.transform, heavy: isCrit || bossDefeated);
+        bool targetDefeated = target.TakeDamage(damage);
+        RefreshEnemyHud();
+        ApplyOnHitEffects(activeUnit, target, damage, targetDefeated);
+        if (attackVfx != null) attackVfx.PlayPlayerHit(target.transform, heavy: isCrit || targetDefeated);
 
-        if (bossDefeated)
+        if (targetDefeated)
         {
             if (sfxController != null) sfxController.PlayCritical();
             if (comicVfx != null)
             {
-                comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
-                comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.Finisher, $"-{damage}!");
+                comicVfx.PlayHitReaction(target.transform, heavyImpact: true, isAllyHit: false);
+                comicVfx.ShowComicPopup(target.transform, ComicEffectType.Finisher, $"-{damage}!");
             }
         }
         else if (isCrit)
@@ -403,8 +417,8 @@ public partial class BattleManager : MonoBehaviour
             if (sfxController != null) sfxController.PlayCritical();
             if (comicVfx != null)
             {
-                comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
-                comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.CriticalHit, $"-{damage}!");
+                comicVfx.PlayHitReaction(target.transform, heavyImpact: true, isAllyHit: false);
+                comicVfx.ShowComicPopup(target.transform, ComicEffectType.CriticalHit, $"-{damage}!");
             }
         }
         else
@@ -412,24 +426,22 @@ public partial class BattleManager : MonoBehaviour
             if (sfxController != null) sfxController.PlayHurt();
             if (comicVfx != null)
             {
-                comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: false, isAllyHit: false);
-                comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.NormalHit, $"-{damage}");
+                comicVfx.PlayHitReaction(target.transform, heavyImpact: false, isAllyHit: false);
+                comicVfx.ShowComicPopup(target.transform, ComicEffectType.NormalHit, $"-{damage}");
             }
         }
 
-        if (bossAnimator != null)
-        {
-            if (bossDefeated) bossAnimator.PlayDie();
-            else bossAnimator.PlayHurt();
-        }
+        if (targetDefeated) EnemyDowned(target);
+        else AnimatorOf(target)?.PlayHurt();
 
         yield return new WaitForSeconds(0.65f);
-        CheckBattleOutcome(bossDefeated);
+        CheckBattleOutcome();
     }
 
     IEnumerator PlayerSkill()
     {
         Unit activeUnit = partyMembers[activeMemberIndex];
+        Unit target = Target;
         int skillCost = 20;
 
         if (activeUnit.currentSp >= skillCost)
@@ -446,18 +458,18 @@ public partial class BattleManager : MonoBehaviour
             damage = ModifyOutgoingDamage(activeUnit, damage, special: true);
             Debug.Log($"{activeUnit.unitName} used SPECIAL for {damage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
 
-            bool bossDefeated = bossUnit.TakeDamage(damage);
-            UpdateBossHP();
-            ApplyOnHitEffects(activeUnit, bossUnit, damage, bossDefeated);
-            if (attackVfx != null) attackVfx.PlaySpecialHit(bossUnit.transform);
+            bool targetDefeated = target.TakeDamage(damage);
+            RefreshEnemyHud();
+            ApplyOnHitEffects(activeUnit, target, damage, targetDefeated);
+            if (attackVfx != null) attackVfx.PlaySpecialHit(target.transform);
 
-            if (bossDefeated)
+            if (targetDefeated)
             {
                 if (sfxController != null) sfxController.PlayCritical();
                 if (comicVfx != null)
                 {
-                    comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
-                    comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.Finisher, $"-{damage}!");
+                    comicVfx.PlayHitReaction(target.transform, heavyImpact: true, isAllyHit: false);
+                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.Finisher, $"-{damage}!");
                 }
             }
             else if (isCrit)
@@ -465,27 +477,24 @@ public partial class BattleManager : MonoBehaviour
                 if (sfxController != null) sfxController.PlayCritical();
                 if (comicVfx != null)
                 {
-                    comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
-                    comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.CriticalHit, $"-{damage}!", "CRITICAL SPECIAL!!");
+                    comicVfx.PlayHitReaction(target.transform, heavyImpact: true, isAllyHit: false);
+                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.CriticalHit, $"-{damage}!", "CRITICAL SPECIAL!!");
                 }
             }
             else
             {
                 if (comicVfx != null)
                 {
-                    comicVfx.PlayHitReaction(bossUnit.transform, heavyImpact: true, isAllyHit: false);
-                    comicVfx.ShowComicPopup(bossUnit.transform, ComicEffectType.SpecialHit, $"-{damage}!");
+                    comicVfx.PlayHitReaction(target.transform, heavyImpact: true, isAllyHit: false);
+                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.SpecialHit, $"-{damage}!");
                 }
             }
 
-            if (bossAnimator != null)
-            {
-                if (bossDefeated) bossAnimator.PlayDie();
-                else bossAnimator.PlayHurt();
-            }
+            if (targetDefeated) EnemyDowned(target);
+            else AnimatorOf(target)?.PlayHurt();
 
             yield return new WaitForSeconds(0.65f);
-            CheckBattleOutcome(bossDefeated);
+            CheckBattleOutcome();
         }
         else
         {
@@ -616,20 +625,9 @@ public partial class BattleManager : MonoBehaviour
         }
     }
 
-    private void UpdateBossHP()
+    private void CheckBattleOutcome()
     {
-        if (uiController != null && bossUnit != null)
-            uiController.UpdateBossHUD(bossUnit.unitName, bossUnit.currentHp, bossUnit.maxHp);
-        if (bossHpSlider != null && bossUnit != null)
-        {
-            bossHpSlider.maxValue = bossUnit.maxHp;
-            bossHpSlider.value = bossUnit.currentHp;
-        }
-    }
-
-    private void CheckBattleOutcome(bool bossDefeated)
-    {
-        if (bossDefeated)
+        if (AllEnemiesDown())
         {
             state = BattleState.WON;
             actionInProgress = false;
@@ -673,8 +671,7 @@ public partial class BattleManager : MonoBehaviour
         if (uiController != null)
         {
             bool hasNextStage = HasNextStage();
-            string bossName = bossUnit != null ? bossUnit.unitName : "BOSS";
-            uiController.ShowWinScreen(bossName, hasNextStage);
+            uiController.ShowWinScreen(FightName(), hasNextStage);
         }
     }
 
@@ -724,7 +721,7 @@ public partial class BattleManager : MonoBehaviour
             // Tinted "FIGHT CLEARED:" screen, then the reward dialogue.
             TMPro.TMP_FontAsset font = uiController != null && uiController.winSubtitleText != null ? uiController.winSubtitleText.font : null;
             SaveRunParty(); // HP, SP and the bag carry on to the next stop
-            runFlow.WinBattle(bossUnit != null ? bossUnit.unitName : null, font);
+            runFlow.WinBattle(FightName(), font);
             return;
         }
 
@@ -795,7 +792,7 @@ public partial class BattleManager : MonoBehaviour
         // In a run, Restart goes back to how this fight started (the run's HP and bag), not full HP.
         LoadFromRun();
 
-        UpdateBossHP();
+        RefreshEnemyHud();
     }
 
     void EndPlayerTurn()
@@ -806,23 +803,42 @@ public partial class BattleManager : MonoBehaviour
         StartCoroutine(EnemyTurn());
     }
 
+    // Every enemy still standing attacks once, one after the other.
     IEnumerator EnemyTurn()
     {
-        Debug.Log("Boss Turn!");
+        Debug.Log("Enemy Turn!");
         yield return new WaitForSeconds(0.6f);
 
-        // Stunned (Medusa's Snake): the enemy loses this turn.
-        if (HasStatus(bossUnit, StatusType.Stunned))
+        bool first = true;
+        foreach (Unit enemy in enemies)
         {
-            Debug.Log($"{bossUnit.unitName} is stunned and skips its turn.");
-            Popup(bossUnit, ComicEffectType.Buff, "STUNNED");
-            yield return new WaitForSeconds(0.6f);
-            yield return FinishEnemyTurn();
+            if (enemy == null || enemy.isDowned) continue;
+            if (FindFirstAliveMemberIndex() < 0) break; // the party is already down
+            if (!first) yield return new WaitForSeconds(betweenEnemyAttacks);
+            first = false;
+            yield return EnemyAttack(enemy);
+        }
+
+        // The last enemy can go down on its own turn: its attack was deflected.
+        if (AllEnemiesDown())
+        {
+            CheckBattleOutcome();
+            yield break;
+        }
+        yield return FinishEnemyTurn();
+    }
+
+    IEnumerator EnemyAttack(Unit attacker)
+    {
+        // Stunned (Medusa's Snake): this enemy loses its turn.
+        if (HasStatus(attacker, StatusType.Stunned))
+        {
+            Debug.Log($"{attacker.unitName} is stunned and skips its turn.");
+            Popup(attacker, ComicEffectType.Buff, "STUNNED");
             yield break;
         }
 
-        if (bossAnimator != null)
-            bossAnimator.PlayAttack();
+        AnimatorOf(attacker)?.PlayAttack();
         if (sfxController != null)
             sfxController.PlayBossAttack();
 
@@ -842,41 +858,34 @@ public partial class BattleManager : MonoBehaviour
 
         if (target != null)
         {
-            int baseBossDamage = bossUnit != null ? Mathf.Max(15, bossUnit.attack) : 25;
+            int baseDamage = Mathf.Max(1, attacker.attack);
             bool isCrit = Random.value < bossCritChance;
-            int bossDamage = isCrit ? Mathf.RoundToInt(baseBossDamage * critMultiplier) : baseBossDamage;
+            int damage = isCrit ? Mathf.RoundToInt(baseDamage * critMultiplier) : baseDamage;
 
             // Shields, less damage taken, Broken Shield and Eastern Blade (see BattleManager.Effects.cs).
-            bossDamage = ModifyIncomingDamage(target, bossDamage, out IncomingHit hit);
+            damage = ModifyIncomingDamage(attacker, target, damage, out IncomingHit hit);
             if (hit == IncomingHit.Blocked)
             {
                 Debug.Log($"{target.unitName} blocked the attack!");
                 Popup(target, ComicEffectType.Buff, "BLOCKED");
-                yield return FinishEnemyTurn();
                 yield break;
             }
             if (hit == IncomingHit.Deflected)
             {
-                Debug.Log($"{target.unitName} deflected {bossDamage} damage back!");
+                Debug.Log($"{target.unitName} deflected {damage} damage back!");
                 Popup(target, ComicEffectType.Buff, "DEFLECT!");
-                bool bossDown = bossUnit.TakeDamage(bossDamage);
-                UpdateBossHP();
-                if (attackVfx != null) attackVfx.PlayPlayerHit(bossUnit.transform, heavy: bossDown);
-                Popup(bossUnit, bossDown ? ComicEffectType.Finisher : ComicEffectType.NormalHit, $"-{bossDamage}");
-                if (bossDown)
-                {
-                    if (bossAnimator != null) bossAnimator.PlayDie();
-                    CheckBattleOutcome(true);
-                    yield break;
-                }
-                if (bossAnimator != null) bossAnimator.PlayHurt();
-                yield return FinishEnemyTurn();
+                bool attackerDown = attacker.TakeDamage(damage);
+                RefreshEnemyHud();
+                if (attackVfx != null) attackVfx.PlayPlayerHit(attacker.transform, heavy: attackerDown);
+                Popup(attacker, attackerDown ? ComicEffectType.Finisher : ComicEffectType.NormalHit, $"-{damage}");
+                if (attackerDown) EnemyDowned(attacker);
+                else AnimatorOf(attacker)?.PlayHurt();
                 yield break;
             }
 
-            bool memberDowned = target.TakeDamage(bossDamage);
+            bool memberDowned = target.TakeDamage(damage);
             if (attackVfx != null) attackVfx.PlayEnemyHit(target.transform, heavy: isCrit || memberDowned);
-            Debug.Log($"Boss attacked {target.unitName} for {bossDamage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
+            Debug.Log($"{attacker.unitName} attacked {target.unitName} for {damage} damage{(isCrit ? " (CRITICAL!)" : "")}!");
 
             if (memberDowned)
             {
@@ -884,7 +893,7 @@ public partial class BattleManager : MonoBehaviour
                 if (comicVfx != null)
                 {
                     comicVfx.PlayHitReaction(target.transform, heavyImpact: true, isAllyHit: true);
-                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.Downed, $"-{bossDamage}!");
+                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.Downed, $"-{damage}!");
                 }
             }
             else if (isCrit)
@@ -893,7 +902,7 @@ public partial class BattleManager : MonoBehaviour
                 if (comicVfx != null)
                 {
                     comicVfx.PlayHitReaction(target.transform, heavyImpact: true, isAllyHit: true);
-                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.CriticalHit, $"-{bossDamage}!");
+                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.CriticalHit, $"-{damage}!");
                 }
                 target.GetComponent<PartyCharacterAnimator>()?.PlayHurt();
             }
@@ -903,7 +912,7 @@ public partial class BattleManager : MonoBehaviour
                 if (comicVfx != null)
                 {
                     comicVfx.PlayHitReaction(target.transform, heavyImpact: false, isAllyHit: true);
-                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.BossHit, $"-{bossDamage}");
+                    comicVfx.ShowComicPopup(target.transform, ComicEffectType.BossHit, $"-{damage}");
                 }
                 target.GetComponent<PartyCharacterAnimator>()?.PlayHurt();
             }
@@ -916,7 +925,6 @@ public partial class BattleManager : MonoBehaviour
                 Debug.Log($"{target.unitName} was downed!");
         }
 
-        yield return FinishEnemyTurn();
     }
 
     // End of the round: effects count down (bleeding, charging, Medkit, Undead...), then the party's turn.

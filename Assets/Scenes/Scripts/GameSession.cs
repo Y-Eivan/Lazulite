@@ -105,6 +105,7 @@ public class GameSession : MonoBehaviour
         party = save.party ?? new List<HeroState>();
         party.RemoveAll(hero => hero == null || string.IsNullOrEmpty(hero.id));
         itemIds = save.itemIds ?? new List<string>();
+        itemIds.RemoveAll(id => id == "protein_powder"); // removed from the game 23 Dec 2026; older saves can still hold one
         buffs = save.buffs ?? new List<RunBuff>();
         metAntley = save.metAntley;
         map = save.map != null && save.map.nodes != null && save.map.nodes.Count > 0 ? save.map : null;

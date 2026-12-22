@@ -10,8 +10,10 @@ public class BossController : MonoBehaviour
     const string DefaultIntro = "Something huge blocks the way forward. There's no going around it.";
 
     [SerializeField] VNDialogueUI vnUI;
+    [SerializeField] LoadingScreenUI loadingScreenPrefab;
 
     string bossName = "the boss";
+    bool leaving;
 
     void Start()
     {
@@ -38,10 +40,19 @@ public class BossController : MonoBehaviour
     }
 
     // The battle sees the boss stop (GameSession.InBossStop) and loads this chapter's boss.
-    public void StartFight() => SceneManager.LoadScene("BattleScene");
+    // If the battle can't load, the choices still work.
+    public void StartFight()
+    {
+        if (leaving) return;
+        leaving = true;
+        if (!LoadingScreenUI.TryLoadScene(loadingScreenPrefab, "BattleScene", onFailure: _ => leaving = false))
+            SceneManager.LoadScene("BattleScene");
+    }
 
     public void ReturnWithoutVictory()
     {
+        if (leaving) return;
+        leaving = true;
         GameSession.GetOrCreate().CancelStage("BossScene");
         SceneManager.LoadScene(GameSession.MapScene);
     }

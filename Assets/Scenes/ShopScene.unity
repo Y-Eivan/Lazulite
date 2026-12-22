@@ -9998,6 +9998,7 @@ GameObject:
   - component: {fileID: 2036300797}
   - component: {fileID: 2036300796}
   - component: {fileID: 2036300795}
+  - component: {fileID: 2036300800}
   m_Layer: 0
   m_Name: ShopCanvas
   m_TagString: Untagged
@@ -10063,6 +10064,7 @@ MonoBehaviour:
   coinsText: {fileID: 1365304253}
   missingIcon: {fileID: 21300000, guid: 1d90d443acc54ee45879a7de46922b87, type: 3}
   exitButton: {fileID: 1386108871}
+  effects: {fileID: 2036300800}
   infoLayer: {fileID: 2120035543}
   infoCard: {fileID: 1404296901}
   infoName: {fileID: 544310226}
@@ -10193,6 +10195,40 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &2036300800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2036300794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4de25b88bdcfb7488725bbb9d78c8a5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopPurchaseEffects
+  purchaseSound: {fileID: 8300000, guid: a226f79ef82cc8542bec952b200c9d8f, type: 3}
+  purchaseVolume: 1
+  stampStartScale: 1.9
+  stampSeconds: 0.15
+  shakePixels: 7
+  shakeSeconds: 0.22
+  coinsText: {fileID: 1365304253}
+  coinsBanner: {fileID: 1724647868}
+  countSeconds: 0.45
+  bannerPulse: 1.08
+  priceColor: {r: 0.11372549, g: 0.23529412, b: 0.32156864, a: 1}
+  priceOffset: {x: 0, y: 80}
+  priceRise: 50
+  priceSeconds: 0.8
+  tileSprite: {fileID: 21300000, guid: 011d27ec471efab4392b40c78aa7e893, type: 3}
+  iconColor: {r: 0.11372549, g: 0.23529412, b: 0.32156864, a: 1}
+  drawUnder: {fileID: 2120035544}
+  flyDelay: 0.12
+  flySeconds: 0.5
+  flyArc: 170
+  flyStartScale: 1.5
+  slotPop: 1.35
 --- !u!1 &2042318140
 GameObject:
   m_ObjectHideFlags: 0

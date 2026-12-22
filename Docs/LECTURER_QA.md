@@ -268,8 +268,8 @@ void Awake()
 **If they dig deeper:**
 - **What it holds:** gold, the party, the bag, buffs, chapter, the map, visited nodes, the seed and the node being played: the fields at the top of [GameSession.cs:15–39](../Assets/Scenes/Scripts/GameSession.cs#L15).
 - **Why one object and not static variables:** it needs Unity's `Awake` to load a save, it shows in the Inspector for debugging, and ending a run is just destroying it (`AbandonRun`, [BattleFlowController.cs:155](../Assets/Scenes/Scripts/BattleFlowController.cs#L155)).
-- **Fixed data vs run data:** what never changes (a hero's name and attack, an item's effect) is in JSON, loaded once and looked up by id in `GameData` ([GameData.cs:78–80](../Assets/Scenes/Scripts/GameData.cs#L78); loading via `Resources.Load<TextAsset>`, [:160](../Assets/Scenes/Scripts/GameData.cs#L160)). What changes during a run is in `GameSession`.
-- **The battle hand-off:** at the start of a fight, the battle copies the lineup's HP/SP and the bag into its units (`LoadRunParty`, [BattleManager.Run.cs:51](../Assets/Scripts/BattleManager.Run.cs#L51); `LoadRunBag`, [:165](../Assets/Scripts/BattleManager.Run.cs#L165)). After a win it writes them back (`SaveRunParty`, [:232](../Assets/Scripts/BattleManager.Run.cs#L232)). That one link means the battle didn't have to know about the map.
+- **Fixed data vs run data:** what never changes (a hero's name and attack, an item's effect) is in JSON, loaded once and looked up by id in `GameData` ([GameData.cs:95–97](../Assets/Scenes/Scripts/GameData.cs#L95); loading via `Resources.Load<TextAsset>`, [:186](../Assets/Scenes/Scripts/GameData.cs#L186)). What changes during a run is in `GameSession`.
+- **The battle hand-off:** at the start of a fight, the battle copies the lineup's HP/SP and the bag into its units (`LoadRunParty`, [BattleManager.Run.cs:51](../Assets/Scripts/BattleManager.Run.cs#L51); `LoadRunBag`, [:126](../Assets/Scripts/BattleManager.Run.cs#L126)). After a win it writes them back (`SaveRunParty`, [:193](../Assets/Scripts/BattleManager.Run.cs#L193)). That one link means the battle didn't have to know about the map.
 
 ---
 
@@ -298,7 +298,7 @@ public List<HeroState> BattleLineup()
     return lineup;
 }
 ```
-…and writing back after a win, [BattleManager.Run.cs:242–245](../Assets/Scripts/BattleManager.Run.cs#L242):
+…and writing back after a win, [BattleManager.Run.cs:203–206](../Assets/Scripts/BattleManager.Run.cs#L203):
 ```csharp
 hero.maxHp = Mathf.Max(1, unit.maxHp);
 hero.hp = unit.isDowned || unit.currentHp <= 0 ? 1 : Mathf.Min(unit.currentHp, hero.maxHp);  // downed → 1 HP
@@ -374,7 +374,7 @@ foreach (EncounterData encounter in encounters)
 
 ## 10. The battle (Davin's part, but you may get asked)
 
-> "It's turn-based, with a state machine: START, PLAYERTURN, ENEMYTURN, WON, LOST. On the player's turn you pick an action for the active hero: Attack, Special, Rest, Buff or an item. Then the enemy attacks one hero. Coroutines handle the timing, so animations, hits and pop-ups play in order."
+> "It's turn-based, with a state machine: START, PLAYERTURN, ENEMYTURN, WON, LOST. On the player's turn you pick an action for the active hero: Attack, Special, Rest, Buff or an item. A fight has one to three enemies: you click one to target it, and on their turn each living enemy attacks the hero who just acted. Coroutines handle the timing, so animations, hits and pop-ups play in order."
 
 **Show:** the states, [BattleManager.cs:10](../Assets/Scripts/BattleManager.cs#L10)
 ```csharp
@@ -383,11 +383,12 @@ public enum BattleState { START, PLAYERTURN, ENEMYTURN, WON, LOST }
 
 **If they dig deeper:**
 - **Numbers:**
-  - Attack: 20 damage ([BattleManager.cs:377](../Assets/Scripts/BattleManager.cs#L377)).
-  - Special: 45 damage for 20 SP ([:433](../Assets/Scripts/BattleManager.cs#L433), [:445](../Assets/Scripts/BattleManager.cs#L445)).
-  - Rest (battle action): heals 30 HP for 15 SP ([:509](../Assets/Scripts/BattleManager.cs#L509)).
-  - Crits: heroes 28%, the enemy 15%, crits do ×1.5 ([:32–34](../Assets/Scripts/BattleManager.cs#L32)).
-- **Player attack:** `PlayerAttack`, [BattleManager.cs:374](../Assets/Scripts/BattleManager.cs#L374). **Enemy turn:** `EnemyTurn`, [:811](../Assets/Scripts/BattleManager.cs#L811). **End of round** (effects count down): `FinishEnemyTurn`, [:925](../Assets/Scripts/BattleManager.cs#L925).
+  - Attack: 20 damage ([BattleManager.cs:391](../Assets/Scripts/BattleManager.cs#L391)).
+  - Special: 45 damage for 20 SP ([:445](../Assets/Scripts/BattleManager.cs#L445), [:457](../Assets/Scripts/BattleManager.cs#L457)).
+  - Rest (battle action): heals 30 HP for 15 SP ([:518](../Assets/Scripts/BattleManager.cs#L518)).
+  - Crits: heroes 28%, enemies 15%, crits do ×1.5 ([:34–36](../Assets/Scripts/BattleManager.cs#L34)).
+- **Player attack:** `PlayerAttack`, [BattleManager.cs:387](../Assets/Scripts/BattleManager.cs#L387). **Enemy turn:** `EnemyTurn`, [:807](../Assets/Scripts/BattleManager.cs#L807). **End of round** (effects count down): `FinishEnemyTurn`, [:931](../Assets/Scripts/BattleManager.cs#L931).
+- **Several enemies:** `LoadEnemies` ([BattleManager.Enemies.cs:67](../Assets/Scripts/BattleManager.Enemies.cs#L67)) copies the scene's enemy object for the 2nd and 3rd. How many appear and how much stronger they get per chapter (+10%, +15%, +20%...) is worked out in `EnemyBalance` from `enemies.json`.
 - **Status effects** are entries with a turn counter: the list is `StatusType` ([BattleManager.Effects.cs:12–30](../Assets/Scripts/BattleManager.Effects.cs#L12)), each one is a `StatusEffect` ([:32](../Assets/Scripts/BattleManager.Effects.cs#L32)), added by `AddStatus` ([:56](../Assets/Scripts/BattleManager.Effects.cs#L56)). Damage goes through `ModifyOutgoingDamage` ([:129](../Assets/Scripts/BattleManager.Effects.cs#L129)) and `ModifyIncomingDamage` ([:181](../Assets/Scripts/BattleManager.Effects.cs#L181)).
 - **Game feel:** the boss winds up, lunges, holds and returns (`AttackMotion`, [BossAnimator.cs:116–128](../Assets/Scripts/BossAnimator.cs#L116)); heavy hits freeze the game for 0.06 s (hit-stop, [BattleAttackVFX.cs:35](../Assets/Scripts/BattleAttackVFX.cs#L35)).
 
@@ -397,24 +398,21 @@ public enum BattleState { START, PLAYERTURN, ENEMYTURN, WON, LOST }
 
 > "The Boss node shows a short intro naming the chapter's boss, then opens the same battle scene with that boss loaded. Which boss guards which chapter, with its HP, attack and intro line, is in `enemies.json`. Chapter 1 is W.ASTES Unit, 2 is Sludge Core, 3 is Experiment 819, each with its own art and background. Beating it gives the boss reward: a new hero joins and the next chapter's map is generated."
 
-**Show:** loading the chapter's boss, [BattleManager.Run.cs:140–163](../Assets/Scripts/BattleManager.Run.cs#L140)
+**Show:** loading the chapter's boss, [BattleManager.Run.cs:95–101](../Assets/Scripts/BattleManager.Run.cs#L95). `LoadEnemies` then gives it its art, HP and attack, the same way as any other enemy.
 ```csharp
-EnemyDef def = GameData.ChapterBoss(chapter);
-...
-if (Enum.TryParse(def.bossType, out BossType type))
+if (session.InBossStop)
 {
-    if (bossAnimator != null) bossAnimator.ApplyBossPreset(type);          // art + animations
-    if (backgroundController != null) backgroundController.ApplyForBoss(type); // background
+    EnemyDef boss = GameData.ChapterBoss(session.chapter);
+    ...
+    LoadEnemies(new[] { boss }, session.chapter, 100f);
+    return;
 }
-bossUnit.unitName = def.name;
-bossUnit.maxHp = Mathf.Max(1, def.maxHp);
-bossUnit.attack = def.attack;
 ```
 
 **If they dig deeper:**
 - **The intro scene:** `BossController`, [BossController.cs:25](../Assets/Scenes/Scripts/BossController.cs#L25) (finds the boss) and [:41](../Assets/Scenes/Scripts/BossController.cs#L41) (opens the battle).
-- **Which boss for which chapter:** `GameData.ChapterBoss`, [GameData.cs:84](../Assets/Scenes/Scripts/GameData.cs#L84).
-- **One battle scene for every fight:** the stop stays marked "BossScene" during the fight (`InBossStop`, [GameSession.cs:43](../Assets/Scenes/Scripts/GameSession.cs#L43)). The battle sees that ([BattleManager.Run.cs:97](../Assets/Scripts/BattleManager.Run.cs#L97)), and the win gives the boss reward ([GameSession.cs:197–205](../Assets/Scenes/Scripts/GameSession.cs#L197)).
+- **Which boss for which chapter:** `GameData.ChapterBoss`, [GameData.cs:107](../Assets/Scenes/Scripts/GameData.cs#L107).
+- **One battle scene for every fight:** the stop stays marked "BossScene" during the fight (`InBossStop`, [GameSession.cs:43](../Assets/Scenes/Scripts/GameSession.cs#L43)). The battle sees that ([BattleManager.Run.cs:95](../Assets/Scripts/BattleManager.Run.cs#L95)), and the win gives the boss reward ([GameSession.cs:197–205](../Assets/Scenes/Scripts/GameSession.cs#L197)).
 - **Difficulty follows the party:** chapter 1 you only have Raven (boss 140 HP), chapter 2 two heroes (240 HP), chapter 3 three heroes (360 HP).
 
 ---
@@ -423,9 +421,9 @@ bossUnit.attack = def.attack;
 
 > "Items are defined in `items.json`: name, description, price and numbers for the effect. The bag is just a list of item ids in `GameSession`. The battle's Items menu groups them by id with a count, and using one removes it from the bag."
 
-- **Grouping the bag:** `LoadRunBag`, [BattleManager.Run.cs:165](../Assets/Scripts/BattleManager.Run.cs#L165). Written back after a win: [:248–252](../Assets/Scripts/BattleManager.Run.cs#L248).
+- **Grouping the bag:** `LoadRunBag`, [BattleManager.Run.cs:126](../Assets/Scripts/BattleManager.Run.cs#L126). Written back after a win: [:210–214](../Assets/Scripts/BattleManager.Run.cs#L210).
 - **Adding an item:** `AddItem`, [GameSession.cs:333](../Assets/Scenes/Scripts/GameSession.cs#L333).
-- **Icons** load by item id from `Resources/ItemIcons/<id>.png` (`GameData.ItemIcon`, [GameData.cs:101](../Assets/Scenes/Scripts/GameData.cs#L101)); missing ones show a dashed square.
+- **Icons** load by item id from `Resources/ItemIcons/<id>.png` (`GameData.ItemIcon`, [GameData.cs:124](../Assets/Scenes/Scripts/GameData.cs#L124)); missing ones show a dashed square.
 - **Effects** (revive, shield, stun, lifesteal…) use the status effects from topic 10.
 
 ---
@@ -477,7 +475,7 @@ The Settings page is one prefab used on both the pause screen and the main menu,
 ## 15. Harder questions you might get
 
 **"Why JSON files instead of ScriptableObjects?"**
-Writers and designers can edit text files without opening Unity; changes are easy to see and merge in Git; Unity's `JsonUtility` is built in ([GameData.cs:158](../Assets/Scenes/Scripts/GameData.cs#L158)). The trade-off: a typo in an id is only found when the game runs, so the code logs a warning for unknown ids instead of crashing (e.g. [BattleManager.Run.cs:179](../Assets/Scripts/BattleManager.Run.cs#L179)).
+Writers and designers can edit text files without opening Unity; changes are easy to see and merge in Git; Unity's `JsonUtility` is built in ([GameData.cs:184](../Assets/Scenes/Scripts/GameData.cs#L184)). The trade-off: a typo in an id is only found when the game runs, so the code logs a warning for unknown ids instead of crashing (e.g. [BattleManager.Run.cs:112](../Assets/Scripts/BattleManager.Run.cs#L112)).
 
 **"Isn't a singleton bad practice?"**
 It's global state, so it can get messy. We kept it under control: all run data is in one place, and stops only change through a few methods (`BeginNode`, `BeginStage`, `CompleteStage`, `RecordBattleVictory`; topic 0). For a game this size that's simpler than passing data between scenes another way.
@@ -489,7 +487,7 @@ Pick what was true for you. Candidates:
 - Making the map generator never draw crossing lines ([ChapterMap.cs:99](../Assets/Scenes/Scripts/ChapterMap.cs#L99)).
 
 **"What would you add next?"**
-- Normal enemies with their own art (every normal fight is Experiment 819 for now), and fights with 2–3 enemies.
+- More normal enemies per chapter, with their own attack patterns.
 - Artifacts: passive bonuses for the whole run.
 - A Game Over screen.
 - The real story writing for events and boss intros.

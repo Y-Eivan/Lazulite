@@ -1,17 +1,14 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
-// The battle's link to the run (GameSession): who fights, with how much HP, which enemy, and the bag.
+// The battle's link to the run (GameSession): who fights, with how much HP, which enemies, and the bag.
 // Played on its own in the editor (not from a map node or an event), the battle keeps the scene's
 // own party and enemy and gives a test bag with one of every item, so items can be tried quickly.
 public partial class BattleManager
 {
     // True when this fight belongs to a run: a map Fight node or a fight started by an event.
     bool runMode;
-    // Deflect chances are lower against bosses. The scene's default enemy (Experiment 819) is a boss.
-    bool enemyIsBoss = true;
 
     // The original three party slots, kept so unused ones can be hidden and brought back on Restart.
     List<Unit> slotUnits;
@@ -38,12 +35,15 @@ public partial class BattleManager
 
         if (!runMode)
         {
+            UseSceneEnemy();
+            foreach (Unit member in partyMembers ?? new List<Unit>())
+                if (member != null) member.attack = new HeroDef().attack; // also takes off Buffs on Restart
             LoadTestBag();
             return;
         }
 
         LoadRunParty(session);
-        LoadRunEnemy(session);
+        LoadRunEnemies(session);
         LoadRunBag(session);
         ApplyRunBuffs(session);
     }
@@ -85,121 +85,42 @@ public partial class BattleManager
         }
     }
 
-    // Boss nodes fight the chapter's boss, event fights their enemies, and map Fight nodes one of the
-    // mapFights groups, all from enemies.json. A Fight node always gets the same group (seeded by the
-    // run and node), so Restart or Continue can't reroll it.
-    // The battle has one enemy slot, so several enemies (e.g. 2x Lazer Drone) are combined into one
-    // stand-in with their total HP and attack and the first one's art, until fights support more than one enemy.
-    void LoadRunEnemy(GameSession session)
+    // Boss nodes fight the chapter's boss, event fights their enemies, and map Fight nodes 1-3 random
+    // ones, all from enemies.json. A Fight node always gets the same enemies (seeded by the run and
+    // node), so Restart or Continue can't reroll them. Later chapters scale their HP and attack.
+    void LoadRunEnemies(GameSession session)
     {
-        enemyIsBoss = true;
+        ApplyChapterBackground(session.chapter);
+
         if (session.InBossStop)
         {
-            LoadChapterBoss(session.chapter);
+            EnemyDef boss = GameData.ChapterBoss(session.chapter);
+            if (boss == null) Debug.LogWarning($"enemies.json has no boss for chapter {session.chapter}; the boss node fights the scene's enemy.");
+            LoadEnemies(new[] { boss }, session.chapter, 100f);
             return;
         }
 
-        ApplyChapterBackground(session.chapter);
         EventFight fight = session.EventFight;
-        if (fight != null) LoadEnemyGroup(fight.enemyIds, fight.enemyHpPercent);
-        else LoadEnemyGroup(PickMapFight(session), 0f);
-    }
+        string[] ids = fight != null ? fight.enemyIds : EnemyBalance.PickGroup(GameData.EnemySettings, session.chapter,
+            session.stage, session.stagesPerChapter, session.NodeRandom(RunRandom.MapFightSalt));
+        if (ids == null || ids.Length == 0) Debug.LogWarning("This fight lists no enemies; it uses the scene's enemy.");
 
-    string[] PickMapFight(GameSession session)
-    {
-        IReadOnlyList<EnemyGroup> groups = GameData.MapFights;
-        if (groups.Count == 0)
+        var defs = new List<EnemyDef>();
+        foreach (string id in ids ?? Array.Empty<string>())
         {
-            Debug.LogWarning("enemies.json has no mapFights; the Fight node fights the scene's enemy.");
-            return null;
+            EnemyDef def = GameData.Enemy(id);
+            if (def == null) Debug.LogWarning($"Unknown enemy id '{id}' in a fight.");
+            else defs.Add(def);
         }
-        return groups[session.NodeRandom(RunRandom.MapFightSalt).Next(groups.Count)].enemyIds;
+        LoadEnemies(defs, session.chapter, fight != null && fight.enemyHpPercent > 0f ? fight.enemyHpPercent : 100f);
     }
 
-    // Regular fights use the background of the chapter's boss (junkyard, lab, overpass).
+    // Every fight uses the background of the chapter's boss (junkyard, lab, overpass).
     void ApplyChapterBackground(int chapter)
     {
         EnemyDef boss = GameData.ChapterBoss(chapter);
         if (backgroundController != null && boss != null && Enum.TryParse(boss.bossType, out BossType type))
             backgroundController.ApplyForBoss(type);
-    }
-
-    void LoadEnemyGroup(string[] enemyIds, float hpPercent)
-    {
-        if (bossUnit == null || enemyIds == null || enemyIds.Length == 0) return;
-
-        int hp = 0, attack = 0;
-        bool anyBoss = false;
-        EnemyDef art = null;
-        var counts = new Dictionary<string, int>();
-        var order = new List<string>();
-        foreach (string id in enemyIds)
-        {
-            EnemyDef def = GameData.Enemy(id);
-            if (def == null) { Debug.LogWarning($"Unknown enemy id '{id}' in a fight."); continue; }
-            hp += def.maxHp;
-            attack += def.attack;
-            anyBoss |= def.isBoss;
-            if (art == null && !string.IsNullOrEmpty(def.bossType)) art = def;
-            if (!counts.ContainsKey(def.name)) { counts[def.name] = 0; order.Add(def.name); }
-            counts[def.name]++;
-        }
-        if (hp <= 0) return;
-        if (art != null) ApplyEnemyArt(art);
-
-        var name = new StringBuilder();
-        foreach (string enemyName in order)
-        {
-            if (name.Length > 0) name.Append(" + ");
-            if (counts[enemyName] > 1) name.Append(counts[enemyName]).Append("x ");
-            name.Append(enemyName);
-        }
-
-        float startPercent = hpPercent > 0f ? Mathf.Min(100f, hpPercent) : 100f;
-        bossUnit.unitName = name.ToString(); // after the art preset, which sets its own display name
-        bossUnit.maxHp = hp;
-        bossUnit.currentHp = Mathf.Max(1, Mathf.RoundToInt(hp * startPercent / 100f));
-        bossUnit.attack = attack;
-        bossUnit.isDowned = false;
-        enemyIsBoss = anyBoss;
-        UpdateBossHP();
-    }
-
-    // The enemy's sprite and animations: its BossAnimator preset in BattleScene.
-    void ApplyEnemyArt(EnemyDef def)
-    {
-        if (bossAnimator == null) return;
-        if (!Enum.TryParse(def.bossType, out BossType type))
-            Debug.LogWarning($"Enemy '{def.id}' has bossType '{def.bossType}', which isn't a BossType; it keeps the scene's art.");
-        else if (!bossAnimator.ApplyBossPreset(type))
-            Debug.LogWarning($"BattleScene has no {type} art preset yet: run Lazulite > Build Enemy Animations.");
-    }
-
-    // A Boss node's fight: the chapter's boss (GameData.ChapterBoss), with its own art, animations and
-    // background from its BossAnimator preset, and its HP and attack from enemies.json.
-    void LoadChapterBoss(int chapter)
-    {
-        EnemyDef def = GameData.ChapterBoss(chapter);
-        if (def == null || bossUnit == null)
-        {
-            Debug.LogWarning($"enemies.json has no boss for chapter {chapter}; the boss node fights the scene's enemy.");
-            return;
-        }
-
-        if (Enum.TryParse(def.bossType, out BossType type))
-        {
-            if (bossAnimator != null) bossAnimator.ApplyBossPreset(type);
-            if (backgroundController != null) backgroundController.ApplyForBoss(type);
-        }
-        else Debug.LogWarning($"Boss '{def.id}' has bossType '{def.bossType}', which isn't a BossType; it keeps the scene's boss art.");
-
-        bossUnit.unitName = def.name; // after the preset, which sets its own display name
-        bossUnit.maxHp = Mathf.Max(1, def.maxHp);
-        bossUnit.currentHp = bossUnit.maxHp;
-        bossUnit.attack = def.attack;
-        bossUnit.isDowned = false;
-        enemyIsBoss = true;
-        UpdateBossHP();
     }
 
     void LoadRunBag(GameSession session)

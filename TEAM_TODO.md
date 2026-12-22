@@ -6,7 +6,7 @@ What's left, in priority order. Sections 1–4 are code; section 5 is the game's
 
 1. [x] **Shop node (17 Dec):** one SHOP node per map, in columns 3–5. It opens `ShopScene` (**Lazulite → Build Shop Scene**), built from the mockup: 4–6 random items to buy with gold, the bag along the bottom, and Antley's hello on the first shop of a run. Prices are `price` in `items.json`. Details in `PROJECT_PROGRESS.md`.
    - [ ] Antley's art (a portrait for the hello) and the shop tutorial from the story doc.
-   - [ ] Icons for the 5 items that have none yet (Necro Potion, Rage Potion, Protein Powder, Broken Shield, Vampire Syringe). The shop and the bag show a dashed square for them.
+   - [x] Every item has its icon. Protein Powder never got one, so it was removed from the game (23 Dec).
 2. [x] **Dialogue choices:** long choice text spilled out of the blue shape. The text box now sits inside the shape and shrinks to two lines (17 Dec). Choices, dialogue, item descriptions and tips are now Montserrat; every label is Novecento Bold (**Lazulite → Apply Fonts**).
 3. **Team page**
    - [x] Tall art in the 1/2/3 slots (17 Dec): `Heroes/hero_<id>_tall.png`, head to belt as in the mockup. The slots no longer show name and HP/SP text (the mockup has none; HP/SP is on the pause screen's cards). Now the new splash art with city backgrounds, with parallax, hover and swap movement (22 Dec).
@@ -45,7 +45,7 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 
 - [x] **Heroes:** a run starts with Raven. Each boss reward lets you pick 1 missing hero to join. Up to 3 fight. Heroes reset every run.
 - [x] **Party HP/SP carries over between stops**, and is saved. Battles load it and write it back after a win.
-- [x] **Item list:** the 15 items from the doc, plus Protein Powder, in `Assets/Resources/GameData/items.json`. The battle's Items menu shows the run's bag, and every item works.
+- [x] **Item list:** the 15 items from the doc, in `Assets/Resources/GameData/items.json`. The battle's Items menu shows the run's bag, and every item works.
 - [x] **Turn effects in battle:** stun, bleed, damage up/down, shields, can't act, revive/Undead, deflect, lifesteal (`BattleManager.Effects.cs`).
 - [x] **The 10 events (ENC_01–ENC_10)** are in `encounters.json`, including hero-only choices, costs, "X or Y" rewards, buffs that last a number of stages, and fights started by events.
 - [x] Rest heals the party. The pause screen shows real names and HP/SP bars. Party/Bag lists heroes, bonuses and item names.
@@ -70,10 +70,11 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 - [x] **Boss nodes (17 Dec):** `BossScene` shows the boss's intro, then the real battle against the chapter's boss: chapter 1 W.ASTES Unit, 2 Sludge Core, 3 Experiment 819, each with its own background. Bosses, stats and intros are in `enemies.json` (`chapter`, `bossType`, `intro`).
   - [ ] Check in Play mode that Sludge Core and W.ASTES stand in the right spot and don't jump when attacking.
   - [ ] Tune the boss HP/attack after play-testing (now 140/15, 240/18, 360/22).
-- [ ] **Normal Fight nodes:** since 20 Dec, map Fight nodes fight regular enemies (Loader Bot, 2x Lazer Drone, Tzer Crab or Toxic Slime, from `mapFights` in `enemies.json`), each with its own sprite. The battle code still supports **one** enemy; add support for 2–3 enemies, or decide fights stay 1-vs-party. 2-enemy fights (2x Lazer Drone, Loader Bot + Lazer Drone) are combined into one stand-in with the first enemy's sprite and the total HP (`BattleManager.LoadEnemyGroup`). Item effects that say "all enemies" (War Potion, Devil's Lottery) are ready for more than one.
+- [x] **Fights with 1-3 enemies (23 Dec):** separate enemies with their own HP and turn, picked with a click or Tab. Group chances, stats and chapter scaling are in `enemies.json`. Details in `PROJECT_PROGRESS.md`.
+  - [ ] Play a full chapter 1 and 2 and tune `groupChances`, `scaling` and the enemies' HP/attack.
 - [ ] **Character selection screen:** pick 3 of the 4 heroes. It should set the lineup that `GameSession.BattleLineup()` returns (today: the first 3 heroes in join order).
-- [x] **Pick the enemy per fight from the run (20 Dec):** `NodeRandom` picks a `mapFights` group, so the same seed gives the same fights. The name shown on "FIGHT CLEARED:" comes from the enemy's `unitName`.
-  - [ ] *(Optional)* Per-chapter enemy lists: today every chapter draws from the same 4 groups.
+- [x] **Pick the enemy per fight from the run (20 Dec):** `NodeRandom` picks the enemies, so the same seed gives the same fights. "FIGHT CLEARED:" lists them all, e.g. "2x Lazer Drone + Loader Bot".
+  - [ ] *(Optional)* Per-chapter enemy lists: today every chapter draws from the same 4 enemies (`mapFightEnemies`).
 - [ ] **On defeat:** replace the lose screen (Restart / Main Menu) with a proper Game Over screen (section 3).
 - [ ] **Decide on Restart** (lose screen; it's gone from the pause screen since 17 Dec). A free retry undoes a roguelite's risk. Remove it, or make it cost something.
 - [ ] *(Optional)* Use `NodeRandom` for crits and enemy AI so reloading doesn't reroll a fight.
@@ -86,7 +87,7 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 - [x] Battle items come from the bag and are used up.
 - [x] Rest heals the party.
 - [ ] **Pause screen party portraits:** the names and HP/SP bars are real now. The portrait and card art is waiting on the art team (section 6).
-- [ ] **Decide the item-doc gaps** listed under "My calls" in `PROJECT_PROGRESS.md` (16 Dec). Examples: Protein Powder's effect, Eastern Blade's duration. (Vampire Syringe: decided 22 Dec, 50%.)
+- [ ] **Decide the item-doc gaps** listed under "My calls" in `PROJECT_PROGRESS.md` (16 Dec). Example: Eastern Blade's duration. (Vampire Syringe: decided 22 Dec, 50%.)
 
 ## 3. Missing systems
 

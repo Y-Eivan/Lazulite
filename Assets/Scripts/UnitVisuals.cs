@@ -18,6 +18,10 @@ public class UnitVisuals : MonoBehaviour
 
     private Unit unit;
 
+    // The arrow shown over the selected hero (the marked enemy uses the same one).
+    public SpriteRenderer SelectionMarker =>
+        selectionIndicator != null ? selectionIndicator.GetComponent<SpriteRenderer>() : null;
+
     private void Awake()
     {
         unit = GetComponent<Unit>();

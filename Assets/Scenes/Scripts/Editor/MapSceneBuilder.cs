@@ -126,6 +126,8 @@ static class MapSceneBuilder
         so.FindProperty("lineLayer").objectReferenceValue = lines;
         so.FindProperty("nodeLayer").objectReferenceValue = nodes;
         // Reload after NewScene: the reference taken before it can come back empty.
+        so.FindProperty("loadingScreenPrefab").objectReferenceValue =
+            AssetDatabase.LoadAssetAtPath<LoadingScreenUI>("Assets/Scenes/Prefabs/LoadingCanvas.prefab");
         so.FindProperty("nodePrefab").objectReferenceValue =
             AssetDatabase.LoadAssetAtPath<GameObject>(NodePath).GetComponent<MapNodeView>();
         so.FindProperty("youAreHere").objectReferenceValue = youAreHere;

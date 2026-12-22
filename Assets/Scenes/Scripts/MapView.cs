@@ -74,6 +74,9 @@ public class MapView : MonoBehaviour
     [SerializeField] Color linePast = new Color(0.5f, 0.5f, 0.5f, 0.15f);
     [SerializeField] float scrollSpeed = 8f;
 
+    [Header("Loading")]
+    [SerializeField] LoadingScreenUI loadingScreenPrefab;
+
     GameSession session;
     MapData map;
     readonly Dictionary<int, Vector2> positions = new Dictionary<int, Vector2>();
@@ -268,7 +271,17 @@ public class MapView : MonoBehaviour
     void Load(string scene)
     {
         entering = true;
-        SceneManager.LoadScene(scene);
+        if (!LoadingScreenUI.TryLoadScene(loadingScreenPrefab, scene,
+            onFailure: _ => LoadFailed(scene)))
+            SceneManager.LoadScene(scene);
+    }
+
+    // Back to picking a node.
+    void LoadFailed(string scene)
+    {
+        if (this == null) return;
+        session.CancelStage(scene);
+        entering = false;
     }
 
     // ---- Scrolling ----

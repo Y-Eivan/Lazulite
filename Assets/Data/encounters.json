@@ -247,9 +247,8 @@
                             "partyMaxHpDelta": 20
                         },
                         "failureResult": {
-                            "lines": ["The pod bursts in a spray of glass. Among the shards, you find a sealed canister."],
-                            "partyHpDelta": -25,
-                            "itemIds": ["protein_powder"]
+                            "lines": ["The pod bursts in a spray of glass, cutting everyone nearby."],
+                            "partyHpDelta": -25
                         }
                     }
                 },

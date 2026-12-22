@@ -472,6 +472,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossController
   vnUI: {fileID: 3000000004}
+  loadingScreenPrefab: {fileID: 40005, guid: acab33f37f704789975f7ed0c944cf9c, type: 3}
 --- !u!114 &3000000004 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7559185789755987132, guid: 3eb14964ec021694c8693381180900c4, type: 3}

@@ -1209,6 +1209,7 @@ MonoBehaviour:
   lineAhead: {r: 0, g: 0.584, b: 1, a: 0.3}
   linePast: {r: 0.5, g: 0.5, b: 0.5, a: 0.15}
   scrollSpeed: 8
+  loadingScreenPrefab: {fileID: 40005, guid: acab33f37f704789975f7ed0c944cf9c, type: 3}
 --- !u!4 &1245052774
 Transform:
   m_ObjectHideFlags: 0

@@ -74,7 +74,6 @@ public class SharedGameHUD : MonoBehaviour
     static readonly PanelWords PartyBagWords = new PanelWords("PARTY", "BAG", "PARTY");
     static readonly PanelWords BagWords = new PanelWords("BACK", "PACK", "ITEMS");
     static readonly PanelWords TeamWords = new PanelWords("THE", "TEAM", "TEAM");
-    static readonly PanelWords MapWords = new PanelWords("CITY", "MAP", "MAP");
     static readonly PanelWords ReturnWords = new PanelWords("RETURN", "TITLE", "EXIT");
 
     VNDialogueUI vnUI;
@@ -356,12 +355,8 @@ public class SharedGameHUD : MonoBehaviour
         OpenPanel("Team", text.ToString(), TeamWords);
     }
 
-    // On the map, closes the pause screen to show it; during a stop, the map can't be opened.
-    public void OpenMap()
-    {
-        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameSession.MapScene) ClosePause();
-        else OpenPanel("Map", "The map opens again when this stop is finished.", MapWords);
-    }
+    // The Map button closes the pause screen: back to the map, or to the event or fight it was opened in.
+    public void OpenMap() { ClosePause(); }
 
     public void OpenPartyBag()
     {

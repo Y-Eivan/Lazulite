@@ -7,15 +7,19 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+// Covers a scene change for exactly as long as the scene takes to load: a quick one opens almost at once,
+// a slow one fills the bar with its real progress.
 public class LoadingScreenUI : MonoBehaviour
 {
     [SerializeField] Image progressBar;
     [SerializeField] TMP_Text dotsText;
     [SerializeField] TMP_Text clockText;
     [SerializeField] TMP_Text tipText;
-    [Min(0f)] [SerializeField] float minimumDisplaySeconds = 1.5f;
     [Min(0.05f)] [SerializeField] float dotInterval = 0.35f;
-    [Min(0.1f)] [SerializeField] float barFillSpeed = 1.2f;
+    [Tooltip("How fast the bar catches up with the real progress (1 = the whole bar in a second). It never delays the scene.")]
+    [Min(0.1f)] [SerializeField] float barFillSpeed = 4f;
+    [Tooltip("How it opens onto the next scene. Empty = it just disappears.")]
+    [SerializeField] LoadingScreenSplit split;
     [TextArea(2, 5)] [SerializeField] string[] tips = {
         "Tips Placeholder"
     };
@@ -24,6 +28,7 @@ public class LoadingScreenUI : MonoBehaviour
     static LoadingScreenUI current;
     EventSystem previousEventSystem;
     bool previousEventSystemEnabled;
+    ThreadPriority previousPriority;
     Action<string> onFailure;
     double visibleSince;
     long clockSecond = -1;
@@ -45,6 +50,7 @@ public class LoadingScreenUI : MonoBehaviour
 
     void Awake()
     {
+        previousPriority = Application.backgroundLoadingPriority;
         visibleSince = Time.realtimeSinceStartupAsDouble;
         if (progressBar != null) progressBar.fillAmount = 0f;
         if (tipText != null && tips != null && tips.Length > 0)
@@ -90,8 +96,9 @@ public class LoadingScreenUI : MonoBehaviour
             if (GameSession.Instance != null) Destroy(GameSession.Instance.gameObject);
         }
         yield return null;
-        visibleSince = Time.realtimeSinceStartupAsDouble;
 
+        // Nothing is being played behind the overlay, so loading may take most of each frame.
+        Application.backgroundLoadingPriority = ThreadPriority.High;
         AsyncOperation operation = null;
         string failure = null;
         try { operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single); }
@@ -104,28 +111,27 @@ public class LoadingScreenUI : MonoBehaviour
 
         operation.allowSceneActivation = false;
         float shown = 0f;
-        while (true)
+        while (operation.progress < 0.9f) // Unity stops at 0.9 while activation is held
         {
-            // Unity stops at 0.9 while activation is held. Spread the presentation
-            // over the minimum duration and never show progress ahead of loading.
-            float loaded = Mathf.Clamp01(operation.progress / 0.9f);
-            float elapsed = (float)(Time.realtimeSinceStartupAsDouble - visibleSince);
-            float timeProgress = minimumDisplaySeconds <= 0f
-                ? 1f : Mathf.Clamp01(elapsed / minimumDisplaySeconds);
-            float target = Mathf.Max(shown, Mathf.Min(loaded, timeProgress));
-            shown = Mathf.MoveTowards(shown, target,
+            shown = Mathf.MoveTowards(shown, operation.progress / 0.9f,
                 Mathf.Max(0.1f, barFillSpeed) * Time.unscaledDeltaTime);
             if (progressBar != null) progressBar.fillAmount = shown;
-            if (loaded >= 1f && elapsed >= minimumDisplaySeconds && shown >= 1f) break;
             yield return null;
         }
 
-        // Show the completed white bar for a frame before activating the scene.
+        // Loaded: show the full bar for one frame, then open the scene right away.
+        if (progressBar != null) progressBar.fillAmount = 1f;
         yield return null;
         operation.allowSceneActivation = true;
         while (!operation.isDone) yield return null;
+        Application.backgroundLoadingPriority = previousPriority;
         // Keep the overlay through the destination scene's first startup frame.
         yield return null;
+        if (split != null)
+        {
+            current = null; // the next scene can be played now, and may start loading another one
+            yield return split.Open();
+        }
         Destroy(gameObject);
     }
 
@@ -138,6 +144,7 @@ public class LoadingScreenUI : MonoBehaviour
 
     void OnDestroy()
     {
+        if (current == this) Application.backgroundLoadingPriority = previousPriority;
         if (previousEventSystem != null)
             previousEventSystem.enabled = previousEventSystemEnabled;
         if (current == this) current = null;

@@ -12,7 +12,7 @@ using UnityEngine.UI;
 // Lays out the pause screen (map, events, rest, loot, battle) from the art team's Figma "Paused" frame
 // (ArtReference/pause.png). It reuses the art the battle and map already use where it exists:
 //  - top left: Exit and Settings (the battle's top-bar icons). No Save: the game saves itself after each stage.
-//  - top right: gold counter, and Resume (the map's corner arrow)
+//  - top right: gold counter. No Resume button: Map closes the screen, and so do Esc / P / Start.
 //  - centre: the upside-down city and the PAUSE title from the battle pause, with the same parallax
 //  - left: the next fight's 3 heroes as cards with the HP (blue) / SP (red) bar art
 //  - right: Backpack, Map and Team buttons
@@ -27,7 +27,6 @@ static partial class PauseScreenBuilder
     const string ShopArt = "Assets/Scenes/Assets/UI/Shop/";
     const string TopBarIcons = "Assets/Scenes/Assets/UI/Combat/TopBarIcons/";
     const string BattlePauseArt = "Assets/Scenes/Assets/UI/Combat/PauseScreen/";
-    const string MapArt = "Assets/Scenes/Assets/UI/Map/";
     static readonly string[] HeroIds = { "raven", "yves", "nero", "lumi" };
     const float PauseButtonLeftScale = 1.5f; // pause buttons slide 1.5x further left than right
     static readonly string[] ScenePaths =
@@ -133,15 +132,9 @@ static partial class PauseScreenBuilder
         IconButton(topLeft, "ExitButton", TopBarIcons + "totitleScreen.png", 0, new Vector2(80, 82), hud.AskReturnToMenu);
         IconButton(topLeft, "SettingsButton", TopBarIcons + "Settings.png", 110, new Vector2(80, 84), hud.OpenSettings);
 
-        // ---------- Top right: gold, Resume ----------
-        RectTransform resume = NewRect("ResumeButton", pause);
-        Place(resume, Vector2.one, Vector2.one, Vector2.one, new Vector2(-40, -26), new Vector2(80, 89));
-        Image resumeArt = AddImage(resume, Load(MapArt + "arrowRight.png"), Color.white, true);
-        resumeArt.preserveAspect = true;
-        MakeButton(resume.gameObject, resumeArt, hud.ClosePause);
-
+        // ---------- Top right: gold ----------
         RectTransform gold = NewRect("GoldCounter", pause);
-        Place(gold, Vector2.one, Vector2.one, Vector2.one, new Vector2(-136, -30), new Vector2(232, 89));
+        Place(gold, Vector2.one, Vector2.one, Vector2.one, new Vector2(-40, -20), new Vector2(232, 89));
         AddImage(gold, Load(PauseArt + "gold_counter_tag.png"), Color.white, false);
         TMP_Text goldText = Text(gold, "Amount", "0", 42, Color.white, TextAlignmentOptions.Right);
         Place(goldText.rectTransform, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(16, 3), new Vector2(128, 64));

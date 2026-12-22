@@ -1,5 +1,59 @@
 # Lazulite progress
 
+## Buff fixed - 23 December 2026
+
+- **Every Buff now adds 5 damage to normal attacks** (20, 25, 30...) for the rest of the fight. The first one used to do nothing: heroes had 15 attack, but a hit was always at least 20.
+- Heroes now have 20 attack in `characters.json`, so an unbuffed hit is still 20, and the hidden minimum is gone: a hero's `attack` is now exactly their normal hit.
+- Special still ignores Buff (it always starts from 45).
+- Tested in a scripted Play run, in a run and in the battle played on its own, including Restart.
+
+## Fights with 1 to 3 enemies, lighter stats and chapter scaling - 23 December 2026
+
+- **Real groups:** a fight has 1-3 separate enemies, each with its own HP, effects, turn and death. Until now a group was one sprite with everyone's HP and attack added up. You win when all are down.
+- **How many** (chance at the chapter's first fight stage -> its last): chapter 1: two enemies 15 -> 40%, never three; chapter 2: two 45 -> 50%, three 10 -> 25%; chapter 3 on: two 45 -> 35%, three 40 -> 60%. Each enemy is picked at random from the four regular ones. The same node always gives the same enemies.
+- **Picking a target:** click an enemy or press Tab. Attack and Special hit the marked one; the top bar shows it. Regular enemies also have a small HP bar.
+- **Enemy turn:** each living enemy attacks once, at the hero who just acted.
+- **New stats:** Lazer Drone 40 HP / 5, Toxic Slime 45 / 6, Loader Bot 50 / 7, Tzer Crab 50 / 8. The hidden "at least 15 damage a hit" rule is gone.
+- **Scaling (HP and damage):** +10% in chapter 2, then +15%, +20%... (a total, it doesn't stack). Bosses keep their own stats in their chapter; from chapter 4 the last boss repeats with the chapter's bonus.
+- **Event fights** use separate enemies too. War Potion and Devil's Lottery affect every living enemy.
+- **Look:** enemies keep their full size in a group and overlap, front ones drawn over back ones. Positions are `Formations` in `BattleManager.Enemies.cs`.
+- **To tune without code:** `enemies.json` (`mapFightEnemies`, `groupChances`, `scaling`, and each enemy's `maxHp`/`attack`).
+- **Battle code touched (tell Davin):** new `BattleManager.Enemies.cs`, `EnemyHealthBars.cs` and `EnemyBalance.cs`; changed `BattleManager.cs`, `.Run.cs`, `.Effects.cs` and `UnitVisuals.cs`. `BattleScene` is unchanged: extra enemies are copies made when the fight starts.
+- **Checked:** maths tests, a simulation of the numbers (2-3 normal hits per enemy through chapter 4; some need 4 from chapter 5), and a scripted Play run covering targeting, turns, bleed, deflect, defeat, Restart, bosses 1-4 and all 80 pairs and trios. **Not yet played by hand over a whole chapter.**
+
+## Loading screen follows the real loading time, and covers boss fights - 23 December 2026
+
+- **No more minimum time.** The loading screen stays only as long as the scene takes to load: a quick scene splits open almost at once, a slow one fills the bar with its real progress. This applies everywhere it's used (map nodes, New Game, Continue, Return to Main Menu).
+- **Boss fights have it too:** choosing "Fight <boss>" after the intro shows the loading screen, then splits open onto the battle.
+- **Removed settings:** Minimum Display Seconds (`LoadingCanvas.prefab`) and Loading Seconds (`MapView`). **Bar Fill Speed** only smooths the bar now; it never delays the scene.
+- **Not yet play-tested.**
+
+## Pause screen: Resume button removed - 23 December 2026
+
+- **The top-right Resume arrow is gone** from the pause screen and its Team and Backpack pages, and the gold counter moved into the corner, slightly higher so it clears the black line.
+- **Closing the pause screen:** the Map button (now in events and fights too, where it used to only show a message), Esc, P or gamepad Start.
+- Changed in `SharedGameHUD.prefab` (so every scene) and in `PauseScreenBuilder`, so a rebuild keeps it. Checked in rendered previews of the three screens. **Clicks not yet play-tested.**
+
+## Every item has a sprite, Protein Powder removed - 23 December 2026
+
+- **All 15 items in the item doc have their icon** (`Resources/ItemIcons/`). The art team's latest zip holds the same 15 files that were already in the project.
+- **Protein Powder is gone** (no sprite, not in the item doc): from the shop, loot, the battle and the ENC_06 stasis pod. A failed pod roll now only costs 25 HP. A Protein Powder in an older save disappears when the run is loaded.
+
+## Loading screen on map nodes, splitting open - 22 December 2026
+
+- **Clicking a map node shows the loading screen**, then it's cut along a slanted line and the halves slide apart onto the next scene. The split also plays for New Game, Continue and Return to Main Menu, which use the same loading screen.
+- **To adjust:** `LoadingCanvas.prefab` > `LoadingScreenSplit` (seconds, lean, edge width and colour).
+- The halves are a picture taken of the loading screen, so its design can change freely. If a scene can't load, the player is back on the map and can pick again.
+- Going back to the map, and from an event into its fight, still changes scene directly.
+- Tested in a short automatic Play run: an event node and a fight node both loaded, split open and started normally, with no errors and no colour shift. New Game, Continue and Return to Main Menu are **not yet play-tested** with the split.
+
+## Characters on the VN screens - 22 December 2026
+
+- **The red box is now a character:** the hero in the party's first slot stands on every VN screen (Explore, Rest, Loot, Boss and the old hub, `ExplorationScene`). It follows changes made on the Team page.
+- **To adjust:** open `Prefabs/HeroPortraits.prefab` (or select `HeroPortraits` in a VN canvas and click **Adjust the characters**). `Raven`, `Yves`, `Nero` and `Lumi` each have their own position and size, shared by every VN scene. The Inspector buttons pick who shows while editing; the game picks the right one when it runs.
+- In the event scenes the character stays while choices are up; the old hub still hides them then.
+- Art: `UI/Heroes/hero_<id>_neutral.png`. Code: `FirstHeroPortrait`. Checked in rendered previews of all five scenes. **Not yet play-tested, and the positions are a first pass.**
+
 ## Merged Davin's UI layout update - 22 December 2026
 
 - **Fight scene:** Davin's new layout (smaller party cards, slimmer boss bar, moved menus and characters, new lab background, shared pause screen) together with our four regular enemies and their sizes.
@@ -7,10 +61,17 @@
 - **Kept ours:** `MainMenuScene`, `ShopScene`, and the day and time on the loading screen (Davin's version had it hidden).
 - Compiled in Unity, and all 3 bosses and 4 enemies were checked in a rendered preview. **Not yet play-tested.**
 
+## Shop purchase feedback - 22 December 2026
+
+- **Buying an item** plays a sound, slams the OUT OF STOCK stamp onto the card, counts the coins down with the price floating off, and flies the item to its bag slot, which bounces when it lands.
+- The purchase itself is instant; the effects are only for show, so leaving or buying again halfway loses nothing. The bag bar shows an item once it has landed.
+- `ShopPurchaseEffects` on `ShopCanvas`; the sound (`SFX_UI_Confirm` until there's a coin sound), sizes and speeds are in its Inspector.
+- Tested in a separate copy of the project with scripted purchases: single, two at once, a bag that has to scroll, and not enough coins. Frames checked. **Sound and feel not yet play-tested.**
+
 ## Shop hover - 22 December 2026
 
 - **Everything clickable in the shop reacts now** (cards, bag slots, arrows, EXIT, PURCHASE, CANCEL): it grows on hover or keyboard/gamepad selection and dips while pressed. EMPTY, PURCHASED and unaffordable buttons stay still.
-- `ShopButtonHover` on each button in `ShopScene`; sizes and speed are in the Inspector. **Lazulite → Add Shop Hover** adds it without rebuilding the scene, and **Build Shop Scene** includes it.
+- `ShopButtonHover` on each button in `ShopScene`; sizes and speed are in the Inspector. **Lazulite → Add Shop Feedback** adds it (and the purchase feedback) without rebuilding the scene, and **Build Shop Scene** includes it.
 - Compiled and added in the open editor. **Not yet play-tested.**
 
 ## Lazulite menu builds run by themselves - 22 December 2026
@@ -142,7 +203,7 @@
   - Reuses existing art where it was already in the project: Exit and Settings are the battle's top-bar icons (`Combat/TopBarIcons/totitleScreen.png`, `Settings.png`), Resume is the map's corner arrow (`Map/arrowRight.png`), and the PAUSE title and upside-down city are the battle pause's (`BIGPAUSE.png`, `upsidedown.png`) with the same cursor parallax. No Save button: the game saves itself after each finished stage and each won fight (`GameSession.CheckpointAndSave`). The "Stage 1-2 | Gold 20" line is gone (the gold counter shows the gold).
   - top right: gold counter next to Resume
   - left: the next fight's heroes as their blue cards (300 px wide), with the bar art (`Pause/pause_bar_frame/hp/sp.png`): the blue HP and red SP lines shrink from the right
-  - right: Backpack, Map (closes the pause on the map; elsewhere says the map opens after this stop), Team.
+  - right: Backpack, Map (closes the pause; since 23 Dec in events and fights too), Team.
 - **Team page** (`PauseTeamScreen`, from `team_party.png` + TeamParty notes): 3 slanted slots (the middle one upside down), frames with a drop shadow, big 1/2/3 numbers, "EMPTY" frame for an empty slot. Click a slot, then a hero in the side bar (80% opacity, 25% black shadow), to put that hero there. The slots are the party's order, which `BattleLineup()` already uses, so the next fight uses the new order and the save keeps it. Until there is tall hero art, each slot shows the hero's card cropped to the face, with name and HP/SP.
 - **Backpack page** (`PauseBagScreen`, from `backpack.png`): scrolling grid of item cards, 4 per row (card, name tag, icon, count). Click a card for what the item does. Items without an icon show the dashed empty square.
 - Both pages: white page with the faint word behind, Back (top left; Esc also goes back), gold and Resume (top right).

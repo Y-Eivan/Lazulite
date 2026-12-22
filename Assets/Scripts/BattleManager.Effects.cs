@@ -176,9 +176,9 @@ public partial class BattleManager
 
     enum IncomingHit { Hit, Blocked, Deflected }
 
-    // Damage the enemy is about to deal to a party member, after its buffs and the target's
-    // protection. Deflected: the returned damage goes back to the enemy instead.
-    int ModifyIncomingDamage(Unit target, int damage, out IncomingHit hit)
+    // Damage an enemy is about to deal to a party member, after its buffs and the target's
+    // protection. Deflected: the returned damage goes back to that enemy instead.
+    int ModifyIncomingDamage(Unit attacker, Unit target, int damage, out IncomingHit hit)
     {
         hit = IncomingHit.Hit;
         if (HasStatus(target, StatusType.Invulnerable))
@@ -187,14 +187,14 @@ public partial class BattleManager
             return 0;
         }
 
-        float up = StatusTotal(bossUnit, StatusType.DamageUp);
+        float up = StatusTotal(attacker, StatusType.DamageUp);
         float down = Mathf.Clamp(StatusTotal(target, StatusType.DamageTakenDown), 0f, 90f);
         damage = Mathf.Max(0, Mathf.RoundToInt(damage * (1f + up / 100f) * (1f - down / 100f)));
 
         StatusEffect deflect = FindStatus(target, StatusType.Deflect);
         if (deflect != null)
         {
-            float chance = enemyIsBoss ? deflect.value2 : deflect.value;
+            float chance = IsBossEnemy(attacker) ? deflect.value2 : deflect.value;
             if (Random.value * 100f < chance)
             {
                 hit = IncomingHit.Deflected;
@@ -230,13 +230,13 @@ public partial class BattleManager
             bool downed = unit.TakeDamage(damage);
             Popup(unit, ComicEffectType.BossHit, $"-{damage} BLEED");
             showed = true;
-            if (unit == bossUnit)
+            if (enemies.Contains(unit))
             {
-                UpdateBossHP();
-                if (downed)
+                RefreshEnemyHud();
+                if (downed) EnemyDowned(unit);
+                if (AllEnemiesDown())
                 {
-                    if (bossAnimator != null) bossAnimator.PlayDie();
-                    CheckBattleOutcome(true);
+                    CheckBattleOutcome();
                     yield break;
                 }
             }
@@ -316,7 +316,7 @@ public partial class BattleManager
 
         user.GetComponent<UnitVisuals>()?.UpdateVisuals();
         if (target != user) target.GetComponent<UnitVisuals>()?.UpdateVisuals();
-        UpdateBossHP();
+        RefreshEnemyHud();
 
         yield return new WaitForSeconds(0.8f);
         EndPlayerTurn();
@@ -396,15 +396,12 @@ public partial class BattleManager
 
             case "war_potion":
                 AddStatus(user, StatusType.DamageUp, turns, def.amount, countsThisRound: false);
-                AddStatus(bossUnit, StatusType.DamageUp, turns, def.enemyAmount, countsThisRound: false);
                 Buffed(user, $"+{def.amount:0}% DMG");
-                Popup(bossUnit, ComicEffectType.Buff, $"ENEMY +{def.enemyAmount:0}% DMG");
-                break;
-
-            case "protein_powder":
-                int gain = Mathf.RoundToInt(def.amount);
-                user.maxHp += gain;
-                HealUnit(user, gain);
+                foreach (Unit enemy in StandingEnemies())
+                {
+                    AddStatus(enemy, StatusType.DamageUp, turns, def.enemyAmount, countsThisRound: false);
+                    Popup(enemy, ComicEffectType.Buff, $"ENEMY +{def.enemyAmount:0}% DMG");
+                }
                 break;
 
             default:
@@ -438,10 +435,13 @@ public partial class BattleManager
         {
             Popup(user, ComicEffectType.Buff, "NOTHING...");
         }
-        else if (bossUnit != null)
+        else
         {
-            bossUnit.currentHp = Mathf.Max(1, Mathf.Min(bossUnit.currentHp, Mathf.RoundToInt(bossUnit.maxHp * 0.3f)));
-            Popup(bossUnit, ComicEffectType.CriticalHit, "JACKPOT!");
+            foreach (Unit enemy in StandingEnemies())
+            {
+                enemy.currentHp = Mathf.Max(1, Mathf.Min(enemy.currentHp, Mathf.RoundToInt(enemy.maxHp * 0.3f)));
+                Popup(enemy, ComicEffectType.CriticalHit, "JACKPOT!");
+            }
             if (sfxController != null) sfxController.PlayCritical();
         }
     }

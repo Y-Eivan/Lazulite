@@ -19,7 +19,6 @@ New images get sprite import settings automatically (`ArtImportSettings.cs`).
 
 ## Still needed from the art team
 
-- Item icons for **Broken Shield, Necro Potion, Rage Potion, Vampire Syringe, Protein Powder** (the Backpack mockup shows Necro, Rage and Vampire Syringe icons, but they weren't exported).
 - **Antley** (the shop robot) and the **Guardian Mech** (the final boss in the story).
 - Notes for the Pause and Shop screens: their `Notes.txt` files are copies of the Team Party notes.
 - Music for the map, events and normal fights (only the title and two boss tracks so far).
