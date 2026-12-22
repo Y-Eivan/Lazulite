@@ -39,6 +39,7 @@ public class PauseTeamScreen : MonoBehaviour
     [SerializeField] Image[] heroRowArt;
     [SerializeField] TMP_Text[] heroRowTags;
     [SerializeField] TMP_Text goldText;
+    [SerializeField] TeamSlotMotion motion; // parallax, hover and swap movement (optional)
     [SerializeField] HeroArt[] heroArt = Array.Empty<HeroArt>();
 
     int pickingSlot = -1;
@@ -104,7 +105,15 @@ public class PauseTeamScreen : MonoBehaviour
         List<HeroState> party = GameSession.GetOrCreate().party;
         if (pickingSlot < 0 || partyIndex >= party.Count) return;
         int target = Mathf.Min(pickingSlot, party.Count - 1);
-        if (partyIndex != target) (party[partyIndex], party[target]) = (party[target], party[partyIndex]);
+        if (partyIndex != target)
+        {
+            (party[partyIndex], party[target]) = (party[target], party[partyIndex]);
+            if (motion != null)
+            {
+                motion.Pop(target);
+                motion.Pop(partyIndex); // the hero they traded places with, if that's a slot too
+            }
+        }
         pickingSlot = -1;
         Refresh();
     }
@@ -115,8 +124,10 @@ public class PauseTeamScreen : MonoBehaviour
         List<HeroState> party = session.party;
         if (goldText != null) goldText.text = session.gold.ToString();
 
+        if (motion != null) motion.Picked = pickingSlot;
         for (int i = 0; i < slotButtons.Length; i++)
         {
+            if (slotButtons[i] != null) slotButtons[i].interactable = Fight == null; // no hover on slots that can't change
             HeroState hero = i < party.Count ? party[i] : null;
             SetActive(slotFilled, i, hero != null);
             SetActive(slotEmpty, i, hero == null);

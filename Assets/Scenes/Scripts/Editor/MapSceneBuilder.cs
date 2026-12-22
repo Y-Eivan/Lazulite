@@ -29,7 +29,7 @@ static class MapSceneBuilder
     {
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
         {
-            EditorUtility.DisplayDialog("Map Scene", ScenePath + " already exists. Nothing was changed.", "OK");
+            LazuliteAutoBuild.Dialog("Map Scene", ScenePath + " already exists. Nothing was changed.", "OK");
             return;
         }
         if (PrefabStageUtility.GetCurrentPrefabStage() != null)
@@ -138,7 +138,7 @@ static class MapSceneBuilder
         AddToBuild();
         PointMenuAtMap();
         EditorSceneManager.OpenScene(ScenePath);
-        EditorUtility.DisplayDialog("Map Scene",
+        LazuliteAutoBuild.Dialog("Map Scene",
             "Built MapScene and MapNode.prefab, added MapScene to the build list and pointed New Game at it.\n\n" +
             "Press Play in MapScene to try it. Each run gets a new seed; set Test Seed on the MapView object to repeat one.",
             "OK");

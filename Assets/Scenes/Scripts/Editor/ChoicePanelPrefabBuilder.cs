@@ -30,7 +30,7 @@ static class ChoicePanelPrefabBuilder
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(PanelPath) != null)
         {
-            EditorUtility.DisplayDialog("Choice Panel", PanelPath + " already exists. Nothing was changed.", "OK");
+            LazuliteAutoBuild.Dialog("Choice Panel", PanelPath + " already exists. Nothing was changed.", "OK");
             return;
         }
         if (!PrepareEditor()) return;
@@ -60,7 +60,7 @@ static class ChoicePanelPrefabBuilder
         GameObject panelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(PanelPath);
         if (panelAsset == null)
         {
-            EditorUtility.DisplayDialog("Choice Panel", PanelPath + " does not exist. Run Build Shared Choice Panel first.", "OK");
+            LazuliteAutoBuild.Dialog("Choice Panel", PanelPath + " does not exist. Run Build Shared Choice Panel first.", "OK");
             return;
         }
         if (!PrepareEditor()) return;

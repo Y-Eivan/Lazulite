@@ -1645,7 +1645,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
   m_fontSizeMax: 0
-  m_fontStyle: 3
+  m_fontStyle: 2
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -3002,6 +3002,7 @@ GameObject:
   - component: {fileID: 3051345434711546853}
   - component: {fileID: 540814779077528667}
   - component: {fileID: 8282161335361268370}
+  - component: {fileID: 8620260650313610937}
   m_Layer: 5
   m_Name: HideButton
   m_TagString: Untagged
@@ -3126,6 +3127,23 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &8620260650313610937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1106830260822236514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9cd706f1c104e51b81d59bc48752944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarButtonHover
+  label: {fileID: 7214316665332820296}
+  hoverScale: 1.15
+  tilt: 6
+  labelExtraTilt: 8
+  animationSpeed: 14
 --- !u!1 &1112033922556046204
 GameObject:
   m_ObjectHideFlags: 0
@@ -3386,8 +3404,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 2574796032
-  m_fontColor: {r: 0, g: 0.27, b: 0.47, a: 0.6}
+    rgba: 318749815
+  m_fontColor: {r: 0.4669811, g: 0.7378304, b: 1, a: 0.07058824}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3404,13 +3422,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 300
-  m_fontSizeBase: 300
+  m_fontSize: 435
+  m_fontSizeBase: 435
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
   m_fontSizeMax: 0
-  m_fontStyle: 1
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -5742,7 +5760,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 0
   m_fontSizeMax: 0
-  m_fontStyle: 3
+  m_fontStyle: 2
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -7305,6 +7323,7 @@ GameObject:
   - component: {fileID: 2136445129053386840}
   - component: {fileID: 3313434868456547664}
   - component: {fileID: 889521245781187319}
+  - component: {fileID: 6120457718835502917}
   m_Layer: 5
   m_Name: TeamScreen
   m_TagString: Untagged
@@ -7427,6 +7446,7 @@ MonoBehaviour:
   - {fileID: 4399067069547379311}
   heroRowTags: []
   goldText: {fileID: 7663065676537188955}
+  motion: {fileID: 6120457718835502917}
   heroArt:
   - heroId: raven
     portrait: {fileID: 21300000, guid: 3d6162be7e8af5e49ac689ecdf178417, type: 3}
@@ -7444,6 +7464,68 @@ MonoBehaviour:
     portrait: {fileID: 21300000, guid: 454e3df12b9dc3748a3e6670f07a66fd, type: 3}
     face: {x: 0.52, y: 0.2}
     listRow: {fileID: 21300000, guid: 766f1af9b9b10934aa3b104c25150179, type: 3}
+--- !u!114 &6120457718835502917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4239482226334745879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49ba0627eb7643c3afc1afefed0646f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TeamSlotMotion
+  pointerArea: {fileID: 7712469088516243213}
+  sideBar: {fileID: 976789989963335600}
+  watermark: {fileID: 3033496731062578633}
+  slots:
+  - button: {fileID: 2997798630575306581}
+    filled: {fileID: 4871254790084839851}
+    filledShadow: {fileID: 6523501854313089204}
+    portrait: {fileID: 578702108304935088}
+    empty: {fileID: 5296758969939485972}
+    emptyShadow: {fileID: 4510335176097598705}
+    selected: {fileID: 5674816139002217700}
+    number: {fileID: 6022657019348893932}
+    numberShadow: {fileID: 6294930228862953723}
+    depth: 1
+  - button: {fileID: 399073181431332785}
+    filled: {fileID: 1174415960167489121}
+    filledShadow: {fileID: 1085704773777457960}
+    portrait: {fileID: 7041412771239313340}
+    empty: {fileID: 1477969112587910518}
+    emptyShadow: {fileID: 7236471676717411280}
+    selected: {fileID: 4083519150812956507}
+    number: {fileID: 4437983114434663737}
+    numberShadow: {fileID: 5840103895506491324}
+    depth: 1.35
+  - button: {fileID: 3213834039569622125}
+    filled: {fileID: 1788813585648585375}
+    filledShadow: {fileID: 3439908308067441659}
+    portrait: {fileID: 7980609624339459452}
+    empty: {fileID: 1129972546408268926}
+    emptyShadow: {fileID: 2811064756892229674}
+    selected: {fileID: 9199856857400381125}
+    number: {fileID: 556412245614139288}
+    numberShadow: {fileID: 158805697078333180}
+    depth: 1.15
+  watermarkMovement: {x: -14, y: -8}
+  slotMovement: {x: 14, y: 8}
+  artMovement: {x: 24, y: 7}
+  numberMovement: {x: 26, y: 14}
+  artZoom: 1.06
+  cursorSpeed: 7
+  hoverScale: 1.05
+  hoverLift: 14
+  hoverShadowDrop: {x: -12, y: -16}
+  hoverArtZoom: 0.06
+  hoverArtMovement: 22
+  pressShrink: 0.04
+  hoverSpeed: 12
+  popSlide: 70
+  popZoom: 0.12
+  popSeconds: 0.4
 --- !u!1 &4434830861317705255
 GameObject:
   m_ObjectHideFlags: 0
@@ -14264,6 +14346,7 @@ GameObject:
   - component: {fileID: 1680690891766324768}
   - component: {fileID: 1687433312774112013}
   - component: {fileID: 6469475881091363150}
+  - component: {fileID: 8676529794654976496}
   m_Layer: 5
   m_Name: LogButton
   m_TagString: Untagged
@@ -14388,6 +14471,23 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &8676529794654976496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7949375131026821196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9cd706f1c104e51b81d59bc48752944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarButtonHover
+  label: {fileID: 5225591468487150499}
+  hoverScale: 1.15
+  tilt: 6
+  labelExtraTilt: 8
+  animationSpeed: 14
 --- !u!1 &7965280232051255790
 GameObject:
   m_ObjectHideFlags: 0
@@ -15342,6 +15442,7 @@ GameObject:
   - component: {fileID: 8435495021907906271}
   - component: {fileID: 7952890604917750539}
   - component: {fileID: 142720626434076209}
+  - component: {fileID: 1217577750947845732}
   m_Layer: 5
   m_Name: SkipButton
   m_TagString: Untagged
@@ -15466,6 +15567,23 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1217577750947845732
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8503695039990465521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9cd706f1c104e51b81d59bc48752944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarButtonHover
+  label: {fileID: 216548220285530025}
+  hoverScale: 1.15
+  tilt: 6
+  labelExtraTilt: 8
+  animationSpeed: 14
 --- !u!1 &8546224891295876558
 GameObject:
   m_ObjectHideFlags: 0
@@ -16012,6 +16130,7 @@ GameObject:
   - component: {fileID: 1643075543246274579}
   - component: {fileID: 2053421739666229622}
   - component: {fileID: 3164458569163289659}
+  - component: {fileID: 3193831268289695754}
   m_Layer: 5
   m_Name: AutoButton
   m_TagString: Untagged
@@ -16136,6 +16255,23 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &3193831268289695754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8895002033755604222}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9cd706f1c104e51b81d59bc48752944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarButtonHover
+  label: {fileID: 6779163708832805615}
+  hoverScale: 1.15
+  tilt: 6
+  labelExtraTilt: 8
+  animationSpeed: 14
 --- !u!1 &9020429066044674712
 GameObject:
   m_ObjectHideFlags: 0

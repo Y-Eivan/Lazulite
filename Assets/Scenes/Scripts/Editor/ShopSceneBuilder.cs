@@ -22,7 +22,6 @@ static class ShopSceneBuilder
     const string Art = "Assets/Scenes/Assets/UI/Shop/";
 
     static readonly Vector2 Center = new Vector2(0.5f, 0.5f);
-    static readonly Color PaleBlue = new Color(0.80f, 0.90f, 1f);
     static readonly Color Dim = new Color(1f, 1f, 1f, 0.75f);
 
     // Positions measured from the mockup at 1920x1080 (canvas centre = 0,0).
@@ -51,7 +50,7 @@ static class ShopSceneBuilder
     static void Build()
     {
         if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null &&
-            !EditorUtility.DisplayDialog("Shop Scene", ScenePath + " already exists. Rebuild it from scratch?", "Rebuild", "Cancel"))
+            !LazuliteAutoBuild.Dialog("Shop Scene", ScenePath + " already exists. Rebuild it from scratch?", "Rebuild", "Cancel"))
             return;
         if (PrefabStageUtility.GetCurrentPrefabStage() != null)
         {
@@ -102,6 +101,7 @@ static class ShopSceneBuilder
 
         BuildInfoLayer(canvas, so, shop);
         BuildGreeting(canvas, so, shop);
+        AddHover(canvasGo);
 
         so.FindProperty("missingIcon").objectReferenceValue = Load("shop_slot_empty");
         so.FindProperty("panelForTopRow").vector2Value = PanelForTopRow;
@@ -124,26 +124,65 @@ static class ShopSceneBuilder
         Debug.Log("Shop scene built: " + ScenePath + ". Start a new run to find the SHOP node in columns 3-5.");
     }
 
+    // Adds the hover feedback to the existing scene without rebuilding it, so hand edits stay.
+    [MenuItem("Lazulite/Add Shop Hover")]
+    static void AddHoverToScene()
+    {
+        Scene scene = SceneManager.GetSceneByPath(ScenePath);
+        bool wasOpen = scene.isLoaded;
+        if (!wasOpen) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+        ShopController shop = scene.GetRootGameObjects()
+            .Select(root => root.GetComponentInChildren<ShopController>(true)).FirstOrDefault(found => found != null);
+        if (shop == null) Debug.LogError("No ShopController in " + ScenePath);
+        else
+        {
+            Debug.Log("Shop hover added to " + AddHover(shop.gameObject) + " buttons.");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+        if (!wasOpen) EditorSceneManager.CloseScene(scene, true);
+    }
+
+    // Every shop button except the full-screen "click anywhere" layers and the shared HUD's own buttons.
+    // Buttons that already have it keep their Inspector values.
+    static int AddHover(GameObject canvas)
+    {
+        int added = 0;
+        foreach (Button button in canvas.GetComponentsInChildren<Button>(true))
+        {
+            if (button.transition == Selectable.Transition.None || PrefabUtility.IsPartOfPrefabInstance(button) ||
+                button.GetComponent<ShopButtonHover>() != null) continue;
+            var hover = button.gameObject.AddComponent<ShopButtonHover>();
+            if (((RectTransform)button.transform).sizeDelta.x < 100f) hover.hoverScale = 1.15f; // bag slots and arrows
+            added++;
+        }
+        return added;
+    }
+
     // ---------- Pieces ----------
 
+    // ShopBG.png has the big SHOP word and the bottom fade drawn in.
     static void BuildBackground(Transform canvas)
     {
-        Image background = AddImage(Stretch(NewRect("Background", canvas)), null, Color.white, false);
+        AddImage(Stretch(NewRect("Background", canvas)), Load("shop_background"), Color.white, false);
+    }
 
-        RectTransform gradient = NewRect("BottomGradient", canvas);
-        Place(gradient, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 320f));
-        var gradientGraphic = gradient.gameObject.AddComponent<LoadingBackgroundGraphic>();
-        gradientGraphic.raycastTarget = false;
-        var gradientSo = new SerializedObject(gradientGraphic);
-        gradientSo.FindProperty("topColor").colorValue = Color.white;
-        gradientSo.FindProperty("bottomColor").colorValue = new Color(0.74f, 0.87f, 1f);
-        gradientSo.ApplyModifiedPropertiesWithoutUndo();
+    // Whoever is talking in the greeting, standing behind the panel's left side: the robot helper, or
+    // the real Antley (1 in 100). Two objects so each can be sized on its own; ShopController shows one.
+    static void BuildMerchant(Transform layer, SerializedObject so)
+    {
+        so.FindProperty("robotMerchant").objectReferenceValue = MerchantImage(layer, "MerchantRobot", "merchant_robot");
+        GameObject girl = MerchantImage(layer, "MerchantGirl", "merchant_girl");
+        girl.SetActive(false);
+        so.FindProperty("girlMerchant").objectReferenceValue = girl;
+    }
 
-        TMP_Text word = Label(canvas, "Watermark", "SHOP", 760, TextAlignmentOptions.Center);
-        word.color = PaleBlue;
-        Place(word.rectTransform, Center, Center, Center, new Vector2(-220f, 0f), new Vector2(2400f, 1000f));
-        word.characterSpacing = -4;
-        word.overflowMode = TextOverflowModes.Overflow;
+    static GameObject MerchantImage(Transform layer, string name, string sprite)
+    {
+        RectTransform merchant = NewRect(name, layer);
+        Place(merchant, Center, Center, new Vector2(0.5f, 0f), new Vector2(-480f, -40f), new Vector2(600f, 600f));
+        AddImage(merchant, Load(sprite), Color.white, false).preserveAspect = true;
+        return merchant.gameObject;
     }
 
     static TMP_Text BuildCoinsBanner(Transform canvas)
@@ -333,12 +372,13 @@ static class ShopSceneBuilder
         so.FindProperty("purchaseLabel").objectReferenceValue = purchaseLabel;
     }
 
-    // Antley's hello on the first shop of a run: text only until there's art for Antley. Any click closes it.
+    // Antley's hello on the first shop of a run (and every time the real Antley shows up). Any click closes it.
     static void BuildGreeting(Transform canvas, SerializedObject so, ShopController shop)
     {
         RectTransform layer = Stretch(NewRect("AntleyGreeting", canvas));
         Image dim = AddImage(layer, null, Dim, true);
         MakeButton(layer.gameObject, dim, shop.CloseGreeting).transition = Selectable.Transition.None;
+        BuildMerchant(layer, so);
 
         RectTransform panel = NewRect("Panel", layer);
         Place(panel, Center, Center, Center, new Vector2(0f, -40f), new Vector2(1100f, 400f));

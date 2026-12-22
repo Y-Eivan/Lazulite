@@ -1,5 +1,5 @@
 {
-    "_readme": "Which music plays in which scene. Tracks are the file names in Assets/Resources/Music (no .mp3). Scenes with the same track keep it playing without restarting. chapter 0 = every chapter; an entry with a chapter number wins for that chapter (e.g. a different boss theme per act). An empty track means silence. A scene not listed keeps whatever is playing. BossScene is the whole boss stop: its intro and its fight (which happens in BattleScene).",
+    "_readme": "Which music plays in which scene. Tracks are the file names in Assets/Resources/Music (no .mp3). Scenes with the same track keep it playing without restarting. chapter 0 = every chapter; an entry with a chapter number wins for that chapter (e.g. a different boss theme per act). An empty track means silence. A scene not listed keeps whatever is playing. TitleScene is left out on purpose: it starts silent and plays the MainMenuScene track itself once LAZELITE has appeared. BossScene is the whole boss stop: its intro and its fight (which happens in BattleScene).",
     "fadeSeconds": 1.2,
     "volume": 0.3,
     "scenes": [

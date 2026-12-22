@@ -50,16 +50,25 @@ public class EnemyDef
     public bool isBoss;
     [Tooltip("Bosses: the chapter whose Boss node fights it (0 = not a chapter boss).")]
     public int chapter;
-    [Tooltip("BossType name for the art, animations and background: Experiment819, SludgeCore or WastesUnit.")]
+    [Tooltip("BossType name for the art and animations. Bosses: Experiment819, SludgeCore or WastesUnit (also picks " +
+             "the background). Regular enemies: LoaderBot, LazerDrone, TzerCrab or ToxicSlime.")]
     public string bossType;
     [Tooltip("Bosses: the line shown before the fight.")]
     public string intro;
+}
+
+// One possible fight for a map Fight node: its enemies, combined like an event fight's.
+[Serializable]
+public class EnemyGroup
+{
+    public string[] enemyIds;
 }
 
 [Serializable]
 public class EnemyFile
 {
     public EnemyDef[] enemies;
+    public EnemyGroup[] mapFights;
 }
 
 public static class GameData
@@ -78,6 +87,7 @@ public static class GameData
     public static HeroDef Hero(string id) => Find(HeroData.heroes, id, h => h.id);
     public static ItemDef Item(string id) => Find(ItemData.items, id, i => i.id);
     public static EnemyDef Enemy(string id) => Find(EnemyData.enemies, id, e => e.id);
+    public static IReadOnlyList<EnemyGroup> MapFights => EnemyData.mapFights;
 
     // The boss a chapter's Boss node fights: the boss with that chapter number in enemies.json. A later
     // chapter without its own boss gets the last numbered boss. Null if no boss has a chapter number.
@@ -142,6 +152,7 @@ public static class GameData
             {
                 enemyFile = Load<EnemyFile>("enemies") ?? new EnemyFile();
                 enemyFile.enemies ??= Array.Empty<EnemyDef>();
+                enemyFile.mapFights ??= Array.Empty<EnemyGroup>();
             }
             return enemyFile;
         }

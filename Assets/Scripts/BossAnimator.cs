@@ -1,15 +1,22 @@
 using UnityEngine;
 
+// The art presets of the battle's enemy slot: the three chapter bosses first, then the regular
+// enemies of event fights and map Fight nodes. enemies.json names one per enemy (bossType).
+// Add new ones at the end: scenes store the number.
 public enum BossType
 {
     Experiment819,
     SludgeCore,
-    WastesUnit
+    WastesUnit,
+    LoaderBot,
+    LazerDrone,
+    TzerCrab,
+    ToxicSlime
 }
 
 /// <summary>
 /// Controls boss animations (Idle, Attack, Hurt, Die) via Unity Animator
-/// and allows switching between the 3 boss presets (Experiment 819, Sludge Core, W.ASTES).
+/// and allows switching between the presets (the 3 bosses, then the regular enemies).
 /// </summary>
 [RequireComponent(typeof(Animator))]
 [RequireComponent(typeof(SpriteRenderer))]
@@ -25,6 +32,10 @@ public class BossAnimator : MonoBehaviour
         public bool flipX = false;
         public Vector3 scale = new Vector3(3f, 3f, 1f);
     }
+
+    // The last boss in BossType; everything after it is a regular enemy.
+    public const BossType LastBoss = BossType.WastesUnit;
+    public static bool IsBoss(BossType type) => type <= LastBoss;
 
     [Header("Active Boss")]
     public BossType activeBoss = BossType.Experiment819;
@@ -74,11 +85,12 @@ public class BossAnimator : MonoBehaviour
         if (unit == null) unit = GetComponent<Unit>();
     }
 
-    public void ApplyBossPreset(BossType bossType)
+    // False when this object has no preset for the type (it then keeps its current art).
+    public bool ApplyBossPreset(BossType bossType)
     {
         CacheComponents();
         activeBoss = bossType;
-        if (presets == null) return;
+        if (presets == null) return false;
 
         foreach (var preset in presets)
         {
@@ -99,9 +111,10 @@ public class BossAnimator : MonoBehaviour
                 if (unit != null && !string.IsNullOrEmpty(preset.displayName))
                     unit.unitName = preset.displayName;
 
-                break;
+                return true;
             }
         }
+        return false;
     }
 
     public void PlayAttack()

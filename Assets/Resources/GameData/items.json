@@ -8,9 +8,9 @@
             "id": "vampire_syringe",
             "price": 12,
             "name": "Vampire Syringe",
-            "description": "For 3 turns, each attack heals the user by 0.5% of the damage they deal.",
+            "description": "For 3 turns, each attack heals the user by 50% of the damage they deal.",
             "turns": 3,
-            "amount": 0.5,
+            "amount": 50,
             "icon": "heal"
         },
         {

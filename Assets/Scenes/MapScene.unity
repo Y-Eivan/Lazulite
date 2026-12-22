@@ -1566,6 +1566,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SharedGameHUD
       objectReference: {fileID: 0}
+    - target: {fileID: 50000, guid: 6300d35a77f64a40b1cd2bb1c0439808, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 50001, guid: 6300d35a77f64a40b1cd2bb1c0439808, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1644,6 +1648,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 50001, guid: 6300d35a77f64a40b1cd2bb1c0439808, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6847778514444642000, guid: 6300d35a77f64a40b1cd2bb1c0439808, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6847778514444642000, guid: 6300d35a77f64a40b1cd2bb1c0439808, type: 3}
+      propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

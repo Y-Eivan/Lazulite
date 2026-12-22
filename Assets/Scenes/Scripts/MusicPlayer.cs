@@ -42,6 +42,13 @@ public class MusicPlayer : MonoBehaviour
         instance = player.AddComponent<MusicPlayer>();
     }
 
+    // Starts a scene's music before going there: the title scene plays the main menu's once its logo is up,
+    // and the menu then finds its track already playing.
+    public static void PlayMusicFor(string sceneName)
+    {
+        if (instance != null && instance.TryFindTrack(sceneName, out string track)) instance.Switch(track);
+    }
+
     void Awake()
     {
         TextAsset json = Resources.Load<TextAsset>("GameData/music");

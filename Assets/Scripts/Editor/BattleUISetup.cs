@@ -27,6 +27,10 @@ public class BattleUISetup : EditorWindow
     private const string BOSSES_DIR = "Assets/Scenes/Assets/Sprites/CharacterEnemy/Bosses";
     private const string BOSS_ANIM_FRAMES_DIR = "Assets/Scenes/Assets/Sprites/CharacterEnemy/Bosses/Animations";
     private const string BOSS_ANIMATORS_DIR = "Assets/Scenes/Assets/Sprites/CharacterEnemy/Bosses/Animators";
+    private const string ENEMIES_DIR = "Assets/Scenes/Assets/Sprites/CharacterEnemy/Enemies";
+    private const string ENEMY_ANIM_FRAMES_DIR = "Assets/Scenes/Assets/Sprites/CharacterEnemy/Enemies/Animations";
+    private const string ENEMY_ANIMATORS_DIR = "Assets/Scenes/Assets/Sprites/CharacterEnemy/Enemies/Animators";
+    private const string BATTLE_SCENE_PATH = "Assets/Scenes/BattleScene.unity";
     private const string FRIENDLY_DIR = "Assets/Scenes/Assets/Sprites/CharacterFriendly";
     private const string FRIENDLY_ANIM_FRAMES_DIR = "Assets/Scenes/Assets/Sprites/CharacterFriendly/Animations";
     private const string FRIENDLY_ANIMATORS_DIR = "Assets/Scenes/Assets/Sprites/CharacterFriendly/Animators";
@@ -69,6 +73,43 @@ public class BattleUISetup : EditorWindow
         Debug.Log("All 3 Boss AnimatorControllers and AnimationClips built!");
     }
 
+    // Regular enemies (Loader Bot, Lazer Drone, Tzer Crab, Toxic Slime): builds their animators and adds
+    // their art presets to the enemy in BattleScene, leaving the boss presets and the rest of the scene alone.
+    [MenuItem("Lazulite/Build Enemy Animations")]
+    static void BuildEnemyAnimationsMenu()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        AssetDatabase.Refresh();
+        ImportFolderAsSprites(ENEMY_ANIM_FRAMES_DIR, FilterMode.Point, 64f, false);
+        AssetDatabase.Refresh();
+        var controllers = BuildAllEnemyAnimators();
+
+        SceneSetup[] previous = EditorSceneManager.GetSceneManagerSetup();
+        Scene scene = EditorSceneManager.OpenScene(BATTLE_SCENE_PATH, OpenSceneMode.Single);
+        BossAnimator bossAnim = Object.FindFirstObjectByType<BossAnimator>(FindObjectsInactive.Include);
+        string result;
+        if (bossAnim == null)
+        {
+            result = "BattleScene has no BossAnimator. The animators were built, but no presets were added.";
+        }
+        else
+        {
+            var presets = new List<BossAnimator.BossPreset>();
+            if (bossAnim.presets != null)
+                foreach (var preset in bossAnim.presets)
+                    if (preset != null && BossAnimator.IsBoss(preset.bossType)) presets.Add(preset);
+            presets.AddRange(EnemyPresets(controllers));
+            bossAnim.presets = presets.ToArray();
+            EditorUtility.SetDirty(bossAnim);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            result = $"Built {controllers.Count} enemy animators and saved their presets in BattleScene.";
+        }
+        if (previous.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(previous);
+        Debug.Log("[Lazulite] " + result);
+        LazuliteAutoBuild.Dialog("Enemy animations", result, "OK");
+    }
+
     [MenuItem("Lazulite/Build Party Character Animations")]
     static void BuildPartyAnimationsMenu()
     {
@@ -86,11 +127,14 @@ public class BattleUISetup : EditorWindow
         ImportFolderAsSprites(UI_COMBAT_DIR, FilterMode.Bilinear, 100f, true);
         ImportFolderAsSprites(BACKGROUND_DIR, FilterMode.Bilinear, 100f, false);
         ImportFolderAsSprites(BOSSES_DIR, FilterMode.Point, 64f, false);
+        ImportFolderAsSprites(ENEMY_ANIM_FRAMES_DIR, FilterMode.Point, 64f, false);
         ImportFolderAsSprites(FRIENDLY_DIR, FilterMode.Point, 64f, false);
         AssetDatabase.Refresh();
 
-        // Build all 3 Boss AnimatorControllers and all 4 Party Character AnimatorControllers
+        // Build all 3 Boss AnimatorControllers, the regular enemies' and all 4 Party Character AnimatorControllers
         var bossControllers = BuildAllBossAnimators();
+        foreach (var pair in BuildAllEnemyAnimators())
+            bossControllers[pair.Key] = pair.Value;
         var partyControllers = BuildAllPartyAnimators();
 
         // Load UI sprites from combat.zip & TopBarIcons.zip
@@ -1344,9 +1388,10 @@ public class BattleUISetup : EditorWindow
         Sprite[] idleFrames, float idleFps,
         Sprite[] atkFrames, float atkFps,
         Sprite[] hurtFrames, float hurtFps,
-        Sprite[] dieFrames, float dieFps)
+        Sprite[] dieFrames, float dieFps,
+        string animatorsDir = BOSS_ANIMATORS_DIR)
     {
-        string ctrlPath = $"{BOSS_ANIMATORS_DIR}/{bossKey}.controller";
+        string ctrlPath = $"{animatorsDir}/{bossKey}.controller";
         if (AssetDatabase.LoadAssetAtPath<AnimatorController>(ctrlPath) != null)
             AssetDatabase.DeleteAsset(ctrlPath);
 
@@ -1355,10 +1400,10 @@ public class BattleUISetup : EditorWindow
         ctrl.AddParameter("Hurt", AnimatorControllerParameterType.Trigger);
         ctrl.AddParameter("Die", AnimatorControllerParameterType.Trigger);
 
-        AnimationClip idleClip = CreateSpriteAnimClip($"{BOSS_ANIMATORS_DIR}/{bossKey}_Idle.anim", idleFrames, idleFps, true);
-        AnimationClip atkClip = CreateSpriteAnimClip($"{BOSS_ANIMATORS_DIR}/{bossKey}_Attack.anim", atkFrames, atkFps, false);
-        AnimationClip hurtClip = CreateSpriteAnimClip($"{BOSS_ANIMATORS_DIR}/{bossKey}_Hurt.anim", hurtFrames, hurtFps, false);
-        AnimationClip dieClip = CreateSpriteAnimClip($"{BOSS_ANIMATORS_DIR}/{bossKey}_Die.anim", dieFrames, dieFps, false);
+        AnimationClip idleClip = CreateSpriteAnimClip($"{animatorsDir}/{bossKey}_Idle.anim", idleFrames, idleFps, true);
+        AnimationClip atkClip = CreateSpriteAnimClip($"{animatorsDir}/{bossKey}_Attack.anim", atkFrames, atkFps, false);
+        AnimationClip hurtClip = CreateSpriteAnimClip($"{animatorsDir}/{bossKey}_Hurt.anim", hurtFrames, hurtFps, false);
+        AnimationClip dieClip = CreateSpriteAnimClip($"{animatorsDir}/{bossKey}_Die.anim", dieFrames, dieFps, false);
 
         AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
         AnimatorState idleState = sm.AddState("Idle");
@@ -1399,6 +1444,116 @@ public class BattleUISetup : EditorWindow
 
         EditorUtility.SetDirty(ctrl);
         return ctrl;
+    }
+
+    // ============================================================
+    // REGULAR ENEMY ANIMATIONS (LOADER BOT, LAZER DRONE, TZER CRAB, TOXIC SLIME)
+    // ============================================================
+
+    // Frames are Enemies/Animations/<BossType>/<Clip>_<n>.png, cut from the art team's sheets (Enemies/Sprites)
+    // by Tools/cut_enemy_sheets.py: one canvas size per enemy, feet on the same row, all facing left at the party.
+    // Each clip lists which frames play in order (repeats hold a frame); null plays them all once.
+    class EnemyArt
+    {
+        public BossType type;
+        public string displayName;
+        public float scale;
+        public int[] idle; public float idleFps;
+        public int[] attack; public float attackFps; // the hit lands 0.5 s after the attack starts
+        public int[] hurt; public float hurtFps;
+        public int[] die; public float dieFps;
+    }
+
+    static readonly EnemyArt[] EnemyArts =
+    {
+        new EnemyArt { type = BossType.LoaderBot, displayName = "LOADER BOT", scale = 1.6f,
+            idle = new[] { 0, 1, 2, 3, 2, 1 }, idleFps = 6f,
+            attack = new[] { 0, 1, 2, 3, 4, 4, 5, 5 }, attackFps = 10f,
+            hurt = new[] { 0, 1, 1 }, hurtFps = 8f,
+            die = null, dieFps = 8f },
+        new EnemyArt { type = BossType.LazerDrone, displayName = "LAZER DRONE", scale = 1.35f,
+            idle = null, idleFps = 8f,
+            attack = new[] { 0, 1, 2, 3, 4, 5, 6, 6 }, attackFps = 10f,
+            hurt = new[] { 0, 1, 1 }, hurtFps = 8f,
+            die = null, dieFps = 8f },
+        new EnemyArt { type = BossType.TzerCrab, displayName = "TZER CRAB", scale = 1.25f,
+            idle = null, idleFps = 7f,
+            attack = new[] { 0, 1, 2, 3, 4, 4, 5, 5 }, attackFps = 10f,
+            hurt = new[] { 0, 1, 1 }, hurtFps = 8f,
+            die = null, dieFps = 6f },
+        new EnemyArt { type = BossType.ToxicSlime, displayName = "TOXIC SLIME", scale = 1.5f,
+            idle = new[] { 0, 1, 0, 2 }, idleFps = 4f,
+            attack = new[] { 0, 1, 1, 2, 2, 2, 3, 3 }, attackFps = 10f,
+            hurt = new[] { 0, 0, 0 }, hurtFps = 8f,
+            die = null, dieFps = 6f },
+    };
+
+    static Dictionary<BossType, RuntimeAnimatorController> BuildAllEnemyAnimators()
+    {
+        if (!AssetDatabase.IsValidFolder(ENEMY_ANIMATORS_DIR))
+            AssetDatabase.CreateFolder(ENEMIES_DIR, "Animators");
+
+        var result = new Dictionary<BossType, RuntimeAnimatorController>();
+        foreach (EnemyArt art in EnemyArts)
+        {
+            string folder = $"{ENEMY_ANIM_FRAMES_DIR}/{art.type}";
+            Sprite[] idle = PickFrames(LoadAllFrames($"{folder}/Idle"), art.idle);
+            if (idle.Length == 0)
+            {
+                Debug.LogWarning($"[Lazulite] No frames in {folder}; {art.type} keeps the scene's enemy art.");
+                continue;
+            }
+            result[art.type] = BuildBossController(
+                art.type.ToString(),
+                idle, art.idleFps,
+                PickFrames(LoadAllFrames($"{folder}/Attack"), art.attack), art.attackFps,
+                PickFrames(LoadAllFrames($"{folder}/Hurt"), art.hurt), art.hurtFps,
+                PickFrames(LoadAllFrames($"{folder}/Die"), art.die), art.dieFps,
+                ENEMY_ANIMATORS_DIR);
+        }
+        AssetDatabase.SaveAssets();
+        return result;
+    }
+
+    static List<BossAnimator.BossPreset> EnemyPresets(Dictionary<BossType, RuntimeAnimatorController> controllers)
+    {
+        var presets = new List<BossAnimator.BossPreset>();
+        foreach (EnemyArt art in EnemyArts)
+        {
+            if (!controllers.TryGetValue(art.type, out var controller)) continue;
+            presets.Add(new BossAnimator.BossPreset
+            {
+                bossType = art.type,
+                displayName = art.displayName,
+                previewSprite = LoadSprite($"{ENEMY_ANIM_FRAMES_DIR}/{art.type}/Idle_0.png"),
+                controller = controller,
+                flipX = false,
+                scale = new Vector3(art.scale, art.scale, 1f)
+            });
+        }
+        return presets;
+    }
+
+    // <prefix>_0.png, <prefix>_1.png ... up to the first missing number.
+    static Sprite[] LoadAllFrames(string prefixPath)
+    {
+        var list = new List<Sprite>();
+        for (int i = 0; ; i++)
+        {
+            Sprite sp = LoadSprite($"{prefixPath}_{i}.png");
+            if (sp == null) break;
+            list.Add(sp);
+        }
+        return list.ToArray();
+    }
+
+    static Sprite[] PickFrames(Sprite[] frames, int[] order)
+    {
+        if (order == null || frames.Length == 0) return frames;
+        var list = new List<Sprite>();
+        foreach (int i in order)
+            if (i >= 0 && i < frames.Length) list.Add(frames[i]);
+        return list.ToArray();
     }
 
     static AnimationClip CreateSpriteAnimClip(string assetPath, Sprite[] frames, float fps, bool loop)
@@ -1503,6 +1658,9 @@ public class BattleUISetup : EditorWindow
                 scale = new Vector3(2.1f, 2.1f, 1f)
             }
         };
+        var withEnemies = new List<BossAnimator.BossPreset>(bossAnim.presets);
+        withEnemies.AddRange(EnemyPresets(controllers)); // regular enemies, when their animators were built
+        bossAnim.presets = withEnemies.ToArray();
 
         bossAnim.ApplyBossPreset(bossAnim.activeBoss);
 

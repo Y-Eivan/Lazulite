@@ -12,6 +12,8 @@ public static class RunRandom
     public const int RewardSalt = 53; // "X or Y" item rewards in events
     public const int LootItemSalt = 61; // the Loot node's random item
     public const int ShopSalt = 67;     // a Shop node's stock
+    public const int MapFightSalt = 71; // which enemies a map Fight node has
+    public const int MerchantSalt = 73; // whether a Shop node has the real Antley instead of a robot
 
     public static System.Random Create(params int[] parts) => new System.Random(Hash(parts));
 

@@ -49,7 +49,7 @@ static class SharedHudRebuilder
         {
             if (root.transform.Find("PauseLayer") != null)
             {
-                EditorUtility.DisplayDialog("Shared HUD", "SharedGameHUD already has a PauseLayer. Nothing was changed.", "OK");
+                LazuliteAutoBuild.Dialog("Shared HUD", "SharedGameHUD already has a PauseLayer. Nothing was changed.", "OK");
                 return;
             }
             Build(root);

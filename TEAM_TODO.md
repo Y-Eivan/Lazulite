@@ -9,7 +9,7 @@ What's left, in priority order. Sections 1–4 are code; section 5 is the game's
    - [ ] Icons for the 5 items that have none yet (Necro Potion, Rage Potion, Protein Powder, Broken Shield, Vampire Syringe). The shop and the bag show a dashed square for them.
 2. [x] **Dialogue choices:** long choice text spilled out of the blue shape. The text box now sits inside the shape and shrinks to two lines (17 Dec). Choices, dialogue, item descriptions and tips are now Montserrat; every label is Novecento Bold (**Lazulite → Apply Fonts**).
 3. **Team page**
-   - [x] Tall art in the 1/2/3 slots (17 Dec): `Heroes/hero_<id>_tall.png`, head to belt as in the mockup. The slots no longer show name and HP/SP text (the mockup has none; HP/SP is on the pause screen's cards).
+   - [x] Tall art in the 1/2/3 slots (17 Dec): `Heroes/hero_<id>_tall.png`, head to belt as in the mockup. The slots no longer show name and HP/SP text (the mockup has none; HP/SP is on the pause screen's cards). Now the new splash art with city backgrounds, with parallax, hover and swap movement (22 Dec).
    - [ ] Mark the slot being picked with an arrow pointing down instead of the bright blue outline (`Map/youAreHereArrow.png` may fit).
 4. [x] **Music player:** `MusicPlayer` keeps one track going across scenes and crossfades when the scene's track changes, at the Music volume setting. Scene → track is `Assets/Resources/GameData/music.json`; tracks are in `Assets/Resources/Music/`. Now: title theme on the menu, map, events, rest and loot; `music_boss_02` in fights; `music_boss_03` in boss fights.
    - [ ] Still needs tracks (art/music team): map, events, rest, normal battle, game over, victory, and a chapter 1 boss theme. A new track is a file in `Resources/Music` plus a line in `music.json`.
@@ -70,9 +70,10 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 - [x] **Boss nodes (17 Dec):** `BossScene` shows the boss's intro, then the real battle against the chapter's boss: chapter 1 W.ASTES Unit, 2 Sludge Core, 3 Experiment 819, each with its own background. Bosses, stats and intros are in `enemies.json` (`chapter`, `bossType`, `intro`).
   - [ ] Check in Play mode that Sludge Core and W.ASTES stand in the right spot and don't jump when attacking.
   - [ ] Tune the boss HP/attack after play-testing (now 140/15, 240/18, 360/22).
-- [ ] **Normal Fight nodes:** today every fight is the party vs. one boss (Experiment 819). Normal fights need regular enemies. The battle code supports **one** enemy; add support for 2–3 enemies, or decide fights stay 1-vs-party. Events already ask for 2-enemy fights (2x Lazer Drone, Loader Bot + Lazer Drone). For now these are combined into one stand-in enemy with the Experiment 819 sprite (`BattleManager.LoadRunEnemy`). Item effects that say "all enemies" (War Potion, Devil's Lottery) are ready for more than one.
+- [ ] **Normal Fight nodes:** since 20 Dec, map Fight nodes fight regular enemies (Loader Bot, 2x Lazer Drone, Tzer Crab or Toxic Slime, from `mapFights` in `enemies.json`), each with its own sprite. The battle code still supports **one** enemy; add support for 2–3 enemies, or decide fights stay 1-vs-party. 2-enemy fights (2x Lazer Drone, Loader Bot + Lazer Drone) are combined into one stand-in with the first enemy's sprite and the total HP (`BattleManager.LoadEnemyGroup`). Item effects that say "all enemies" (War Potion, Devil's Lottery) are ready for more than one.
 - [ ] **Character selection screen:** pick 3 of the 4 heroes. It should set the lineup that `GameSession.BattleLineup()` returns (today: the first 3 heroes in join order).
-- [ ] **Pick the enemy per fight from the run:** chapter + `NodeRandom`, so the same seed gives the same fights. The name shown on "FIGHT CLEARED:" comes from the enemy's `unitName`.
+- [x] **Pick the enemy per fight from the run (20 Dec):** `NodeRandom` picks a `mapFights` group, so the same seed gives the same fights. The name shown on "FIGHT CLEARED:" comes from the enemy's `unitName`.
+  - [ ] *(Optional)* Per-chapter enemy lists: today every chapter draws from the same 4 groups.
 - [ ] **On defeat:** replace the lose screen (Restart / Main Menu) with a proper Game Over screen (section 3).
 - [ ] **Decide on Restart** (lose screen; it's gone from the pause screen since 17 Dec). A free retry undoes a roguelite's risk. Remove it, or make it cost something.
 - [ ] *(Optional)* Use `NodeRandom` for crits and enemy AI so reloading doesn't reroll a fight.
@@ -85,7 +86,7 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 - [x] Battle items come from the bag and are used up.
 - [x] Rest heals the party.
 - [ ] **Pause screen party portraits:** the names and HP/SP bars are real now. The portrait and card art is waiting on the art team (section 6).
-- [ ] **Decide the item-doc gaps** listed under "My calls" in `PROJECT_PROGRESS.md` (16 Dec). Examples: Protein Powder's effect, Vampire Syringe's 0.5%, Eastern Blade's duration.
+- [ ] **Decide the item-doc gaps** listed under "My calls" in `PROJECT_PROGRESS.md` (16 Dec). Examples: Protein Powder's effect, Eastern Blade's duration. (Vampire Syringe: decided 22 Dec, 50%.)
 
 ## 3. Missing systems
 
@@ -100,7 +101,7 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
   - The Loot choice "Artifact (Placeholder)" should give a real one.
 - [x] **Recruiting heroes:** decided and built. A run starts with Raven, and each boss adds one hero. The Loot "Hero (Placeholder)" choice was removed.
 - [x] **Main menu Settings (17 Dec):** opens the pause screen's Settings page (**Lazulite → Add Settings Page to Main Menu**).
-- [ ] **Main menu Credits.**
+- [ ] **Main menu Credits:** the UI is still being made (22 Dec). The button stays greyed out until then.
 - [x] **Rest refills SP (17 Dec):** Standard +50% SP, Premium full SP (`spRecovery` in `rest.json`).
 - [ ] **Map extras:** hidden "?" nodes (planned, not built). Maybe an on-screen pause button (today only Esc / P).
 - [ ] **Shop** (decide): if yes, it's a new node type in `ChapterMap.cs` with its own scene and item prices (`Item.price` exists).
@@ -159,7 +160,9 @@ The systems work, but there's almost no variety yet. Right now there are **10 ev
 - [ ] Real attack VFX sprites, optional. `BattleAttackVFX` has Slash / Glow / Ring slots; it draws simple shapes in code until then.
 - [ ] Sprites and animations for new enemies and any new heroes (section 5).
 - [ ] Artifact and item icons. The 16 items borrow the old potion/elixir/booster icons; name them `item_<id>_icon.png` (ids in `items.json`).
-- [ ] Loader Bot and Lazer Drone sprites and animations. Event fights use Experiment 819 as a stand-in.
+- [x] Loader Bot and Lazer Drone sprites and animations (20 Dec), plus Tzer Crab and Toxic Slime. Re-cut updated sheets with `Tools/cut_enemy_sheets.py`, then **Lazulite → Build Enemy Animations**.
+- [ ] Toxic Slime death animation: its sheet had none, so it's made from its other frames (sinks into a puddle). A drawn one would look better.
+- [ ] Use the enemy splash arts (Security Drone, Toxic Slime, Tzer Crab, in `Enemies/SplashArts`), e.g. in the event that starts the fight.
 - [x] Pause screen art imported; the new pause screen, its Team and Backpack pages, and the main menu's hero art built (see `ArtReference/README.md` for what's still missing: 5 item icons, Antley, the Guardian Mech).
 
 ## 7. Housekeeping

@@ -33,7 +33,7 @@ static class SettingsPageBuilder
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(PagePath) != null)
         {
-            EditorUtility.DisplayDialog("Settings Page", PagePath + " already exists. Nothing was changed.", "OK");
+            LazuliteAutoBuild.Dialog("Settings Page", PagePath + " already exists. Nothing was changed.", "OK");
             return;
         }
         if (PrefabStageUtility.GetCurrentPrefabStage() != null)

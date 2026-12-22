@@ -71,6 +71,22 @@ public class ShopController : MonoBehaviour
     [SerializeField] string greeting =
         "Welcome, welcome! Antley's the name, trading's the game. Coins for supplies: no refunds, no haggling.";
 
+    [Header("Merchant (shown in the greeting)")]
+    [Tooltip("Antley's robot helper, who usually minds the shop.")]
+    [SerializeField] GameObject robotMerchant;
+    [Tooltip("The real Antley, shown instead of the robot on a rare visit.")]
+    [SerializeField] GameObject girlMerchant;
+    [Tooltip("Chance a Shop node has the real Antley (0.01 = 1 in 100). Same node, same answer.")]
+    [Range(0f, 1f)]
+    [SerializeField] float girlChance = 0.01f;
+    [Tooltip("Editor only: always show the real Antley, to test her. Ignored in builds.")]
+    [SerializeField] bool alwaysShowGirlInEditor;
+    [Tooltip("What the real Antley says. She always says it when she shows up.")]
+    [TextArea(2, 5)]
+    [SerializeField] string girlGreeting =
+        "Oh! You caught me! Hi, this is the real me: Antley! Those robots? Just my little helpers. " +
+        "They mind the shop while I'm out scavenging. Don't tell anyone, okay?";
+
     List<string> stock = new List<string>();
     readonly HashSet<int> bought = new HashSet<int>();
     int selected = -1;
@@ -106,10 +122,18 @@ public class ShopController : MonoBehaviour
 
         CloseInfo();
         Refresh();
+
+        // Rolled per node, so leaving and coming back to the same shop shows the same merchant.
+        bool girl = girlMerchant != null &&
+            ((alwaysShowGirlInEditor && Application.isEditor) ||
+             session.NodeRandom(RunRandom.MerchantSalt).NextDouble() < girlChance);
+        if (robotMerchant != null) robotMerchant.SetActive(!girl);
+        if (girlMerchant != null) girlMerchant.SetActive(girl);
+
         if (greetingLayer != null)
         {
-            if (greetingText != null) greetingText.text = greeting;
-            greetingLayer.SetActive(!session.metAntley);
+            if (greetingText != null) greetingText.text = girl ? girlGreeting : greeting;
+            greetingLayer.SetActive(girl || !session.metAntley);
         }
     }
 

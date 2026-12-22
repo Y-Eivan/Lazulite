@@ -1362,6 +1362,30 @@ MonoBehaviour:
     controller: {fileID: 9100000, guid: 4f5c4f807bdfcbe4ebca5f992442d39c, type: 2}
     flipX: 0
     scale: {x: 2.1, y: 2.1, z: 1}
+  - bossType: 3
+    displayName: LOADER BOT
+    previewSprite: {fileID: 21300000, guid: e012cc8e46cf0394b8b54a52ba992afe, type: 3}
+    controller: {fileID: 9100000, guid: 956d700668d7b61478a6c1d49df559d3, type: 2}
+    flipX: 0
+    scale: {x: 1.6, y: 1.6, z: 1}
+  - bossType: 4
+    displayName: LAZER DRONE
+    previewSprite: {fileID: 21300000, guid: b7e465eee086280428bed1b2a431e13f, type: 3}
+    controller: {fileID: 9100000, guid: 839e4fb3437e665409b04a5e593401e4, type: 2}
+    flipX: 0
+    scale: {x: 1.35, y: 1.35, z: 1}
+  - bossType: 5
+    displayName: TZER CRAB
+    previewSprite: {fileID: 21300000, guid: dda41acdbadb4414abe5d947590d172a, type: 3}
+    controller: {fileID: 9100000, guid: 7d11fab22d4606346bfbdbe80925dc64, type: 2}
+    flipX: 0
+    scale: {x: 1.25, y: 1.25, z: 1}
+  - bossType: 6
+    displayName: TOXIC SLIME
+    previewSprite: {fileID: 21300000, guid: c680265f9c777ad418f9992748eaac79, type: 3}
+    controller: {fileID: 9100000, guid: 778cab572e3aaeb43a9e13f6a893a540, type: 2}
+    flipX: 0
+    scale: {x: 1.5, y: 1.5, z: 1}
   forwardDirection: -1
   windUpDistance: 0.25
   windUpTime: 0.15
@@ -16190,7 +16214,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 5}
-  m_LocalScale: {x: 0.9259259, y: 0.9259259, z: 1}
+  m_LocalScale: {x: 1.3227514, y: 1.3227514, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2001294835}

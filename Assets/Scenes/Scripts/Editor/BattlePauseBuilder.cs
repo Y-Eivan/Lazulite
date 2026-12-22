@@ -25,7 +25,7 @@ static class BattlePauseBuilder
         var hudPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(HudPath);
         if (hudPrefab == null)
         {
-            EditorUtility.DisplayDialog("Shared pause in battle", "No HUD prefab at " + HudPath + ".", "OK");
+            LazuliteAutoBuild.Dialog("Shared pause in battle", "No HUD prefab at " + HudPath + ".", "OK");
             return;
         }
 
@@ -39,7 +39,7 @@ static class BattlePauseBuilder
             result = "BattleScene now uses the shared pause screen (pause icon, Esc or P). The old battle pause with Restart was deleted.";
         }
         if (previous.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(previous);
-        EditorUtility.DisplayDialog("Shared pause in battle", result, "OK");
+        LazuliteAutoBuild.Dialog("Shared pause in battle", result, "OK");
     }
 
     // Returns null when it worked, otherwise what went wrong.

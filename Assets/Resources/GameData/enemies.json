@@ -1,5 +1,5 @@
 {
-    "_readme": "Enemies for fights. Event fights name enemies by id (encounters.json enemyIds). A chapter boss has isBoss true and a chapter number: the Boss node of that chapter fights it. Chapters after the last numbered boss reuse that boss until more are added. bossType picks the boss art, animations and battle background (Experiment819, SludgeCore or WastesUnit; BossAnimator presets in BattleScene). intro is the line shown before the boss fight.",
+    "_readme": "Enemies for fights. Event fights name enemies by id (encounters.json enemyIds). A map Fight node picks one of the mapFights groups at random (the same one every time for that node). A chapter boss has isBoss true and a chapter number: the Boss node of that chapter fights it. Chapters after the last numbered boss reuse that boss until more are added. bossType picks the art and animations (BossAnimator presets in BattleScene): bosses Experiment819, SludgeCore or WastesUnit, which also pick the boss's background; regular enemies LoaderBot, LazerDrone, TzerCrab or ToxicSlime. Regular fights use the background of the chapter's boss. intro is the line shown before the boss fight.",
     "enemies": [
         {
             "id": "experiment_819",
@@ -14,14 +14,32 @@
             "name": "Loader Bot",
             "maxHp": 80,
             "attack": 14,
-            "isBoss": false
+            "isBoss": false,
+            "bossType": "LoaderBot"
         },
         {
             "id": "lazer_drone",
             "name": "Lazer Drone",
             "maxHp": 45,
             "attack": 9,
-            "isBoss": false
+            "isBoss": false,
+            "bossType": "LazerDrone"
+        },
+        {
+            "id": "tzer_crab",
+            "name": "Tzer Crab",
+            "maxHp": 100,
+            "attack": 15,
+            "isBoss": false,
+            "bossType": "TzerCrab"
+        },
+        {
+            "id": "toxic_slime",
+            "name": "Toxic Slime",
+            "maxHp": 100,
+            "attack": 13,
+            "isBoss": false,
+            "bossType": "ToxicSlime"
         },
         {
             "id": "wastes_unit",
@@ -53,5 +71,11 @@
             "bossType": "Experiment819",
             "intro": "The overpass goes quiet. The thing from the labs is waiting at the far end, bigger than before, and it has been waiting for you. EXPERIMENT 819 will not let you pass."
         }
+    ],
+    "mapFights": [
+        { "enemyIds": ["loader_bot"] },
+        { "enemyIds": ["lazer_drone", "lazer_drone"] },
+        { "enemyIds": ["tzer_crab"] },
+        { "enemyIds": ["toxic_slime"] }
     ]
 }

@@ -20,7 +20,7 @@ static class MapArtApplier
         if (AssetDatabase.LoadAssetAtPath<GameObject>(NodePath) == null ||
             AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
         {
-            EditorUtility.DisplayDialog("Map Art", "Run Lazulite > Build Map Scene first.", "OK");
+            LazuliteAutoBuild.Dialog("Map Art", "Run Lazulite > Build Map Scene first.", "OK");
             return;
         }
         if (LoadArt("tileBlue") == null) return;
@@ -33,7 +33,7 @@ static class MapArtApplier
 
         ApplyToNode();
         ApplyToScene();
-        EditorUtility.DisplayDialog("Map Art",
+        LazuliteAutoBuild.Dialog("Map Art",
             "MapNode.prefab and MapScene now use the UI/Map art. Press Play in MapScene to check it.", "OK");
     }
 

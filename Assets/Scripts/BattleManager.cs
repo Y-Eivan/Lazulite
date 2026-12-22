@@ -697,8 +697,7 @@ public partial class BattleManager : MonoBehaviour
         if (bossAnimator != null)
         {
             int nextIndex = (int)bossAnimator.activeBoss + 1;
-            int totalBosses = System.Enum.GetValues(typeof(BossType)).Length;
-            return nextIndex < totalBosses;
+            return nextIndex <= (int)BossAnimator.LastBoss; // regular enemies aren't stages
         }
 
         return false;
@@ -739,8 +738,7 @@ public partial class BattleManager : MonoBehaviour
         if (bossAnimator != null)
         {
             int nextIndex = (int)bossAnimator.activeBoss + 1;
-            int totalBosses = System.Enum.GetValues(typeof(BossType)).Length;
-            if (nextIndex < totalBosses)
+            if (nextIndex <= (int)BossAnimator.LastBoss)
             {
                 BossType nextBoss = (BossType)nextIndex;
                 bossAnimator.ApplyBossPreset(nextBoss);

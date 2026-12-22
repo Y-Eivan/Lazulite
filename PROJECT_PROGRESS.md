@@ -1,5 +1,83 @@
 # Lazulite progress
 
+## Shop hover - 22 December 2026
+
+- **Everything clickable in the shop reacts now** (cards, bag slots, arrows, EXIT, PURCHASE, CANCEL): it grows on hover or keyboard/gamepad selection and dips while pressed. EMPTY, PURCHASED and unaffordable buttons stay still.
+- `ShopButtonHover` on each button in `ShopScene`; sizes and speed are in the Inspector. **Lazulite → Add Shop Hover** adds it without rebuilding the scene, and **Build Shop Scene** includes it.
+- Compiled and added in the open editor. **Not yet play-tested.**
+
+## Lazulite menu builds run by themselves - 22 December 2026
+
+- **No more clicking the Lazulite menu after a change:** with Unity open, `Editor/LazuliteAutoBuild.cs` runs the menu items listed in `Temp/lazulite_build.txt` and writes the result to `Temp/lazulite_build_result.txt`. The menu still works by hand.
+- It waits while the game is playing, runs nothing if a scene or prefab has unsaved changes, and doesn't rebuild an existing scene from scratch unless the file says `allow scene rebuild`.
+- The builders' pop-ups now go through `LazuliteAutoBuild.Dialog`; new builders should use it too, or an automatic run stops at the pop-up.
+- Tested in the open editor: recompile, two builders, and the rebuild guard.
+
+## Team page movement - 22 December 2026
+
+- **Parallax:** the TEAM word, the slots, the hero art inside them and the big numbers follow the cursor by different amounts (the art moves against it, like a scene through a window).
+- **Response:** the slot under the cursor lifts, its shadow drops and its art zooms and pans; pressing dips it; the slot being filled stays lifted; a swapped hero slides into place. During a fight the slots can't change, so they only have the parallax.
+- **Layout:** the slots sit in the middle of the page until one is clicked, then slide left to make room for the side bar, and back once a hero is picked or the pick is cancelled. The prefab holds the left layout; the middle is worked out from it. During a fight they stay in the middle.
+- **Code:** `TeamSlotMotion` on `TeamScreen` in `SharedGameHUD.prefab`; every amount and speed is in its Inspector. **Rebuild 16 Dec Screens** adds it too, with the default values.
+- Compiled outside Unity (0 errors); the art covers its frame in every position checked. **Not yet play-tested.**
+
+## Team page splash art - 22 December 2026
+
+- **The 1/2/3 slots show the art team's new splash art**, with each hero's own city behind them as in `team_party.png`. It replaces the standing art on a transparent background in the same files (`UI/Heroes/hero_<id>_tall.png`), so nothing needs rebuilding.
+- `Tools/crop_hero_splashes.py` crops the splashes to the slots' framing (head to belt, name text left out) and puts each face where the old art had it. The full splashes (3456 x 4608, 13-17 MB each) aren't in the project: keep them on Drive.
+- Checked in a rendered preview. **Not yet play-tested.**
+
+## Dialogue watermark and top bar hover - 22 December 2026
+
+- **DIALOGUE watermark** behind the dialogue text, as in the mockup: `DialogueBox/Watermark` in `VNExploreCanvas.prefab` (Explore, Rest, Loot, Boss) and `VNEventCanvas.prefab` (`ExplorationScene`). The slant is in the text itself (`<i angle=71>`), the width is Character Horizontal Scale.
+- **Hide / Log / Auto / Skip** grow and tilt on hover, the text more than the icon: left buttons down to the right, right buttons mirrored (`TopBarButtonHover` on each button in `SharedGameHUD.prefab`; size, tilt and speed are in the Inspector).
+- Compiled outside Unity (0 errors) and checked in a rendered preview. **Not yet play-tested.**
+
+## Main menu Settings connected - 22 December 2026
+
+- **SETTINGS on the main menu is connected in the scene** (`MainMenuScene`): the button opens the shared Settings page (`Prefabs/SettingsPage.prefab`). The code was there since 17 Dec, but the page had never been added to the scene, so the button stayed greyed out. **Lazulite → Add Settings Page to Main Menu** does the same thing and is only needed if the connection is lost.
+- While Settings is open, the menu buttons behind it are switched off, so the arrow keys and Enter can't start a new game or exit by accident (`MainMenuController`).
+- **CREDITS** stays greyed out until its UI is ready.
+- Compiled outside Unity (0 errors) and all scene references checked. **Not yet play-tested.**
+
+## Title screen - 22 December 2026
+
+- **The game opens on a new `TitleScene`** (after Unity's own splash in a build), then the main menu. Build it with **Lazulite → Build Title Scene**, which also puts it first in the build list. "Return to main menu" still goes straight to the menu.
+- **Intro:** black, the logo fades in, LAZELITE fades in below it and the main menu music starts, the logo fades out, the word moves to the middle, then dashes left with white flickers. A white flash with a small shake reveals the title art, with the word exactly on the one in the art. Then PRESS ANY KEY pulses at the bottom right.
+- **Controls:** on the title screen any key, click, tap or gamepad button opens the main menu. The intro (about 6 seconds) can't be skipped: presses before PRESS ANY KEY appears do nothing.
+- **Code:** `TitleIntro` is the timeline as plain numbers (no scene needed, so it can be tested), `TitleScreenController` shows it. All timings are on `TitleCanvas` → `TitleScreenController`. 2 flickers plus the flash is 3 flashes in a second, the usual safe limit for photosensitive players: don't raise it.
+- **Music:** `MusicPlayer.PlayMusicFor(scene)` is new. `TitleScene` is left out of `music.json` so it starts silent, and the menu keeps the track that's already playing.
+- **Art** (`UI/Title/`): the logo is the girl icon (`title_logo.png`, 342×342). If it is moved or resized, move LAZELITE with **Word Under Logo** on `TitleScreenController`. `title_word.png` is cut out of the title art by `Tools/cut_title_word.py`; run it again if the title art changes.
+- **Open:** no boom sound yet (empty **Boom Sound** slot on the controller).
+
+## Title screen into the main menu - 22 December 2026
+
+- **The press:** a click (`SFX_UI_Confirm`, at 35%: **Click Volume** on `TitleMenuSwap`), one white flicker and PRESS ANY KEY blinking fast for half a second, while the menu loads.
+- **The swap:** each title piece flies out and the menu pieces that replace it fly in: PRESS ANY KEY → the buttons, one by one; the white strip → the big MAIN MENU text; the city → the hero picture; LAZELITE → the slanted logo.
+- **Code:** `TitleMenuSwap` on `TitleCanvas` moves the pieces (the title canvas stays over the menu scene until it's done), `TitleSwap` has the timing. The menu scene isn't changed: its pieces are found by name under `MainMenuPanel`. Move them freely; if one is renamed, it just doesn't fly in, and the Console says which.
+- **Title art:** the scene now uses `title_city.png` (the art without LAZELITE) and a plain white strip, so they can leave separately. Rebuild the scene with **Lazulite → Build Title Scene** to get this.
+- A press now counts from when PRESS ANY KEY appears, which also keeps the flashes to 3 a second.
+
+## Shop background and merchant - 20 December 2026
+
+- **New shop background** (`UI/Shop/shop_background.png`, from ShopBG.png). It has the SHOP word and bottom fade drawn in, so the old `Watermark` label and `BottomGradient` are gone.
+- **Merchant:** shown only in the greeting, standing behind the dialogue panel's left side (`AntleyGreeting/MerchantRobot` and `MerchantGirl`, sized separately; the shop turns one on). Usually Antley's robot helper (`merchant_robot.png`), so players see it at the first shop of a run. In 1 shop in 100 it's the real Antley (`merchant_girl.png`), who always greets you with her own line ("this is the real me... the robots are my helpers"). Rolled per node, so the same shop always has the same merchant.
+- **Settings** on `ShopController` (ShopCanvas): `Girl Chance` (0.01), her line (`Girl Greeting`), and **Always Show Girl In Editor** to test her (ignored in builds).
+- **Build Shop Scene** builds the same thing now.
+
+## Regular enemy sprites - 20 December 2026
+
+- **Four regular enemies have their own art now:** Loader Bot, Lazer Drone (the art team's "security drone"), Tzer Crab and Toxic Slime, each with idle, attack, hurt and death animations. Until now every non-boss fight used Experiment 819's sprite.
+- **Where the art came from:** the art team's AI sprite sheets (Drive zip, 20 Dec). `Tools/cut_enemy_sheets.py` cut them into frames: black background removed with the black outline kept, mirrored to face the party, one canvas per enemy with the feet on the same row (on the battle floor, level with the bosses). Frames: `Assets/Scenes/Assets/Sprites/CharacterEnemy/Enemies/Animations/<enemy>/`; the original sheets and the three splash arts are next to them in `Enemies/Sprites` and `Enemies/SplashArts` (the splash arts aren't used yet). The slime's sheet has no death row, so its death is made from its own frames: the barrel sinks into its slime, which splashes and settles.
+- **Lazulite → Build Enemy Animations** builds the 4 animators (`Enemies/Animators/`) and adds 4 art presets to the enemy's `BossAnimator` in `BattleScene`, after the 3 boss presets. It doesn't touch anything else in the scene. **Setup Battle UI** also adds them now, so re-running it keeps them.
+- **Map Fight nodes fight regular enemies:** a Fight node picks one group from `mapFights` in `enemies.json` (Loader Bot, 2x Lazer Drone, Tzer Crab or Toxic Slime). The pick is seeded by the run and the node, so Restart and Continue give the same fight. Before, every map fight was Experiment 819 (100 HP).
+- **Event fights show their enemy:** the first enemy of the fight with art (e.g. Loader Bot in "Loader Bot + Lazer Drone"). Several enemies are still one combined stand-in (one sprite, total HP).
+- **Backgrounds:** non-boss fights use the chapter boss's background (chapter 1 junkyard, 2 bio lab, 3 city overpass). Before, they always showed the city overpass.
+- **Data:** `bossType` now names the art for regular enemies too (`LoaderBot`, `LazerDrone`, `TzerCrab`, `ToxicSlime`). New `tzer_crab` and `toxic_slime` entries, and the `mapFights` list. Adding a map fight or changing a group needs no code.
+- **My calls (change freely):** Tzer Crab 100 HP / 15 ATK and Toxic Slime 100 HP / 13 ATK are guesses. Every fight is at least 15 damage a hit (`BattleManager`), so attack under 15 only matters when enemies are combined. Every chapter draws from the same 4 groups; there's no per-chapter enemy list yet. The art team's name "Security Drone" is kept as **Lazer Drone** because the events already use that name.
+- **Battle code touched (tell Davin):** `BossAnimator.cs` (4 new `BossType` values after the bosses; `ApplyBossPreset` returns whether it found the preset), `BattleManager.cs` (Next Stage in a standalone test only steps through the 3 bosses), `BattleManager.Run.cs` (map fights, enemy art, chapter background), `Editor/BattleUISetup.cs` (the enemy builder; auto-run version not bumped). `BattleFlowController` is unchanged.
+- Compiled outside Unity (game and editor code, 0 errors) and Unity reloaded the scripts without errors. **Not yet play-tested** in Unity.
+
 ## Battle uses the shared pause screen - 17 December 2026
 
 - **One pause screen everywhere:** the battle's pause icon, Esc and P now open the same pause screen as the map and events (`SharedGameHUD`): Exit and Settings, gold, Resume, the 3 party cards, and Backpack / Map / Team. The battle's own pause (Resume / Restart / Main Menu) is deleted. **Lazulite → Use Shared Pause in Battle** (`BattlePauseBuilder.cs`) puts the shared HUD in `BattleScene` and removes the old panel; run it once. Until it has been run, the battle can't be paused (a warning in the Console says so).
@@ -101,7 +179,7 @@ Built from the team's two Google Docs: "Lazelite - Encounters & Random Events" a
 - **Turn effects:** damage up/down, invulnerable, can't act (charging, recovering, frozen), next-attack bonus, stun, bleed, lifesteal, deflect (lower against bosses), Undead and shields. A "turn" is one round (party acts, then the enemy acts). Effects count down at the end of the round.
 - All 15 items from the doc work, plus Protein Powder. They use the three old item icons until they get their own.
 - The hard-coded Health Potion / SP Cell / Atk Booster are no longer in the menu. The fields stay because their icons are borrowed.
-- **One enemy slot:** event fights combine their enemies into one stand-in with the total HP and attack (e.g. "2x Lazer Drone"), using the Experiment 819 sprite. Map Fight nodes are unchanged (Experiment 819).
+- **One enemy slot:** event fights combine their enemies into one stand-in with the total HP and attack (e.g. "2x Lazer Drone"), using the Experiment 819 sprite. Map Fight nodes are unchanged (Experiment 819). *(20 Dec: they now use the enemies' own sprites, and map fights pick regular enemies; see the top.)*
 
 **Events** (`encounters.json`, `EncounterData.cs`, `ExploreController.cs`)
 - ENC_01 to ENC_10 are in. The intro and result lines are placeholders.
@@ -125,7 +203,7 @@ Built from the team's two Google Docs: "Lazelite - Encounters & Random Events" a
 - Doc names that differed: Bloody Scalpel = Bloody Knife, Pedestal Sword = Stone Sword, Necromancy Potion = Necro Potion, Vampiric Syringe = Vampire Syringe. The item doc's names are used.
 - **Protein Powder** isn't in the item doc. Placeholder: +10 max HP for the run and heal 10.
 - ENC_06's failed pod roll gives -25 HP plus a Protein Powder. The success gives +20 max HP to every hero.
-- **Vampire Syringe** heals 0.5% of damage dealt, as written. That rounds up to 1 HP a hit; 50% may have been meant.
+- **Vampire Syringe** heals 50% of damage dealt (changed 22 Dec): 10 HP for a normal attack, 22 for a special, more on a crit. The doc's 0.5% only gave 1 HP a hit.
 - **Eastern Blade** has no duration in the doc: 3 turns.
 - Revive items revive the first downed ally.
 - Event damage never drops a hero below 1 HP. "-X HP" and "+20 Max HP" apply to the whole party unless a hero is named.

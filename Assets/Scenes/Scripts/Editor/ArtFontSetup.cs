@@ -47,7 +47,7 @@ static class ArtFontSetup
         TMP_FontAsset label = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(LabelFontAsset);
         if (label == null)
         {
-            EditorUtility.DisplayDialog("Fonts", "Can't find " + LabelFontAsset + ".", "OK");
+            LazuliteAutoBuild.Dialog("Fonts", "Can't find " + LabelFontAsset + ".", "OK");
             return;
         }
         TMP_FontAsset body = GetOrCreate(BodyTtf, BodyFontAsset);
@@ -91,7 +91,7 @@ static class ArtFontSetup
         AssetDatabase.SaveAssets();
 
         Debug.Log($"ArtFontSetup: {changed} texts changed font.");
-        EditorUtility.DisplayDialog("Fonts",
+        LazuliteAutoBuild.Dialog("Fonts",
             $"{changed} texts changed. Labels, buttons and titles are Novecento Bold; dialogue, choices, item descriptions and tips are Montserrat SemiBold.",
             "OK");
     }

@@ -163,6 +163,7 @@ static partial class PauseScreenBuilder
         SetArray(screenSo, "heroRowArt", rowArt);
         SetArray(screenSo, "heroRowTags", new Object[0]); // the mockup's rows have no tag
         screenSo.FindProperty("goldText").objectReferenceValue = gold;
+        screenSo.FindProperty("motion").objectReferenceValue = AddSlotMotion(page, bar, buttons);
         SerializedProperty heroArt = screenSo.FindProperty("heroArt");
         heroArt.arraySize = HeroIds.Length;
         for (int i = 0; i < HeroIds.Length; i++)
@@ -176,6 +177,37 @@ static partial class PauseScreenBuilder
         screenSo.ApplyModifiedPropertiesWithoutUndo();
         page.gameObject.SetActive(false);
         return screen;
+    }
+
+    // How close each slot feels in the parallax: the middle one is the biggest, so it moves most.
+    static readonly float[] SlotDepths = { 1f, 1.35f, 1.15f };
+
+    static TeamSlotMotion AddSlotMotion(RectTransform page, RectTransform bar, Object[] buttons)
+    {
+        var motion = page.gameObject.AddComponent<TeamSlotMotion>();
+        var so = new SerializedObject(motion);
+        so.FindProperty("pointerArea").objectReferenceValue = page;
+        so.FindProperty("sideBar").objectReferenceValue = bar;
+        so.FindProperty("watermark").objectReferenceValue = Need(page, "Watermark");
+        SerializedProperty slots = so.FindProperty("slots");
+        slots.arraySize = buttons.Length;
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            SerializedProperty entry = slots.GetArrayElementAtIndex(i);
+            Transform slot = ((Button)buttons[i]).transform;
+            entry.FindPropertyRelative("button").objectReferenceValue = buttons[i];
+            entry.FindPropertyRelative("filled").objectReferenceValue = Need(slot, "Filled");
+            entry.FindPropertyRelative("filledShadow").objectReferenceValue = Need(slot, "Filled/Shadow");
+            entry.FindPropertyRelative("portrait").objectReferenceValue = Need(slot, "Filled/Frame/PortraitHolder/Portrait");
+            entry.FindPropertyRelative("empty").objectReferenceValue = Need(slot, "Empty");
+            entry.FindPropertyRelative("emptyShadow").objectReferenceValue = Need(slot, "Empty/Shadow");
+            entry.FindPropertyRelative("selected").objectReferenceValue = Need(slot, "Selected");
+            entry.FindPropertyRelative("number").objectReferenceValue = Need(page, "Numbers/Number" + (i + 1));
+            entry.FindPropertyRelative("numberShadow").objectReferenceValue = Need(page, "Numbers/Number" + (i + 1) + "Shadow");
+            entry.FindPropertyRelative("depth").floatValue = SlotDepths[i];
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return motion;
     }
 
     // ---------- Backpack ----------

@@ -59,7 +59,7 @@ static partial class PauseScreenBuilder
         SceneSetup[] previous = EditorSceneManager.GetSceneManagerSetup();
         Run();
         if (previous.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(previous);
-        EditorUtility.DisplayDialog("16 Dec screens",
+        LazuliteAutoBuild.Dialog("16 Dec screens",
             "Rebuilt the pause screen with its Team and Backpack pages, and added the hero art to the main menu.", "OK");
     }
 

@@ -2,7 +2,7 @@
 
 `Assets/Data/encounters.json` holds the **Event** node's random events. The 10 events from the team's "Lazelite - Encounters & Random Events" doc (ENC_01 to ENC_10) are in it. Their intro and result lines are placeholder writing; replace them freely. Each event is entered from an Event node on the map and returns to the map after its result.
 
-Heroes, items and enemies that events refer to live in `Assets/Resources/GameData/`: `characters.json`, `items.json` and `enemies.json`. Use the ids from those files.
+Heroes, items and enemies that events refer to live in `Assets/Resources/GameData/`: `characters.json`, `items.json` and `enemies.json`. Use the ids from those files. Regular enemies with their own sprites: `loader_bot`, `lazer_drone`, `tzer_crab`, `toxic_slime`.
 
 ## How to add an event
 

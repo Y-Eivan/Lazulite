@@ -1,0 +1,3549 @@
+fileFormatVersion: 2
+guid: 173d753af92f57b43bf11957b27e9a8e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 659361714211502989
+    second: toxic slime_0
+  - first:
+      213: 5139456379143869544
+    second: toxic slime_1
+  - first:
+      213: -8674467911676155618
+    second: toxic slime_2
+  - first:
+      213: -7245120715586071276
+    second: toxic slime_3
+  - first:
+      213: -370246168512962657
+    second: toxic slime_4
+  - first:
+      213: -2006678228024148467
+    second: toxic slime_5
+  - first:
+      213: 4734284634233872453
+    second: toxic slime_6
+  - first:
+      213: 7842955894165085655
+    second: toxic slime_7
+  - first:
+      213: -813003325920394279
+    second: toxic slime_8
+  - first:
+      213: 7360406939130532494
+    second: toxic slime_9
+  - first:
+      213: 2417374533180530200
+    second: toxic slime_10
+  - first:
+      213: -7684488784371984269
+    second: toxic slime_11
+  - first:
+      213: 9123572869328332492
+    second: toxic slime_12
+  - first:
+      213: -8642717683085466005
+    second: toxic slime_13
+  - first:
+      213: -343664894348632937
+    second: toxic slime_14
+  - first:
+      213: 4558300894210948952
+    second: toxic slime_15
+  - first:
+      213: -7478951716673861011
+    second: toxic slime_16
+  - first:
+      213: -4980767887917129508
+    second: toxic slime_17
+  - first:
+      213: -7680768734655575074
+    second: toxic slime_18
+  - first:
+      213: 21402389724227500
+    second: toxic slime_19
+  - first:
+      213: -1644708093517224668
+    second: toxic slime_20
+  - first:
+      213: -8236093880549789765
+    second: toxic slime_21
+  - first:
+      213: 8688655946090761179
+    second: toxic slime_22
+  - first:
+      213: -8831655388631092041
+    second: toxic slime_23
+  - first:
+      213: 8134591299787308373
+    second: toxic slime_24
+  - first:
+      213: 4657645490348659745
+    second: toxic slime_25
+  - first:
+      213: 9055521835183442474
+    second: toxic slime_26
+  - first:
+      213: -6397483369953983662
+    second: toxic slime_27
+  - first:
+      213: 7216264758094919852
+    second: toxic slime_28
+  - first:
+      213: -4484804500027525182
+    second: toxic slime_29
+  - first:
+      213: -1662898922939897741
+    second: toxic slime_30
+  - first:
+      213: 1849960439859082335
+    second: toxic slime_31
+  - first:
+      213: 6676124883853153159
+    second: toxic slime_32
+  - first:
+      213: 7882754920113808283
+    second: toxic slime_33
+  - first:
+      213: -1025826390503307601
+    second: toxic slime_34
+  - first:
+      213: 3595760001419521563
+    second: toxic slime_35
+  - first:
+      213: -4147251863028442376
+    second: toxic slime_36
+  - first:
+      213: -6453497427586419972
+    second: toxic slime_37
+  - first:
+      213: -2121362270597868884
+    second: toxic slime_38
+  - first:
+      213: -518825954005494338
+    second: toxic slime_39
+  - first:
+      213: 3416144525574921644
+    second: toxic slime_40
+  - first:
+      213: -2259534575090509818
+    second: toxic slime_41
+  - first:
+      213: 6387016338963335243
+    second: toxic slime_42
+  - first:
+      213: 4780291565767489791
+    second: toxic slime_43
+  - first:
+      213: -5852541591207370414
+    second: toxic slime_44
+  - first:
+      213: 8108829830256598576
+    second: toxic slime_45
+  - first:
+      213: -9099938630017635673
+    second: toxic slime_46
+  - first:
+      213: -2819609173102355293
+    second: toxic slime_47
+  - first:
+      213: 2428580020255658436
+    second: toxic slime_48
+  - first:
+      213: 6337553677080390905
+    second: toxic slime_49
+  - first:
+      213: -8715976429032535662
+    second: toxic slime_50
+  - first:
+      213: -2355768818246124007
+    second: toxic slime_51
+  - first:
+      213: -3909406795699899249
+    second: toxic slime_52
+  - first:
+      213: -242672895502357046
+    second: toxic slime_53
+  - first:
+      213: -6839130959203028783
+    second: toxic slime_54
+  - first:
+      213: -68023824603983327
+    second: toxic slime_55
+  - first:
+      213: 1875888515749586750
+    second: toxic slime_56
+  - first:
+      213: -7729028833279676712
+    second: toxic slime_57
+  - first:
+      213: -6825553881512495537
+    second: toxic slime_58
+  - first:
+      213: -1005155550074621568
+    second: toxic slime_59
+  - first:
+      213: -7346105851566606564
+    second: toxic slime_60
+  - first:
+      213: -62361174234969252
+    second: toxic slime_61
+  - first:
+      213: 6855741826886697156
+    second: toxic slime_62
+  - first:
+      213: 5341370180427625948
+    second: toxic slime_63
+  - first:
+      213: 3280114617229625142
+    second: toxic slime_64
+  - first:
+      213: 2561947596808255594
+    second: toxic slime_65
+  - first:
+      213: -1046533984864661826
+    second: toxic slime_66
+  - first:
+      213: 6491625390600259730
+    second: toxic slime_67
+  - first:
+      213: -1137545435755946915
+    second: toxic slime_68
+  - first:
+      213: -82348957053259088
+    second: toxic slime_69
+  - first:
+      213: -410025740692921310
+    second: toxic slime_70
+  - first:
+      213: 6063997409291051687
+    second: toxic slime_71
+  - first:
+      213: 1661760530722146131
+    second: toxic slime_72
+  - first:
+      213: 2157109834378871584
+    second: toxic slime_73
+  - first:
+      213: 4019325109881777203
+    second: toxic slime_74
+  - first:
+      213: 4348345670216731768
+    second: toxic slime_75
+  - first:
+      213: -4899851955286765122
+    second: toxic slime_76
+  - first:
+      213: -105436839738772569
+    second: toxic slime_77
+  - first:
+      213: 7649942778827934457
+    second: toxic slime_78
+  - first:
+      213: 7740705525489566151
+    second: toxic slime_79
+  - first:
+      213: 5509865140657343974
+    second: toxic slime_80
+  - first:
+      213: -3037166434884377386
+    second: toxic slime_81
+  - first:
+      213: -3810792117471626300
+    second: toxic slime_82
+  - first:
+      213: 6682534785977377665
+    second: toxic slime_83
+  - first:
+      213: -9151613726994556734
+    second: toxic slime_84
+  - first:
+      213: -9074784431050424828
+    second: toxic slime_85
+  - first:
+      213: -3611209541769333102
+    second: toxic slime_86
+  - first:
+      213: -5839420542167772086
+    second: toxic slime_87
+  - first:
+      213: 2514356268099285010
+    second: toxic slime_88
+  - first:
+      213: 6950281530052425310
+    second: toxic slime_89
+  - first:
+      213: -8585949345559895364
+    second: toxic slime_90
+  - first:
+      213: -3009582728047449570
+    second: toxic slime_91
+  - first:
+      213: -8447800666253408070
+    second: toxic slime_92
+  - first:
+      213: -7929008986789872065
+    second: toxic slime_93
+  - first:
+      213: 8884008774221313980
+    second: toxic slime_94
+  - first:
+      213: -1707341988934247970
+    second: toxic slime_95
+  - first:
+      213: 1919006001526918741
+    second: toxic slime_96
+  - first:
+      213: -13495216703283257
+    second: toxic slime_97
+  - first:
+      213: -7711551070257005183
+    second: toxic slime_98
+  - first:
+      213: 1078698717312597786
+    second: toxic slime_99
+  - first:
+      213: -5875740653341147872
+    second: toxic slime_100
+  - first:
+      213: -6677927391435829311
+    second: toxic slime_101
+  - first:
+      213: -4030731713856309897
+    second: toxic slime_102
+  - first:
+      213: -307652223215862629
+    second: toxic slime_103
+  - first:
+      213: -4929287520882318933
+    second: toxic slime_104
+  - first:
+      213: 477088756949839462
+    second: toxic slime_105
+  - first:
+      213: 114907563492085693
+    second: toxic slime_106
+  - first:
+      213: -1040959222811656865
+    second: toxic slime_107
+  - first:
+      213: 4388432268469112002
+    second: toxic slime_108
+  - first:
+      213: -2942780928456763994
+    second: toxic slime_109
+  - first:
+      213: -5705631824974209977
+    second: toxic slime_110
+  - first:
+      213: 433085934272331293
+    second: toxic slime_111
+  - first:
+      213: 5676871417452798498
+    second: toxic slime_112
+  - first:
+      213: 7407790562978219313
+    second: toxic slime_113
+  - first:
+      213: -7108294362532434267
+    second: toxic slime_114
+  - first:
+      213: 3432553657927333762
+    second: toxic slime_115
+  - first:
+      213: -2436026427728769737
+    second: toxic slime_116
+  - first:
+      213: -7542050151448677843
+    second: toxic slime_117
+  - first:
+      213: 1247079393613250344
+    second: toxic slime_118
+  - first:
+      213: -8628171200952646115
+    second: toxic slime_119
+  - first:
+      213: -1194609490148146371
+    second: toxic slime_120
+  - first:
+      213: 8791587826417582053
+    second: toxic slime_121
+  - first:
+      213: -6882243382928466731
+    second: toxic slime_122
+  - first:
+      213: -4761399057205405219
+    second: toxic slime_123
+  - first:
+      213: -2968348729571360399
+    second: toxic slime_124
+  - first:
+      213: -6592503881813661884
+    second: toxic slime_125
+  - first:
+      213: -4303503373254991476
+    second: toxic slime_126
+  - first:
+      213: -3799841242594587984
+    second: toxic slime_127
+  - first:
+      213: 8659383738247762293
+    second: toxic slime_128
+  - first:
+      213: 1420727385892380372
+    second: toxic slime_129
+  - first:
+      213: 5563639987648585421
+    second: toxic slime_130
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: toxic slime_0
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 1006
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8bb1125cf5862900800000000000000
+      internalID: 659361714211502989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_1
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 983
+        width: 33
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8645c79c854035740800000000000000
+      internalID: 5139456379143869544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_2
+      rect:
+        serializedVersion: 2
+        x: 798
+        y: 943
+        width: 65
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e19a405c4691e9780800000000000000
+      internalID: -8674467911676155618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_3
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 959
+        width: 67
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4151ba07819247b90800000000000000
+      internalID: -7245120715586071276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_4
+      rect:
+        serializedVersion: 2
+        x: 958
+        y: 947
+        width: 79
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9fd556421f9cdaf0800000000000000
+      internalID: -370246168512962657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_5
+      rect:
+        serializedVersion: 2
+        x: 1096
+        y: 977
+        width: 121
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0e3c1098c8d624e0800000000000000
+      internalID: -2006678228024148467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_6
+      rect:
+        serializedVersion: 2
+        x: 1522
+        y: 1014
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 540a911aace83b140800000000000000
+      internalID: 4734284634233872453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_7
+      rect:
+        serializedVersion: 2
+        x: 1527
+        y: 1011
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7dd14ccf4d6c7dc60800000000000000
+      internalID: 7842955894165085655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_8
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 562
+        width: 259
+        height: 448
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d3cd4558c1a7b4f0800000000000000
+      internalID: -813003325920394279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_9
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 990
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8212313d1b652660800000000000000
+      internalID: 7360406939130532494
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_10
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 991
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81e1d43845d3c8120800000000000000
+      internalID: 2417374533180530200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_11
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 995
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 378d80f2a263b5590800000000000000
+      internalID: -7684488784371984269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_12
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 973
+        width: 67
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc6e4b69f217d9e70800000000000000
+      internalID: 9123572869328332492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_13
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 989
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6624bdee06ee0880800000000000000
+      internalID: -8642717683085466005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_14
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 973
+        width: 71
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79cd392799e0b3bf0800000000000000
+      internalID: -343664894348632937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_15
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 990
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85ff9ca2386524f30800000000000000
+      internalID: 4558300894210948952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_16
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 994
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6a4b53f90d653890800000000000000
+      internalID: -7478951716673861011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_17
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 991
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd0e604cef1c0eab0800000000000000
+      internalID: -4980767887917129508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_18
+      rect:
+        serializedVersion: 2
+        x: 1070
+        y: 975
+        width: 29
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edb8de0c78d686590800000000000000
+      internalID: -7680768734655575074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_19
+      rect:
+        serializedVersion: 2
+        x: 1238
+        y: 959
+        width: 31
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca76bdc2c590c4000800000000000000
+      internalID: 21402389724227500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_20
+      rect:
+        serializedVersion: 2
+        x: 1276
+        y: 977
+        width: 19
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42522b6f3b2dc29e0800000000000000
+      internalID: -1644708093517224668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_21
+      rect:
+        serializedVersion: 2
+        x: 1294
+        y: 967
+        width: 53
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbfaf09904483bd80800000000000000
+      internalID: -8236093880549789765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_22
+      rect:
+        serializedVersion: 2
+        x: 1342
+        y: 961
+        width: 51
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdb435a6c8e449870800000000000000
+      internalID: 8688655946090761179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_23
+      rect:
+        serializedVersion: 2
+        x: 1398
+        y: 991
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b4baf55738af6580800000000000000
+      internalID: -8831655388631092041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_24
+      rect:
+        serializedVersion: 2
+        x: 1400
+        y: 937
+        width: 35
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55d3ec030bfd3e070800000000000000
+      internalID: 8134591299787308373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_25
+      rect:
+        serializedVersion: 2
+        x: 1428
+        y: 967
+        width: 37
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1249eed65e743a040800000000000000
+      internalID: 4657645490348659745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_26
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 989
+        width: 33
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2a07e1812dabad70800000000000000
+      internalID: 9055521835183442474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_27
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 973
+        width: 21
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2538c6535c29737a0800000000000000
+      internalID: -6397483369953983662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_28
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 978
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca8fa676092552460800000000000000
+      internalID: 7216264758094919852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_29
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 957
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c739c89116c2c1c0800000000000000
+      internalID: -4484804500027525182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_30
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 959
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 378a9c07d323ce8e0800000000000000
+      internalID: -1662898922939897741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_31
+      rect:
+        serializedVersion: 2
+        x: 526
+        y: 557
+        width: 275
+        height: 435
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f547352f7316ca910800000000000000
+      internalID: 1849960439859082335
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_32
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 976
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7839632d53c56ac50800000000000000
+      internalID: 6676124883853153159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_33
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 975
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b93a8d0d5db256d60800000000000000
+      internalID: 7882754920113808283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_34
+      rect:
+        serializedVersion: 2
+        x: 984
+        y: 967
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa644d8355883c1f0800000000000000
+      internalID: -1025826390503307601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_35
+      rect:
+        serializedVersion: 2
+        x: 1256
+        y: 977
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1e2b2e8ba4b6e130800000000000000
+      internalID: 3595760001419521563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_36
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 575
+        width: 239
+        height: 381
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fadc1657600276c0800000000000000
+      internalID: -4147251863028442376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_37
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 943
+        width: 19
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf270dd18429076a0800000000000000
+      internalID: -6453497427586419972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_38
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 919
+        width: 39
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca2191d11486f82e0800000000000000
+      internalID: -2121362270597868884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_39
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 599
+        width: 439
+        height: 337
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb5df3f2b82ccc8f0800000000000000
+      internalID: -518825954005494338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_40
+      rect:
+        serializedVersion: 2
+        x: 1454
+        y: 933
+        width: 29
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cadd944b855986f20800000000000000
+      internalID: 3416144525574921644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_41
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 815
+        width: 15
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6085406864584a0e0800000000000000
+      internalID: -2259534575090509818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_42
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 611
+        width: 291
+        height: 303
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b48868a358d33a850800000000000000
+      internalID: 6387016338963335243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_43
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 629
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff8fd5c1ad1075240800000000000000
+      internalID: 4780291565767489791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_44
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 637
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 251a2ee4e6897cea0800000000000000
+      internalID: -5852541591207370414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_45
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 622
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03e1988a4c9588070800000000000000
+      internalID: 8108829830256598576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_46
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 615
+        width: 23
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7aaa1ff870686b180800000000000000
+      internalID: -9099938630017635673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_47
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 623
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ac1dcf556cbed8d0800000000000000
+      internalID: -2819609173102355293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_48
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 631
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c113f749ac04b120800000000000000
+      internalID: 2428580020255658436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_49
+      rect:
+        serializedVersion: 2
+        x: 1093
+        y: 639
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fce853dd7383f750800000000000000
+      internalID: 6337553677080390905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_50
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 625
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29986d4fd91aa0780800000000000000
+      internalID: -8715976429032535662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_51
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 622
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91e7f7fbdb0ae4fd0800000000000000
+      internalID: -2355768818246124007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_52
+      rect:
+        serializedVersion: 2
+        x: 1502
+        y: 601
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f843fc37b3ffeb9c0800000000000000
+      internalID: -3909406795699899249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_53
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 605
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acd67fa894ad1acf0800000000000000
+      internalID: -242672895502357046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_54
+      rect:
+        serializedVersion: 2
+        x: 1082
+        y: 493
+        width: 73
+        height: 119
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d0b35cb0a68611a0800000000000000
+      internalID: -6839130959203028783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_55
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 461
+        width: 177
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 122573221b45e0ff0800000000000000
+      internalID: -68023824603983327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_56
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 527
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e372d7b8aae780a10800000000000000
+      internalID: 1875888515749586750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_57
+      rect:
+        serializedVersion: 2
+        x: 221
+        y: 525
+        width: 38
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8deec9de939fcb490800000000000000
+      internalID: -7729028833279676712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_58
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 523
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f46b82978e2c641a0800000000000000
+      internalID: -6825553881512495537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_59
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 517
+        width: 12
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0813acd4a58fc02f0800000000000000
+      internalID: -1005155550074621568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_60
+      rect:
+        serializedVersion: 2
+        x: 268
+        y: 423
+        width: 177
+        height: 141
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1734fa36a36d0a90800000000000000
+      internalID: -7346105851566606564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_61
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 343
+        width: 325
+        height: 220
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5bc2f9a7d2722ff0800000000000000
+      internalID: -62361174234969252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_62
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 535
+        width: 35
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c08e574edc742f50800000000000000
+      internalID: 6855741826886697156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_63
+      rect:
+        serializedVersion: 2
+        x: 756
+        y: 535
+        width: 21
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd5b04a11eb502a40800000000000000
+      internalID: 5341370180427625948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_64
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 407
+        width: 293
+        height: 181
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 637c9869dde458d20800000000000000
+      internalID: 3280114617229625142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_65
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 525
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a68fbe8f3cddd8320800000000000000
+      internalID: 2561947596808255594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_66
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 396
+        width: 406
+        height: 201
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebe84c2b2e6f971f0800000000000000
+      internalID: -1046533984864661826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_67
+      rect:
+        serializedVersion: 2
+        x: 1142
+        y: 529
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29882ad06e2e61a50800000000000000
+      internalID: 6491625390600259730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_68
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 511
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5c56e10470a630f0800000000000000
+      internalID: -1137545435755946915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_69
+      rect:
+        serializedVersion: 2
+        x: 1090
+        y: 511
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b277335f007bdef0800000000000000
+      internalID: -82348957053259088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_70
+      rect:
+        serializedVersion: 2
+        x: 244
+        y: 477
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2246b31e2cb4f4af0800000000000000
+      internalID: -410025740692921310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_71
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 487
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a2aeabe385a72450800000000000000
+      internalID: 6063997409291051687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_72
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 441
+        width: 57
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3574577f562cf0710800000000000000
+      internalID: 1661760530722146131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_73
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 441
+        width: 47
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02387ab27f79fed10800000000000000
+      internalID: 2157109834378871584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_74
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 351
+        width: 9
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33caf4364e287c730800000000000000
+      internalID: 4019325109881777203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_75
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 391
+        width: 63
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87c40e9395d685c30800000000000000
+      internalID: 4348345670216731768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_76
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 403
+        width: 19
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb111217b9a300cb0800000000000000
+      internalID: -4899851955286765122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_77
+      rect:
+        serializedVersion: 2
+        x: 286
+        y: 397
+        width: 24
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a3712db0c9698ef0800000000000000
+      internalID: -105436839738772569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_78
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 385
+        width: 11
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fa8a1c1d6e0a2a60800000000000000
+      internalID: 7649942778827934457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_79
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 356
+        width: 61
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c185b5d9a28c6b60800000000000000
+      internalID: 7740705525489566151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_80
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 395
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ed40352729f67c40800000000000000
+      internalID: 5509865140657343974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_81
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 383
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d42af41831d9d5d0800000000000000
+      internalID: -3037166434884377386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_82
+      rect:
+        serializedVersion: 2
+        x: 344
+        y: 371
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cbbe3572c85d1bc0800000000000000
+      internalID: -3810792117471626300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_83
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 358
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1836f557bf12dbc50800000000000000
+      internalID: 6682534785977377665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_84
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 387
+        height: 353
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c896e87dcfeef080800000000000000
+      internalID: -9151613726994556734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_85
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 243
+        width: 63
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40e7ef5e3a3ef0280800000000000000
+      internalID: -9074784431050424828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_86
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 351
+        width: 19
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29676550e0862edc0800000000000000
+      internalID: -3611209541769333102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_87
+      rect:
+        serializedVersion: 2
+        x: 735
+        y: 293
+        width: 78
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4498f994f536fea0800000000000000
+      internalID: -5839420542167772086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_88
+      rect:
+        serializedVersion: 2
+        x: 750
+        y: 336
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 210b5d644b9c4e220800000000000000
+      internalID: 2514356268099285010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_89
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 0
+        width: 310
+        height: 344
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e56bbb73a3c547060800000000000000
+      internalID: 6950281530052425310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_90
+      rect:
+        serializedVersion: 2
+        x: 778
+        y: 0
+        width: 201
+        height: 350
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb2a76e7f8498d880800000000000000
+      internalID: -8585949345559895364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_91
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 325
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1aa49c4470db36d0800000000000000
+      internalID: -3009582728047449570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_92
+      rect:
+        serializedVersion: 2
+        x: 931
+        y: 0
+        width: 350
+        height: 320
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab848aa6d0263ca80800000000000000
+      internalID: -8447800666253408070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_93
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 285
+        width: 29
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3e7281165086f190800000000000000
+      internalID: -7929008986789872065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_94
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 323
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb73ae029e65a4b70800000000000000
+      internalID: 8884008774221313980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_95
+      rect:
+        serializedVersion: 2
+        x: 1081
+        y: 318
+        width: 23
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed91777c18d4e48e0800000000000000
+      internalID: -1707341988934247970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_96
+      rect:
+        serializedVersion: 2
+        x: 1100
+        y: 319
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55ecad28acda1aa10800000000000000
+      internalID: 1919006001526918741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_97
+      rect:
+        serializedVersion: 2
+        x: 1102
+        y: 325
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cfdb320c2e00dff0800000000000000
+      internalID: -13495216703283257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_98
+      rect:
+        serializedVersion: 2
+        x: 1102
+        y: 319
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18d3c0eb8211bf490800000000000000
+      internalID: -7711551070257005183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_99
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 241
+        width: 144
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1f3619a4ce48fe00800000000000000
+      internalID: 1078698717312597786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_100
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 303
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02d774db10d257ea0800000000000000
+      internalID: -5875740653341147872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_101
+      rect:
+        serializedVersion: 2
+        x: 990
+        y: 255
+        width: 57
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cfcd9d2b6c3353a0800000000000000
+      internalID: -6677927391435829311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_102
+      rect:
+        serializedVersion: 2
+        x: 1323
+        y: 0
+        width: 213
+        height: 316
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77571baacd6ff08c0800000000000000
+      internalID: -4030731713856309897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_103
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 279
+        width: 5
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9cfbd8deeffabbf0800000000000000
+      internalID: -307652223215862629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_104
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 271
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba12b02cd17a79bb0800000000000000
+      internalID: -4929287520882318933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_105
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 239
+        width: 44
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66ee35c52b5fe9600800000000000000
+      internalID: 477088756949839462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_106
+      rect:
+        serializedVersion: 2
+        x: 1178
+        y: 273
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbf83f7f1db389100800000000000000
+      internalID: 114907563492085693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_107
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 245
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5df4a22a15cd81f0800000000000000
+      internalID: -1040959222811656865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_108
+      rect:
+        serializedVersion: 2
+        x: 1190
+        y: 255
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cc86f2b5e7d6ec30800000000000000
+      internalID: 4388432268469112002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_109
+      rect:
+        serializedVersion: 2
+        x: 1262
+        y: 102
+        width: 125
+        height: 154
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a55a8b46542927d0800000000000000
+      internalID: -2942780928456763994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_110
+      rect:
+        serializedVersion: 2
+        x: 1269
+        y: 241
+        width: 26
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74c9f3db51681d0b0800000000000000
+      internalID: -5705631824974209977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_111
+      rect:
+        serializedVersion: 2
+        x: 942
+        y: 225
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1e3585dc51a20600800000000000000
+      internalID: 433085934272331293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_112
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 222
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 222a7d01a7c48ce40800000000000000
+      internalID: 5676871417452798498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_113
+      rect:
+        serializedVersion: 2
+        x: 1126
+        y: 234
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 135cec4d442cdc660800000000000000
+      internalID: 7407790562978219313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_114
+      rect:
+        serializedVersion: 2
+        x: 1190
+        y: 193
+        width: 111
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aea75a40f34a5d90800000000000000
+      internalID: -7108294362532434267
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_115
+      rect:
+        serializedVersion: 2
+        x: 1108
+        y: 204
+        width: 11
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 287f93d8d51e2af20800000000000000
+      internalID: 3432553657927333762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_116
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 0
+        width: 201
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73d43cfdede713ed0800000000000000
+      internalID: -2436026427728769737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_117
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 171
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2278b4c851455790800000000000000
+      internalID: -7542050151448677843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_118
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 157
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82ff607e9148e4110800000000000000
+      internalID: 1247079393613250344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_119
+      rect:
+        serializedVersion: 2
+        x: 1080
+        y: 155
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1646f9b104924880800000000000000
+      internalID: -8628171200952646115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_120
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 115
+        width: 17
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d33c86e7ff4eb6fe0800000000000000
+      internalID: -1194609490148146371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_121
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 95
+        width: 5
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5efb44d5c8ef10a70800000000000000
+      internalID: 8791587826417582053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_122
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 62
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5dc14ce5b1c5d70a0800000000000000
+      internalID: -6882243382928466731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_123
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 63
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd95461d8cc1cedb0800000000000000
+      internalID: -4761399057205405219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_124
+      rect:
+        serializedVersion: 2
+        x: 1090
+        y: 71
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 171ca64be8e4ec6d0800000000000000
+      internalID: -2968348729571360399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_125
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 29
+        width: 27
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 447ec18e5a8b284a0800000000000000
+      internalID: -6592503881813661884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_126
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 37
+        width: 23
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c81e073ab72e644c0800000000000000
+      internalID: -4303503373254991476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_127
+      rect:
+        serializedVersion: 2
+        x: 1334
+        y: 53
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ba4544b580444bc0800000000000000
+      internalID: -3799841242594587984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_128
+      rect:
+        serializedVersion: 2
+        x: 1350
+        y: 54
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5715d0c61af4c2870800000000000000
+      internalID: 8659383738247762293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_129
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 17
+        width: 31
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ded8c6b70077b310800000000000000
+      internalID: 1420727385892380372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: toxic slime_130
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 0
+        width: 86
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dced3f16715063d40800000000000000
+      internalID: 5563639987648585421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      toxic slime_0: 659361714211502989
+      toxic slime_1: 5139456379143869544
+      toxic slime_10: 2417374533180530200
+      toxic slime_100: -5875740653341147872
+      toxic slime_101: -6677927391435829311
+      toxic slime_102: -4030731713856309897
+      toxic slime_103: -307652223215862629
+      toxic slime_104: -4929287520882318933
+      toxic slime_105: 477088756949839462
+      toxic slime_106: 114907563492085693
+      toxic slime_107: -1040959222811656865
+      toxic slime_108: 4388432268469112002
+      toxic slime_109: -2942780928456763994
+      toxic slime_11: -7684488784371984269
+      toxic slime_110: -5705631824974209977
+      toxic slime_111: 433085934272331293
+      toxic slime_112: 5676871417452798498
+      toxic slime_113: 7407790562978219313
+      toxic slime_114: -7108294362532434267
+      toxic slime_115: 3432553657927333762
+      toxic slime_116: -2436026427728769737
+      toxic slime_117: -7542050151448677843
+      toxic slime_118: 1247079393613250344
+      toxic slime_119: -8628171200952646115
+      toxic slime_12: 9123572869328332492
+      toxic slime_120: -1194609490148146371
+      toxic slime_121: 8791587826417582053
+      toxic slime_122: -6882243382928466731
+      toxic slime_123: -4761399057205405219
+      toxic slime_124: -2968348729571360399
+      toxic slime_125: -6592503881813661884
+      toxic slime_126: -4303503373254991476
+      toxic slime_127: -3799841242594587984
+      toxic slime_128: 8659383738247762293
+      toxic slime_129: 1420727385892380372
+      toxic slime_13: -8642717683085466005
+      toxic slime_130: 5563639987648585421
+      toxic slime_14: -343664894348632937
+      toxic slime_15: 4558300894210948952
+      toxic slime_16: -7478951716673861011
+      toxic slime_17: -4980767887917129508
+      toxic slime_18: -7680768734655575074
+      toxic slime_19: 21402389724227500
+      toxic slime_2: -8674467911676155618
+      toxic slime_20: -1644708093517224668
+      toxic slime_21: -8236093880549789765
+      toxic slime_22: 8688655946090761179
+      toxic slime_23: -8831655388631092041
+      toxic slime_24: 8134591299787308373
+      toxic slime_25: 4657645490348659745
+      toxic slime_26: 9055521835183442474
+      toxic slime_27: -6397483369953983662
+      toxic slime_28: 7216264758094919852
+      toxic slime_29: -4484804500027525182
+      toxic slime_3: -7245120715586071276
+      toxic slime_30: -1662898922939897741
+      toxic slime_31: 1849960439859082335
+      toxic slime_32: 6676124883853153159
+      toxic slime_33: 7882754920113808283
+      toxic slime_34: -1025826390503307601
+      toxic slime_35: 3595760001419521563
+      toxic slime_36: -4147251863028442376
+      toxic slime_37: -6453497427586419972
+      toxic slime_38: -2121362270597868884
+      toxic slime_39: -518825954005494338
+      toxic slime_4: -370246168512962657
+      toxic slime_40: 3416144525574921644
+      toxic slime_41: -2259534575090509818
+      toxic slime_42: 6387016338963335243
+      toxic slime_43: 4780291565767489791
+      toxic slime_44: -5852541591207370414
+      toxic slime_45: 8108829830256598576
+      toxic slime_46: -9099938630017635673
+      toxic slime_47: -2819609173102355293
+      toxic slime_48: 2428580020255658436
+      toxic slime_49: 6337553677080390905
+      toxic slime_5: -2006678228024148467
+      toxic slime_50: -8715976429032535662
+      toxic slime_51: -2355768818246124007
+      toxic slime_52: -3909406795699899249
+      toxic slime_53: -242672895502357046
+      toxic slime_54: -6839130959203028783
+      toxic slime_55: -68023824603983327
+      toxic slime_56: 1875888515749586750
+      toxic slime_57: -7729028833279676712
+      toxic slime_58: -6825553881512495537
+      toxic slime_59: -1005155550074621568
+      toxic slime_6: 4734284634233872453
+      toxic slime_60: -7346105851566606564
+      toxic slime_61: -62361174234969252
+      toxic slime_62: 6855741826886697156
+      toxic slime_63: 5341370180427625948
+      toxic slime_64: 3280114617229625142
+      toxic slime_65: 2561947596808255594
+      toxic slime_66: -1046533984864661826
+      toxic slime_67: 6491625390600259730
+      toxic slime_68: -1137545435755946915
+      toxic slime_69: -82348957053259088
+      toxic slime_7: 7842955894165085655
+      toxic slime_70: -410025740692921310
+      toxic slime_71: 6063997409291051687
+      toxic slime_72: 1661760530722146131
+      toxic slime_73: 2157109834378871584
+      toxic slime_74: 4019325109881777203
+      toxic slime_75: 4348345670216731768
+      toxic slime_76: -4899851955286765122
+      toxic slime_77: -105436839738772569
+      toxic slime_78: 7649942778827934457
+      toxic slime_79: 7740705525489566151
+      toxic slime_8: -813003325920394279
+      toxic slime_80: 5509865140657343974
+      toxic slime_81: -3037166434884377386
+      toxic slime_82: -3810792117471626300
+      toxic slime_83: 6682534785977377665
+      toxic slime_84: -9151613726994556734
+      toxic slime_85: -9074784431050424828
+      toxic slime_86: -3611209541769333102
+      toxic slime_87: -5839420542167772086
+      toxic slime_88: 2514356268099285010
+      toxic slime_89: 6950281530052425310
+      toxic slime_9: 7360406939130532494
+      toxic slime_90: -8585949345559895364
+      toxic slime_91: -3009582728047449570
+      toxic slime_92: -8447800666253408070
+      toxic slime_93: -7929008986789872065
+      toxic slime_94: 8884008774221313980
+      toxic slime_95: -1707341988934247970
+      toxic slime_96: 1919006001526918741
+      toxic slime_97: -13495216703283257
+      toxic slime_98: -7711551070257005183
+      toxic slime_99: 1078698717312597786
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

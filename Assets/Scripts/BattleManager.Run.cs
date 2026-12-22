@@ -85,10 +85,11 @@ public partial class BattleManager
         }
     }
 
-    // Boss nodes fight the chapter's boss and event fights their enemies, both from enemies.json.
-    // Map Fight nodes keep the scene's enemy for now.
+    // Boss nodes fight the chapter's boss, event fights their enemies, and map Fight nodes one of the
+    // mapFights groups, all from enemies.json. A Fight node always gets the same group (seeded by the
+    // run and node), so Restart or Continue can't reroll it.
     // The battle has one enemy slot, so several enemies (e.g. 2x Lazer Drone) are combined into one
-    // stand-in with their total HP and attack, until fights support more than one enemy.
+    // stand-in with their total HP and attack and the first one's art, until fights support more than one enemy.
     void LoadRunEnemy(GameSession session)
     {
         enemyIsBoss = true;
@@ -98,24 +99,53 @@ public partial class BattleManager
             return;
         }
 
+        ApplyChapterBackground(session.chapter);
         EventFight fight = session.EventFight;
-        if (fight == null || bossUnit == null || fight.enemyIds == null || fight.enemyIds.Length == 0) return;
+        if (fight != null) LoadEnemyGroup(fight.enemyIds, fight.enemyHpPercent);
+        else LoadEnemyGroup(PickMapFight(session), 0f);
+    }
+
+    string[] PickMapFight(GameSession session)
+    {
+        IReadOnlyList<EnemyGroup> groups = GameData.MapFights;
+        if (groups.Count == 0)
+        {
+            Debug.LogWarning("enemies.json has no mapFights; the Fight node fights the scene's enemy.");
+            return null;
+        }
+        return groups[session.NodeRandom(RunRandom.MapFightSalt).Next(groups.Count)].enemyIds;
+    }
+
+    // Regular fights use the background of the chapter's boss (junkyard, lab, overpass).
+    void ApplyChapterBackground(int chapter)
+    {
+        EnemyDef boss = GameData.ChapterBoss(chapter);
+        if (backgroundController != null && boss != null && Enum.TryParse(boss.bossType, out BossType type))
+            backgroundController.ApplyForBoss(type);
+    }
+
+    void LoadEnemyGroup(string[] enemyIds, float hpPercent)
+    {
+        if (bossUnit == null || enemyIds == null || enemyIds.Length == 0) return;
 
         int hp = 0, attack = 0;
         bool anyBoss = false;
+        EnemyDef art = null;
         var counts = new Dictionary<string, int>();
         var order = new List<string>();
-        foreach (string id in fight.enemyIds)
+        foreach (string id in enemyIds)
         {
             EnemyDef def = GameData.Enemy(id);
-            if (def == null) { Debug.LogWarning($"Unknown enemy id '{id}' in an event fight."); continue; }
+            if (def == null) { Debug.LogWarning($"Unknown enemy id '{id}' in a fight."); continue; }
             hp += def.maxHp;
             attack += def.attack;
             anyBoss |= def.isBoss;
+            if (art == null && !string.IsNullOrEmpty(def.bossType)) art = def;
             if (!counts.ContainsKey(def.name)) { counts[def.name] = 0; order.Add(def.name); }
             counts[def.name]++;
         }
         if (hp <= 0) return;
+        if (art != null) ApplyEnemyArt(art);
 
         var name = new StringBuilder();
         foreach (string enemyName in order)
@@ -125,14 +155,24 @@ public partial class BattleManager
             name.Append(enemyName);
         }
 
-        float startPercent = fight.enemyHpPercent > 0f ? Mathf.Min(100f, fight.enemyHpPercent) : 100f;
-        bossUnit.unitName = name.ToString();
+        float startPercent = hpPercent > 0f ? Mathf.Min(100f, hpPercent) : 100f;
+        bossUnit.unitName = name.ToString(); // after the art preset, which sets its own display name
         bossUnit.maxHp = hp;
         bossUnit.currentHp = Mathf.Max(1, Mathf.RoundToInt(hp * startPercent / 100f));
         bossUnit.attack = attack;
         bossUnit.isDowned = false;
         enemyIsBoss = anyBoss;
         UpdateBossHP();
+    }
+
+    // The enemy's sprite and animations: its BossAnimator preset in BattleScene.
+    void ApplyEnemyArt(EnemyDef def)
+    {
+        if (bossAnimator == null) return;
+        if (!Enum.TryParse(def.bossType, out BossType type))
+            Debug.LogWarning($"Enemy '{def.id}' has bossType '{def.bossType}', which isn't a BossType; it keeps the scene's art.");
+        else if (!bossAnimator.ApplyBossPreset(type))
+            Debug.LogWarning($"BattleScene has no {type} art preset yet: run Lazulite > Build Enemy Animations.");
     }
 
     // A Boss node's fight: the chapter's boss (GameData.ChapterBoss), with its own art, animations and

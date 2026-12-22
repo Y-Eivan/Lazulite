@@ -18,6 +18,7 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] SettingsPageUI settingsPage;
     [SerializeField] TMP_Text statusText;
     [SerializeField] LoadingScreenUI loadingScreenPrefab;
+    CanvasGroup menuButtons; // off while Settings is open, so arrow keys can't reach the buttons behind it
     bool starting;
 
     bool SettingsOpen => settingsPage != null && settingsPage.IsOpen;
@@ -39,6 +40,9 @@ public class MainMenuController : MonoBehaviour
         if (settingsButton != null && settingsPage != null)
         {
             settingsPage.gameObject.SetActive(false);
+            Transform buttonRow = settingsButton.transform.parent;
+            if (!buttonRow.TryGetComponent(out menuButtons)) menuButtons = buttonRow.gameObject.AddComponent<CanvasGroup>();
+            settingsPage.Closed += () => menuButtons.interactable = true;
             settingsButton.onClick.AddListener(OpenSettings);
             settingsButton.interactable = true;
         }
@@ -55,6 +59,7 @@ public class MainMenuController : MonoBehaviour
     {
         if (starting || settingsPage == null) return;
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        if (menuButtons != null) menuButtons.interactable = false;
         settingsPage.Open();
     }
 
