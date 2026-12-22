@@ -1,5 +1,12 @@
 # Lazulite progress
 
+## Merged Davin's UI layout update - 22 December 2026
+
+- **Fight scene:** Davin's new layout (smaller party cards, slimmer boss bar, moved menus and characters, new lab background, shared pause screen) together with our four regular enemies and their sizes.
+- **Also taken from Davin:** the MAP lettering, the VN name/character/choice positions, screen scaling, and the loading screen layout.
+- **Kept ours:** `MainMenuScene`, `ShopScene`, and the day and time on the loading screen (Davin's version had it hidden).
+- Compiled in Unity, and all 3 bosses and 4 enemies were checked in a rendered preview. **Not yet play-tested.**
+
 ## Shop hover - 22 December 2026
 
 - **Everything clickable in the shop reacts now** (cards, bag slots, arrows, EXIT, PURCHASE, CANCEL): it grows on hover or keyboard/gamepad selection and dips while pressed. EMPTY, PURCHASED and unaffordable buttons stay still.
