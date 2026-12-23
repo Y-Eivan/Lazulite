@@ -72,6 +72,10 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
     public Button btnRestBack;
     public TextMeshProUGUI restAreYouSureText;
 
+    [Header("--- BACK BUTTON HOVER ---")]
+    public Sprite backNormalSprite;
+    public Sprite backHoverSprite;
+
     [Header("--- TOP BAR ---")]
     public TextMeshProUGUI bossNameText;
     public TextMeshProUGUI bossHpText;
@@ -82,7 +86,11 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
     public Image timeScaleImage;
     public Sprite timeScale1xSprite;
     public Sprite timeScale2xSprite;
+    public Sprite timeScale1xHoverSprite;
+    public Sprite timeScale2xHoverSprite;
     public Button btnPause;
+    public Sprite pauseNormalSprite;
+    public Sprite pauseHoverSprite;
     public TextMeshProUGUI timeScaleText;
     public TextMeshProUGUI timeLabelText;
     public TextMeshProUGUI pauseLabelText;
@@ -105,12 +113,23 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
     public BattleManager battleManager;
 
     private float currentTimeScale = 1f;
+    private bool isTimeScaleHovered = false;
+    private Image pauseButtonImage;
     private bool isPaused = false;
     private SharedGameHUD pauseHud;
     private bool menuEnabled = true;
 
     private readonly List<Item> currentItems = new List<Item>();
     private int selectedItemIndex = 0;
+
+    private struct BackHoverEntry
+    {
+        public RectTransform rect;
+        public Image image;
+        public Vector2 restPos;
+        public bool hovered;
+    }
+    private readonly List<BackHoverEntry> backButtons = new List<BackHoverEntry>();
 
     void Awake()
     {
@@ -184,10 +203,18 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
                 () => SetSprite(btnSpecialImage, specialNormalSprite),
                 useAlphaHitTest: true);
         }
-        if (btnActBack != null) btnActBack.onClick.AddListener(OnBackToMain);
+        if (btnActBack != null)
+        {
+            btnActBack.onClick.AddListener(OnBackToMain);
+            AttachBackHover(btnActBack);
+        }
 
         // ITEMS submenu buttons
-        if (btnItemsBack != null) btnItemsBack.onClick.AddListener(OnBackToMain);
+        if (btnItemsBack != null)
+        {
+            btnItemsBack.onClick.AddListener(OnBackToMain);
+            AttachBackHover(btnItemsBack);
+        }
         if (btnItemPrev != null) btnItemPrev.onClick.AddListener(() => CycleItem(-1));
         if (btnItemNext != null) btnItemNext.onClick.AddListener(() => CycleItem(1));
 
@@ -209,11 +236,32 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
                 () => SetSprite(btnRestConfirmImage, restConfirmNormalSprite),
                 useAlphaHitTest: false);
         }
-        if (btnRestBack != null) btnRestBack.onClick.AddListener(OnBackToMain);
+        if (btnRestBack != null)
+        {
+            btnRestBack.onClick.AddListener(OnBackToMain);
+            AttachBackHover(btnRestBack);
+        }
 
         // Top right controls
-        if (btnTimeScale != null) btnTimeScale.onClick.AddListener(ToggleTimeScale);
-        if (btnPause != null) btnPause.onClick.AddListener(OpenPauseScreen);
+        if (btnTimeScale != null)
+        {
+            btnTimeScale.onClick.AddListener(ToggleTimeScale);
+            AttachHover(btnTimeScale.gameObject,
+                () => { isTimeScaleHovered = true; UpdateTimeScaleVisual(); },
+                () => { isTimeScaleHovered = false; UpdateTimeScaleVisual(); },
+                useAlphaHitTest: false);
+        }
+        if (btnPause != null)
+        {
+            btnPause.onClick.AddListener(OpenPauseScreen);
+            pauseButtonImage = btnPause.GetComponent<Image>();
+            if (pauseButtonImage != null && pauseNormalSprite == null)
+                pauseNormalSprite = pauseButtonImage.sprite;
+            AttachHover(btnPause.gameObject,
+                () => SetSprite(pauseButtonImage, pauseHoverSprite),
+                () => SetSprite(pauseButtonImage, pauseNormalSprite),
+                useAlphaHitTest: false);
+        }
 
         // Party HUD card click selection
         for (int i = 0; i < partyCardButtons.Count; i++)
@@ -255,6 +303,73 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         notifier.onExit = onExit;
     }
 
+    void AttachBackHover(Button btn)
+    {
+        if (btn == null) return;
+        Image img = btn.GetComponent<Image>();
+        RectTransform rt = btn.GetComponent<RectTransform>();
+        if (img != null && backNormalSprite != null)
+        {
+            img.sprite = backNormalSprite;
+            img.color = Color.white;
+            img.preserveAspect = true;
+        }
+        int idx = backButtons.Count;
+        backButtons.Add(new BackHoverEntry
+        {
+            rect = rt,
+            image = img,
+            restPos = rt != null ? rt.anchoredPosition : Vector2.zero,
+            hovered = false
+        });
+        AttachHover(btn.gameObject,
+            () => SetBackHovered(idx, true),
+            () => SetBackHovered(idx, false),
+            useAlphaHitTest: false);
+    }
+
+    void SetBackHovered(int idx, bool hovered)
+    {
+        if (idx < 0 || idx >= backButtons.Count) return;
+        BackHoverEntry entry = backButtons[idx];
+        bool changed = entry.hovered != hovered;
+        entry.hovered = hovered;
+        backButtons[idx] = entry;
+        SetSprite(entry.image, hovered ? backHoverSprite : backNormalSprite);
+        if (hovered && changed) PlayMoveSFX();
+    }
+
+    void ResetAllBackButtons()
+    {
+        for (int i = 0; i < backButtons.Count; i++)
+        {
+            BackHoverEntry entry = backButtons[i];
+            entry.hovered = false;
+            backButtons[i] = entry;
+            SetSprite(entry.image, backNormalSprite);
+            if (entry.rect != null)
+            {
+                entry.rect.localScale = Vector3.one;
+                entry.rect.anchoredPosition = entry.restPos;
+            }
+        }
+    }
+
+    void Update()
+    {
+        if (backButtons.Count == 0) return;
+        float t = 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime);
+        for (int i = 0; i < backButtons.Count; i++)
+        {
+            BackHoverEntry entry = backButtons[i];
+            if (entry.rect == null || !entry.rect.gameObject.activeInHierarchy) continue;
+            Vector3 targetScale = entry.hovered ? new Vector3(1.08f, 1.08f, 1f) : Vector3.one;
+            Vector2 targetPos = entry.hovered ? entry.restPos + new Vector2(-5f, 0f) : entry.restPos;
+            entry.rect.localScale = Vector3.Lerp(entry.rect.localScale, targetScale, t);
+            entry.rect.anchoredPosition = Vector2.Lerp(entry.rect.anchoredPosition, targetPos, t);
+        }
+    }
+
     void SetSprite(Image targetImage, Sprite sprite)
     {
         if (targetImage != null && sprite != null)
@@ -269,6 +384,7 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         SetSprite(btnActImage, actNormalSprite);
         SetSprite(btnItemsImage, itemsNormalSprite);
         SetSprite(btnRestImage, restMainNormalSprite);
+        ResetAllBackButtons();
 
         SetPanelActive(mainMenuPanel, true);
         SetPanelActive(actSubMenuPanel, false);
@@ -282,6 +398,7 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         currentMenuState = MenuState.ACT;
         SetSprite(btnAttackImage, attackNormalSprite);
         SetSprite(btnSpecialImage, specialNormalSprite);
+        ResetAllBackButtons();
 
         SetPanelActive(mainMenuPanel, false);
         SetPanelActive(actSubMenuPanel, true);
@@ -293,6 +410,7 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
     {
         PlayConfirmSFX();
         currentMenuState = MenuState.ITEMS;
+        ResetAllBackButtons();
         SetPanelActive(mainMenuPanel, false);
         SetPanelActive(actSubMenuPanel, false);
         SetPanelActive(itemsSubMenuPanel, true);
@@ -306,6 +424,7 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         PlayConfirmSFX();
         currentMenuState = MenuState.REST;
         SetSprite(btnRestConfirmImage, restConfirmNormalSprite);
+        ResetAllBackButtons();
 
         SetPanelActive(mainMenuPanel, false);
         SetPanelActive(actSubMenuPanel, false);
@@ -511,7 +630,9 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         bool is2x = currentTimeScale >= 2f;
         if (timeScaleImage != null)
         {
-            Sprite target = is2x ? timeScale2xSprite : timeScale1xSprite;
+            Sprite normal = is2x ? timeScale2xSprite : timeScale1xSprite;
+            Sprite hover = is2x ? timeScale2xHoverSprite : timeScale1xHoverSprite;
+            Sprite target = (isTimeScaleHovered && hover != null) ? hover : normal;
             if (target != null) timeScaleImage.sprite = target;
         }
         if (timeScaleText != null)
@@ -524,6 +645,7 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
 
     void OpenPauseScreen()
     {
+        SetSprite(pauseButtonImage, pauseNormalSprite);
         if (pauseHud != null) pauseHud.OpenPause();
     }
 

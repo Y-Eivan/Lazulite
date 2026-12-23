@@ -515,29 +515,20 @@ public partial class BattleManager : MonoBehaviour
     IEnumerator PlayerHeal()
     {
         Unit activeUnit = partyMembers[activeMemberIndex];
-        int healCost = 15;
+        int hpGain = 15;
+        int spGain = 30;
 
-        if (activeUnit.currentSp >= healCost)
-        {
-            activeUnit.currentSp -= healCost;
-            activeUnit.Heal(30);
-            activeUnit.GetComponent<UnitVisuals>()?.UpdateVisuals();
-            if (sfxController != null) sfxController.PlayHeal();
-            if (comicVfx != null)
-                comicVfx.ShowComicPopup(activeUnit.transform, ComicEffectType.Heal, "+30 HP");
+        activeUnit.Heal(hpGain);
+        activeUnit.currentSp = Mathf.Min(activeUnit.maxSp, activeUnit.currentSp + spGain);
+        activeUnit.GetComponent<UnitVisuals>()?.UpdateVisuals();
+        if (sfxController != null) sfxController.PlayHeal();
+        if (comicVfx != null)
+            comicVfx.ShowComicPopup(activeUnit.transform, ComicEffectType.SpRestore, $"+{hpGain} HP  +{spGain} SP");
 
-            Debug.Log($"{activeUnit.unitName} RESTED / HEALED for 30 HP!");
+        Debug.Log($"{activeUnit.unitName} RESTED and gained {hpGain} HP & {spGain} SP!");
 
-            yield return new WaitForSeconds(0.8f);
-            EndPlayerTurn();
-        }
-        else
-        {
-            Debug.Log($"Not enough SP for {activeUnit.unitName} to Rest/Heal!");
-            ShowNotEnoughSp(activeUnit, healCost);
-            actionInProgress = false;
-            if (uiController != null) uiController.EnableMenu();
-        }
+        yield return new WaitForSeconds(0.8f);
+        EndPlayerTurn();
     }
 
     IEnumerator PlayerBuff()
