@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The format of Assets/Data/encounters.json. ENCOUNTER_CONTENT_GUIDE.md explains every field.
+// The format of Assets/Data/encounters.json.
 
 [Serializable]
 public class EncounterData
