@@ -108,3 +108,6 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 /[Aa]ssets/_Recovery*
+
+# Python cache (Tools scripts)
+__pycache__/

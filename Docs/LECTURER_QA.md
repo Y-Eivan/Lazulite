@@ -385,7 +385,7 @@ public enum BattleState { START, PLAYERTURN, ENEMYTURN, WON, LOST }
 - **Numbers:**
   - Attack: 20 damage ([BattleManager.cs:391](../Assets/Scripts/BattleManager.cs#L391)).
   - Special: 45 damage for 20 SP ([:445](../Assets/Scripts/BattleManager.cs#L445), [:457](../Assets/Scripts/BattleManager.cs#L457)).
-  - Rest (battle action): heals 30 HP for 15 SP ([:518](../Assets/Scripts/BattleManager.cs#L518)).
+  - Rest (battle action): free, gives 15 HP and 30 SP ([:517](../Assets/Scripts/BattleManager.cs#L517)).
   - Crits: heroes 28%, enemies 15%, crits do ×1.5 ([:34–36](../Assets/Scripts/BattleManager.cs#L34)).
 - **Player attack:** `PlayerAttack`, [BattleManager.cs:387](../Assets/Scripts/BattleManager.cs#L387). **Enemy turn:** `EnemyTurn`, [:807](../Assets/Scripts/BattleManager.cs#L807). **End of round** (effects count down): `FinishEnemyTurn`, [:931](../Assets/Scripts/BattleManager.cs#L931).
 - **Several enemies:** `LoadEnemies` ([BattleManager.Enemies.cs:67](../Assets/Scripts/BattleManager.Enemies.cs#L67)) copies the scene's enemy object for the 2nd and 3rd. How many appear and how much stronger they get per chapter (+10%, +15%, +20%...) is worked out in `EnemyBalance` from `enemies.json`.

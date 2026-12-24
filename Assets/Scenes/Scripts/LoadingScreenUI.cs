@@ -48,6 +48,15 @@ public class LoadingScreenUI : MonoBehaviour
         return true;
     }
 
+    // Same, for the end of a dialogue: if the loading screen can't be shown, the scene just opens.
+    // A second call while one is loading does nothing.
+    public static void LoadScene(LoadingScreenUI prefab, string sceneName)
+    {
+        if (current != null) return;
+        if (!TryLoadScene(prefab, sceneName, onFailure: _ => SceneManager.LoadScene(sceneName)))
+            SceneManager.LoadScene(sceneName);
+    }
+
     void Awake()
     {
         previousPriority = Application.backgroundLoadingPriority;

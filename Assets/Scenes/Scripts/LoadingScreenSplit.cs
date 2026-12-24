@@ -23,12 +23,24 @@ public class LoadingScreenSplit : MonoBehaviour
 
     public IEnumerator Open()
     {
+        yield return TakePicture();
+        yield return SlideApart();
+    }
+
+    // Replaces what's on screen now with two halves of its picture, still closed. StageClearedScreen uses the two
+    // steps separately: it needs the picture before the scene changes.
+    public IEnumerator TakePicture()
+    {
         yield return new WaitForEndOfFrame(); // the screen can only be read once it's drawn
         picture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
         picture.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
         picture.Apply();
 
         Cut(picture);
+    }
+
+    public IEnumerator SlideApart()
+    {
         for (float t = 0f; t < seconds; t += Mathf.Min(Time.unscaledDeltaTime, LongestStep))
         {
             Place(t / seconds);

@@ -1033,29 +1033,14 @@ public class BattleUISetup : EditorWindow
             out Button nextStageBtn,
             out Button winMenuBtn);
 
-        BuildResultScreen(
-            canvasObj,
-            "LoseScreenPanel",
-            "DEFEAT",
-            "ALL PARTY MEMBERS DOWNED",
-            new Color(0.85f, 0.17f, 0.22f, 1f),
-            "Btn_Restart", "RESTART",
-            "Btn_LoseBackToMenu", "BACK TO MENU",
-            novecentoFont,
-            out GameObject losePanel,
-            out TextMeshProUGUI loseSubTmp,
-            out Button restartBtn,
-            out Button loseMenuBtn);
+        // The lose screen is the Game Over screen (Lazulite > Build Game Over Screen, 24 Dec). It also sets
+        // loseScreenPanel, btnRestart and btnLoseBackToMenu on uiCtrl.
+        GameOverScreenBuilder.PutInScene(canvasObj, uiCtrl);
 
         uiCtrl.winScreenPanel = winPanel;
         uiCtrl.winSubtitleText = winSubTmp;
         uiCtrl.btnNextStage = nextStageBtn;
         uiCtrl.btnWinBackToMenu = winMenuBtn;
-
-        uiCtrl.loseScreenPanel = losePanel;
-        uiCtrl.loseSubtitleText = loseSubTmp;
-        uiCtrl.btnRestart = restartBtn;
-        uiCtrl.btnLoseBackToMenu = loseMenuBtn;
 
         EditorPrefs.SetInt(PrefKey, SETUP_VERSION);
         EditorUtility.SetDirty(uiCtrl);

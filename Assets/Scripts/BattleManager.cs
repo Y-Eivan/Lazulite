@@ -245,7 +245,9 @@ public partial class BattleManager : MonoBehaviour
             var visuals = partyMembers[i].GetComponent<UnitVisuals>();
             if (visuals != null)
             {
-                visuals.SetSelected(state == BattleState.PLAYERTURN && i == activeMemberIndex && !partyMembers[i].isDowned);
+                // Also after a win: the STAGE CLEARED design keeps the marker.
+                bool shown = state == BattleState.PLAYERTURN || state == BattleState.WON;
+                visuals.SetSelected(shown && i == activeMemberIndex && !partyMembers[i].isDowned);
             }
         }
     }
@@ -623,7 +625,7 @@ public partial class BattleManager : MonoBehaviour
             state = BattleState.WON;
             actionInProgress = false;
             RefreshSelectionVisuals();
-            if (uiController != null) uiController.DisableMenu();
+            if (uiController != null) uiController.ShowMenuAfterWin();
             if (sfxController != null) sfxController.PlayVictory();
             Debug.Log("Victory!");
             StartCoroutine(ShowVictoryAfterDelay());
@@ -649,7 +651,7 @@ public partial class BattleManager : MonoBehaviour
 
     IEnumerator ShowVictoryAfterDelay()
     {
-        // In a run there's no win screen (10 Dec): back to 1x speed, then straight into "FIGHT CLEARED:".
+        // In a run there's no win screen (10 Dec): back to 1x speed, then on to STAGE CLEARED (BattleFlowController).
         if (runFlow != null)
         {
             if (uiController != null) uiController.ResetTimeScale(); // also sets the speed button back to 1X
@@ -709,10 +711,9 @@ public partial class BattleManager : MonoBehaviour
         // In a run, winning goes to the battle reward and then back to the map.
         if (runFlow != null)
         {
-            // Tinted "FIGHT CLEARED:" screen, then the reward dialogue.
-            TMPro.TMP_FontAsset font = uiController != null && uiController.winSubtitleText != null ? uiController.winSubtitleText.font : null;
+            // A short pause, STAGE CLEARED, then the reward dialogue.
             SaveRunParty(); // HP, SP and the bag carry on to the next stop
-            runFlow.WinBattle(FightName(), font);
+            runFlow.WinBattle();
             return;
         }
 

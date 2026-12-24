@@ -11,6 +11,7 @@ public class ExploreController : MonoBehaviour
 {
     [SerializeField] TextAsset encountersJson;
     [SerializeField] VNDialogueUI vnUI;
+    [SerializeField] LoadingScreenUI loadingScreenPrefab;
     EncounterData selected;
     EncounterResult currentResult;
     string rewardSummary;
@@ -167,7 +168,7 @@ public class ExploreController : MonoBehaviour
                 ShowError("The fight could not start.");
                 return;
             }
-            SceneManager.LoadScene("BattleScene");
+            LoadingScreenUI.LoadScene(loadingScreenPrefab, "BattleScene");
         };
 
         // Optional lines before the battle (e.g. "The Loader Bot's eyes light up.").
@@ -231,7 +232,7 @@ public class ExploreController : MonoBehaviour
     void FinishEvent()
     {
         GameSession.GetOrCreate().CompleteStage("ExploreScene");
-        SceneManager.LoadScene(GameSession.MapScene);
+        LoadingScreenUI.LoadScene(loadingScreenPrefab, GameSession.MapScene);
     }
 
     // Gold, items or HP a choice costs, paid when it's picked.

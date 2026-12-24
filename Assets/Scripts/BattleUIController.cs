@@ -649,7 +649,8 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         if (pauseHud != null) pauseHud.OpenPause();
     }
 
-    bool SharedGameHUD.IFightPause.CanPause => !ResultScreenOpen;
+    bool SharedGameHUD.IFightPause.CanPause => !ResultScreenOpen
+        && (battleManager == null || (battleManager.state != BattleState.WON && battleManager.state != BattleState.LOST));
 
     bool ResultScreenOpen => (winScreenPanel != null && winScreenPanel.activeSelf)
         || (loseScreenPanel != null && loseScreenPanel.activeSelf);
@@ -765,6 +766,7 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
     public void EnableMenu()
     {
         menuEnabled = true;
+        SetMenuClickable(true);
         ShowMainMenu();
     }
 
@@ -775,6 +777,22 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         SetPanelActive(actSubMenuPanel, false);
         SetPanelActive(itemsSubMenuPanel, false);
         SetPanelActive(restSubMenuPanel, false);
+    }
+
+    // After a win ACT / ITEMS / REST stay on screen behind STAGE CLEARED, as in the design, but can't be used.
+    public void ShowMenuAfterWin()
+    {
+        DisableMenu();
+        SetMenuClickable(false);
+        ShowMainMenu();
+    }
+
+    void SetMenuClickable(bool clickable)
+    {
+        if (mainMenuPanel == null) return;
+        var group = mainMenuPanel.GetComponent<CanvasGroup>();
+        if (group == null) group = mainMenuPanel.AddComponent<CanvasGroup>();
+        group.blocksRaycasts = clickable;
     }
 
     public bool IsMenuEnabled() => menuEnabled;

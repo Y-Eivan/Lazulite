@@ -54,6 +54,6 @@ public class BossController : MonoBehaviour
         if (leaving) return;
         leaving = true;
         GameSession.GetOrCreate().CancelStage("BossScene");
-        SceneManager.LoadScene(GameSession.MapScene);
+        LoadingScreenUI.LoadScene(loadingScreenPrefab, GameSession.MapScene);
     }
 }

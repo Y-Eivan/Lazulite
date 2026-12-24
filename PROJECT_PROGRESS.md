@@ -1,5 +1,39 @@
 # Lazulite progress
 
+## Stage Cleared and Game Over screens - 24 December 2026
+
+- **STAGE CLEARED** replaces "FIGHT CLEARED:" (`Prefabs/StageClearedScreen.prefab`, `StageClearedScreen.cs`). The last enemy goes down, a 0.5 s pause, STAGE slides in from the right, CLEARED follows 0.18 s later, and both keep drifting left (STAGE 26 px/s, CLEARED 15 px/s) for 1.6 s.
+- **Bosses get shattered words**, cut from the same art to match the map's broken tile. The enemy's name isn't shown any more (not in the design).
+- **ACT / ITEMS / REST and the SELECTED marker stay on screen** behind the words, as in the design. The menu can't be clicked after a win.
+- **Then the screen splits open onto the dialogue, with no loading screen** (reward, or the event's result after an event fight). The next scene loads while the words are up.
+- **The loading screen now shows when a dialogue ends:** after the reward is picked, after an event, after a rest, when an event starts a fight, and on "Back to the map" at a boss. The Shop's Exit still cuts straight to the map.
+- **GAME OVER** replaces the DEFEAT card (`Prefabs/GameOverScreen.prefab`). RETRY restarts the fight and QUIT goes to the main menu, as before. The title and buttons follow the cursor (`MainMenuParallax`, the main menu's script); a hovered button shifts 47 px left and shows the arrow (`GameOverButtonHover`).
+- **To tune:** timing and drift on `StageClearedScreen.prefab`; the pause is Pause Before Cleared on BattleManager in `BattleScene`; parallax on `GameOverScreen.prefab`.
+- **Menus:** **Lazulite > Build Stage Cleared Screen** and **Build Game Over Screen** rebuild the prefabs from scratch, so they undo hand edits to them.
+- **Battle code touched (tell Davin):** `BattleFlowController.WinBattle()` takes no arguments now; the pause screen can't open once a fight is won or lost; **Setup Battle UI** puts in the new Game Over screen instead of the DEFEAT card.
+- **Pulled Davin's 23 December update.** It makes Rest in battle free (+15 HP, +30 SP; it was 30 HP for 15 SP) and brings back a Resume button on the pause screen (removed here on 23 December). **Both stay** (decided 24 December). `PauseScreenBuilder` still builds the older pause layout without Resume, so don't run **Rebuild 16 Dec Screens** until it's updated.
+- **Checked** in scripted Play runs: normal fight, boss, event fight, Retry, Quit, reward, rest and event back to the map. **Not yet played by hand.**
+
+## Credits page - 24 December 2026
+
+- **CREDITS on the main menu works.** It opens `Prefabs/CreditsPage.prefab`: the LOG window's own strip, blue panel, watermark and X button, with one row per team member (name and role). X or Esc closes it.
+- **To change a name or role:** edit the texts under Panel > Rows in the prefab. **Lazulite > Build Credits Page** rebuilds the prefab from the list in `CreditsPageBuilder.cs`, so it undoes hand edits.
+- The page is darker behind than the LOG window, because the menu is the same blue as the panel.
+- Code: `CreditsPageUI.cs`, `MainMenuController.OpenCredits`.
+- **Checked** in a scripted Play run with real clicks: opens, X and Esc close it, the menu behind can't be used, Settings still works.
+
+## Bandages heal 15% again - 24 December 2026
+
+- `items.json` had `"amount": 100` for Bandages since 17 December, so they healed fully. It is **15** now, matching their description.
+- Tested in a scripted Play run: 50/100 -> 65, 50/120 -> 68, and 95/100 stops at 100.
+- **To decide:** free Rest gives the same 15 HP plus 30 SP, so Bandages (8 gold) are now weaker than Rest for a 100 HP hero.
+
+## Map: broken tile for bosses only - 24 December 2026
+
+- **Won normal fights now show the plain dark CLEAR tile** (CLEARED), like other finished stops. The broken tile (DEFEATED) is only for bosses.
+- **The broken tile doesn't show on the map in a normal run:** beating a boss goes straight to the next chapter's new map. Bosses get the shattered look on STAGE CLEARED instead.
+- Changed in `MapView.StateOf`.
+
 ## Buff fixed - 23 December 2026
 
 - **Every Buff now adds 5 damage to normal attacks** (20, 25, 30...) for the rest of the fight. The first one used to do nothing: heroes had 15 attack, but a hit was always at least 20.
@@ -335,7 +369,7 @@ Feedback: the enemy looks like it moves backwards when attacking and the attack 
 - Built by the one-off menu **Lazulite > Build Map Scene** (`Scripts/Editor/MapSceneBuilder.cs`): creates `MapScene.unity`, `Prefabs/MapNode.prefab`, adds MapScene to the build list after MainMenuScene and points the main menu's New Game at it. Placeholder sprites are in `Assets/Scenes/Assets/UI/Map/Placeholder` (slanted tile, label bar, arrows, bottom fade).
 - **Run seed:** `GameSession.runSeed` (random 1-999,999,999 per new run, shown bottom-left on the map). `RunRandom` mixes it with chapter/node/choice numbers, so the same seed gives the same map, the same event in each node (`ExploreController` weighted pick) and the same chance-roll result per choice; reloading can't reroll. To repeat a run, set **Test Seed** on the MapView object.
 - **Generator** (`ChapterMap.cs`, settings on MapView): 7 columns including the boss, 4 rows, 3 paths walked from column 1, each step straight or one row up/down, never crossing a line. Rules: 2+ starting nodes; column 1 Fight/Event only; no Loot in column 1; no Rest before column 3; the column before the boss is always Rest (and the one before that can't be); no Rest-Rest or Loot-Loot in a row; nodes branching from the same node try to be different types. Weights Fight 45 / Event 35 / Rest 10 / Loot 10. Tested on 5,000 seeds: no rule failures, 9-19 nodes per map (about 14.5).
-- **Map screen** (`MapView`, `MapNodeView`): nodes drawn left to right with seeded jitter and plain lines (dark = travelled, bright blue = open now, faint = ahead/past). States follow the Figma mock: blue = ahead (faded until reachable), enterable nodes grow (x1.12) and tilt 6 degrees right on hover/keyboard select (no idle animation; tune Hover on MapNode.prefab), dark CLEAR/CLEARED for finished nodes, CLEAR/DEFEATED for won fights, faded = skipped, glowing DANGER/EXTREME THREAT = boss, YOU'RE HERE above the current node. Corner arrows, drag and mouse wheel scroll the map. Leaving a Rest without resting still uses up the node (fixed 3 December: it used to cancel, and since the column before the boss is always Rest the player could never reach the boss). Only a node that fails to load or has a data error is cancelled, leaving the player at the same spot. A battle reward that couldn't load shows as REWARD/CLAIM on that node.
+- **Map screen** (`MapView`, `MapNodeView`): nodes drawn left to right with seeded jitter and plain lines (dark = travelled, bright blue = open now, faint = ahead/past). States follow the Figma mock: blue = ahead (faded until reachable), enterable nodes grow (x1.12) and tilt 6 degrees right on hover/keyboard select (no idle animation; tune Hover on MapNode.prefab), dark CLEAR/CLEARED for finished nodes (won fights too, since 24 December), broken CLEAR/DEFEATED for beaten bosses only, faded = skipped, glowing DANGER/EXTREME THREAT = boss, YOU'RE HERE above the current node. Corner arrows, drag and mouse wheel scroll the map. Leaving a Rest without resting still uses up the node (fixed 3 December: it used to cancel, and since the column before the boss is always Rest the player could never reach the boss). Only a node that fails to load or has a data error is cancelled, leaving the player at the same spot. A battle reward that couldn't load shows as REWARD/CLAIM on that node.
 - **Figma map art (3 December):** imported to `Assets/Scenes/Assets/UI/Map` at 200 pixels per unit, so the 2x exports show at 1x size: `tileBlue`, `tileDanger` (boss pentagon), `tileDefeated` (broken CLE/AR tile, text baked in), `labelBarDark`, `labelBarBlue` (boss), `dangerGlow`, `dangerIcon` + `dangerMark` (white warning shape and blue "!"), `youAreHereArrow`, `arrowLeft`/`arrowRight` (box and underline baked in). Applied by the one-off menu **Lazulite > Apply Map Art** (`Scripts/Editor/MapArtApplier.cs`), which edits MapNode.prefab and MapScene in place.
 - `tileCleared.png` was **not exported**: it is a stand-in made from `tileBlue` with the top face recoloured ink (#2C2C2C), matching the mock's dark CLEAR tile. Ask the art team for the real one and overwrite the file with the same name.
 - Swapping art later: tile/bar sprites in MapView's Art section (empty = tinted placeholder), per-type tile overrides in Node Looks, the tile/bar/warning layout in MapNode.prefab, `lineSprite` for a patterned line. Node text (EVENT, FIGHT...) is live text, not baked into the tiles.

@@ -80,7 +80,7 @@
             "price": 8,
             "name": "Bandages",
             "description": "Heals the user by 15% of their max HP.",
-            "amount": 100,
+            "amount": 15,
             "icon": "heal"
         },
         {

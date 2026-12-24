@@ -24,14 +24,14 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
                                      Loot  → LootScene        (Assets/Data/loot.json)
                                      Shop  → ShopScene        (one per map; prices in items.json)
                                      Boss  → BossScene        (boss intro) → BattleScene (the chapter's boss)
-                        won Fight → "FIGHT CLEARED:" screen → LootScene (reward) → back to MapScene
+                        won Fight → STAGE CLEARED → LootScene (reward) → back to MapScene
                         Boss reward claimed → next chapter, new map
 ```
 
 - **`GameSession`** (`Assets/Scenes/Scripts/GameSession.cs`) is the run's memory and survives scene changes. It holds gold, the `party` (each hero's HP/SP), `itemIds` (the bag), `buffs`, chapter, the map, the run seed and which node is active. Heroes, items and enemies are defined in `Assets/Resources/GameData/*.json` and looked up with `GameData`.
 - **A node scene must:** call `GameSession.GetOrCreate().BeginStage("<SceneName>")` in `Start`. When it ends, call `CompleteStage(...)` (or `RecordBattleVictory()` for fights) and load `GameSession.MapScene`.
 - **The battle hook** is `Assets/Scenes/Scripts/BattleFlowController.cs`. `BattleManager` adds it at Start:
-  - `WinBattle(name, font)`: records the win, shows the FIGHT CLEARED screen, then opens the reward.
+  - `WinBattle()`: records the win, pauses, plays STAGE CLEARED, then opens the reward.
   - `AbandonRun()`: returns to the main menu (lose screen "Main Menu").
 - **Pause in the battle (17 Dec):** the battle uses the shared pause screen (`SharedGameHUD`, added by **Lazulite → Use Shared Pause in Battle**). `BattleUIController` implements `SharedGameHUD.IFightPause`: it stops time while paused, blocks pausing over the win/lose screens and gives the pause screen the fight's live HP/SP and bag. Don't add a second pause screen to the battle.
 - **Saving** (`Assets/Scenes/Scripts/SaveSystem.cs`): automatic, no Save button. `GameSession` writes the save after each finished stage and each won fight. It saves the last safe point: on the map before the current stop, or at a won fight's reward. Main menu → CONTINUE loads it. A defeat keeps the save, so Continue works as a retry. **New data that should survive a reload (artifacts…) must be added to `RunSave` and to `GameSession.Snapshot()/Apply()`.**
@@ -57,7 +57,7 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
   - the boss no longer jumps back when attacking (attack frames re-aligned)
   - smoother attack: wind-up, lunge, hold, return
   - attack VFX: slash, impact, sparks, hit-stop (`BattleAttackVFX.cs`)
-- [x] Win flow: no win screen in a run. The game goes back to 1x, shows "FIGHT CLEARED:" + the enemy name for 3 s, then the reward dialogue.
+- [x] Win flow: no win screen in a run. The game goes back to 1x, plays STAGE CLEARED (24 Dec; shattered for bosses), then splits open onto the reward dialogue.
 - [x] Pause screen draws above dialogue choices; "No party members yet" removed.
 - [x] Save / Continue (one slot).
 - [x] Pause menu on the map.
@@ -73,7 +73,7 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
 - [x] **Fights with 1-3 enemies (23 Dec):** separate enemies with their own HP and turn, picked with a click or Tab. Group chances, stats and chapter scaling are in `enemies.json`. Details in `PROJECT_PROGRESS.md`.
   - [ ] Play a full chapter 1 and 2 and tune `groupChances`, `scaling` and the enemies' HP/attack.
 - [ ] **Character selection screen:** pick 3 of the 4 heroes. It should set the lineup that `GameSession.BattleLineup()` returns (today: the first 3 heroes in join order).
-- [x] **Pick the enemy per fight from the run (20 Dec):** `NodeRandom` picks the enemies, so the same seed gives the same fights. "FIGHT CLEARED:" lists them all, e.g. "2x Lazer Drone + Loader Bot".
+- [x] **Pick the enemy per fight from the run (20 Dec):** `NodeRandom` picks the enemies, so the same seed gives the same fights.
   - [ ] *(Optional)* Per-chapter enemy lists: today every chapter draws from the same 4 enemies (`mapFightEnemies`).
 - [ ] **On defeat:** replace the lose screen (Restart / Main Menu) with a proper Game Over screen (section 3).
 - [ ] **Decide on Restart** (lose screen; it's gone from the pause screen since 17 Dec). A free retry undoes a roguelite's risk. Remove it, or make it cost something.
@@ -102,7 +102,7 @@ Main Menu ─ New Game / Continue ─► MapScene ──click a node──► no
   - The Loot choice "Artifact (Placeholder)" should give a real one.
 - [x] **Recruiting heroes:** decided and built. A run starts with Raven, and each boss adds one hero. The Loot "Hero (Placeholder)" choice was removed.
 - [x] **Main menu Settings (17 Dec):** opens the pause screen's Settings page (**Lazulite → Add Settings Page to Main Menu**).
-- [ ] **Main menu Credits:** the UI is still being made (22 Dec). The button stays greyed out until then.
+- [x] **Main menu Credits (24 Dec):** opens a page with the team's names and roles, in the LOG window's art (**Lazulite → Build Credits Page**).
 - [x] **Rest refills SP (17 Dec):** Standard +50% SP, Premium full SP (`spRecovery` in `rest.json`).
 - [ ] **Map extras:** hidden "?" nodes (planned, not built). Maybe an on-screen pause button (today only Esc / P).
 - [ ] **Shop** (decide): if yes, it's a new node type in `ChapterMap.cs` with its own scene and item prices (`Item.price` exists).

@@ -724,6 +724,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RestController
   vnCanvas: {fileID: 2000000002}
   restJson: {fileID: 4900000, guid: 0aefcbb1c3fa4cbeb829cadc53e87081, type: 3}
+  loadingScreenPrefab: {fileID: 40005, guid: acab33f37f704789975f7ed0c944cf9c, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

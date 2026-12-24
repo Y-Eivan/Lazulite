@@ -7,6 +7,7 @@ public class LootController : MonoBehaviour
 {
     [SerializeField] VNDialogueUI vnUI;
     [SerializeField] TextAsset lootJson;
+    [SerializeField] LoadingScreenUI loadingScreenPrefab;
 
     LootContent content;
     LootChoice selectedChoice;
@@ -165,7 +166,7 @@ public class LootController : MonoBehaviour
         GameSession session = GameSession.GetOrCreate();
         if (claimed) session.CompleteStage("LootScene");
         else session.CancelStage("LootScene");
-        SceneManager.LoadScene(GameSession.MapScene);
+        LoadingScreenUI.LoadScene(loadingScreenPrefab, GameSession.MapScene);
     }
 
     [Serializable]

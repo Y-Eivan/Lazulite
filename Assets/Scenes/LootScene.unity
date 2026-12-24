@@ -521,6 +521,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LootController
   vnUI: {fileID: 3000000004}
   lootJson: {fileID: 4900000, guid: a292cf91ab654a07a405247f46f8a64e, type: 3}
+  loadingScreenPrefab: {fileID: 40005, guid: acab33f37f704789975f7ed0c944cf9c, type: 3}
 --- !u!114 &3000000004 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7559185789755987132, guid: 3eb14964ec021694c8693381180900c4, type: 3}

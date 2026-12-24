@@ -1045,6 +1045,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExploreController
   encountersJson: {fileID: 4900000, guid: e8e154e3f3c906a439957d096125cba2, type: 3}
   vnUI: {fileID: 647335795}
+  loadingScreenPrefab: {fileID: 40005, guid: acab33f37f704789975f7ed0c944cf9c, type: 3}
 --- !u!4 &2105343731
 Transform:
   m_ObjectHideFlags: 0

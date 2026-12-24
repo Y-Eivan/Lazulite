@@ -8,6 +8,7 @@ public class RestController : MonoBehaviour
     [SerializeField] GameObject vnCanvas;
     [SerializeField] TextAsset restJson;
     VNDialogueUI vnUI;
+    [SerializeField] LoadingScreenUI loadingScreenPrefab;
 
     RestContent content;
     RestChoice selectedChoice;
@@ -164,7 +165,7 @@ public class RestController : MonoBehaviour
         // Only a data error (no choice made) cancels it.
         if (selectedChoice != null) session.CompleteStage("RestScene");
         else session.CancelStage("RestScene");
-        SceneManager.LoadScene(GameSession.MapScene);
+        LoadingScreenUI.LoadScene(loadingScreenPrefab, GameSession.MapScene);
     }
 
     [Serializable]

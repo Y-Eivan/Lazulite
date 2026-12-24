@@ -58,7 +58,7 @@ public class MapView : MonoBehaviour
     [SerializeField] Sprite tileSprite;
     [SerializeField] Sprite bossTileSprite;
     [SerializeField] Sprite clearedTileSprite;
-    [Tooltip("Broken tile with CLEAR baked in, for won fights.")]
+    [Tooltip("Broken tile with CLEAR baked in, for beaten bosses only.")]
     [SerializeField] Sprite defeatedTileSprite;
     [SerializeField] Sprite barSprite;
     [SerializeField] Sprite bossBarSprite;
@@ -204,8 +204,7 @@ public class MapView : MonoBehaviour
     MapNodeState StateOf(MapNode node)
     {
         if (session.IsVisited(node.id))
-            return node.type == MapNodeType.Fight || node.type == MapNodeType.Boss
-                ? MapNodeState.Defeated : MapNodeState.Cleared;
+            return node.type == MapNodeType.Boss ? MapNodeState.Defeated : MapNodeState.Cleared;
         if (session.CanEnter(node.id)) return MapNodeState.Available;
         MapNode current = map.Get(session.CurrentNodeId);
         if (current != null && node.column <= current.column) return MapNodeState.Skipped;
