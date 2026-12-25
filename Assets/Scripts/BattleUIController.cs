@@ -86,11 +86,7 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
     public Image timeScaleImage;
     public Sprite timeScale1xSprite;
     public Sprite timeScale2xSprite;
-    public Sprite timeScale1xHoverSprite;
-    public Sprite timeScale2xHoverSprite;
     public Button btnPause;
-    public Sprite pauseNormalSprite;
-    public Sprite pauseHoverSprite;
     public TextMeshProUGUI timeScaleText;
     public TextMeshProUGUI timeLabelText;
     public TextMeshProUGUI pauseLabelText;
@@ -113,8 +109,6 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
     public BattleManager battleManager;
 
     private float currentTimeScale = 1f;
-    private bool isTimeScaleHovered = false;
-    private Image pauseButtonImage;
     private bool isPaused = false;
     private SharedGameHUD pauseHud;
     private bool menuEnabled = true;
@@ -246,21 +240,12 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         if (btnTimeScale != null)
         {
             btnTimeScale.onClick.AddListener(ToggleTimeScale);
-            AttachHover(btnTimeScale.gameObject,
-                () => { isTimeScaleHovered = true; UpdateTimeScaleVisual(); },
-                () => { isTimeScaleHovered = false; UpdateTimeScaleVisual(); },
-                useAlphaHitTest: false);
+            AttachTopBarHover(btnTimeScale);
         }
         if (btnPause != null)
         {
             btnPause.onClick.AddListener(OpenPauseScreen);
-            pauseButtonImage = btnPause.GetComponent<Image>();
-            if (pauseButtonImage != null && pauseNormalSprite == null)
-                pauseNormalSprite = pauseButtonImage.sprite;
-            AttachHover(btnPause.gameObject,
-                () => SetSprite(pauseButtonImage, pauseHoverSprite),
-                () => SetSprite(pauseButtonImage, pauseNormalSprite),
-                useAlphaHitTest: false);
+            AttachTopBarHover(btnPause);
         }
 
         // Party HUD card click selection
@@ -282,6 +267,12 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         if (btnRestart != null) btnRestart.onClick.AddListener(OnRestartClicked);
         if (btnWinBackToMenu != null) btnWinBackToMenu.onClick.AddListener(OnBackToMenuClicked);
         if (btnLoseBackToMenu != null) btnLoseBackToMenu.onClick.AddListener(OnBackToMenuClicked);
+    }
+
+    // 1X / 2X and PAUSE keep their picture on hover: they grow and their text moves down a little.
+    static void AttachTopBarHover(Button button)
+    {
+        if (button.GetComponent<TopBarSpriteHover>() == null) button.gameObject.AddComponent<TopBarSpriteHover>();
     }
 
     void AttachHover(GameObject target, System.Action onEnter, System.Action onExit, bool useAlphaHitTest = false)
@@ -630,9 +621,7 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
         bool is2x = currentTimeScale >= 2f;
         if (timeScaleImage != null)
         {
-            Sprite normal = is2x ? timeScale2xSprite : timeScale1xSprite;
-            Sprite hover = is2x ? timeScale2xHoverSprite : timeScale1xHoverSprite;
-            Sprite target = (isTimeScaleHovered && hover != null) ? hover : normal;
+            Sprite target = is2x ? timeScale2xSprite : timeScale1xSprite;
             if (target != null) timeScaleImage.sprite = target;
         }
         if (timeScaleText != null)
@@ -645,7 +634,6 @@ public class BattleUIController : MonoBehaviour, SharedGameHUD.IFightPause
 
     void OpenPauseScreen()
     {
-        SetSprite(pauseButtonImage, pauseNormalSprite);
         if (pauseHud != null) pauseHud.OpenPause();
     }
 

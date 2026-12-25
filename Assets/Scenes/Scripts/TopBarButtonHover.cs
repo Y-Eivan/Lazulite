@@ -2,20 +2,22 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Hover look for the dialogue screen's Hide / Log / Auto / Skip buttons: the button grows and tilts, and its
-// text tilts further. Buttons on the left of the bar tilt down to the right, the ones on the right mirror them.
+// Hover look for the dialogue screen's Hide / Log / Auto / Skip buttons: the button grows and its text moves down a
+// little. It can also tilt (off for now): buttons on the left of the bar tilt down to the right, the others mirror them.
 // Only the button's children move. The button itself is the click area and stays still, so the pointer can't
-// fall off a tilting edge and make the button flicker.
+// fall off a moving edge and make the button flicker. The fight's buttons use TopBarSpriteHover for the same look.
 [RequireComponent(typeof(Button))]
 public class TopBarButtonHover : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler, ISelectHandler, IDeselectHandler
 {
     [SerializeField] RectTransform label;
     [Range(1f, 1.4f)] [SerializeField] float hoverScale = 1.15f;
+    [Tooltip("How far the text moves down, on top of the growing.")]
+    [Range(0f, 20f)] [SerializeField] float labelDrop = 5f;
     [Tooltip("Degrees the whole button tilts.")]
-    [Range(0f, 30f)] [SerializeField] float tilt = 6f;
+    [Range(0f, 30f)] [SerializeField] float tilt = 0f;
     [Tooltip("Extra degrees the text tilts, on top of the button's tilt.")]
-    [Range(0f, 30f)] [SerializeField] float labelExtraTilt = 8f;
+    [Range(0f, 30f)] [SerializeField] float labelExtraTilt = 0f;
     [Min(0.1f)] [SerializeField] float animationSpeed = 14f;
 
     Button button;
@@ -83,6 +85,7 @@ public class TopBarButtonHover : MonoBehaviour,
             Vector2 moved = turn * (offsets[i] * scale);
             parts[i].anchoredPosition = restPositions[i] + moved - offsets[i];
             parts[i].localScale = new Vector3(scale, scale, 1f);
+            if (parts[i] == label) parts[i].anchoredPosition += Vector2.down * (labelDrop * highlight);
             float extra = parts[i] == label ? direction * labelExtraTilt * highlight : 0f;
             parts[i].localRotation = Quaternion.Euler(0f, 0f, angle + extra);
         }

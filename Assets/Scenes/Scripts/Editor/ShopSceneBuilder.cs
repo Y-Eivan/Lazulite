@@ -30,8 +30,9 @@ static class ShopSceneBuilder
     static readonly float[] CardX = { 20f, 348f, 677f };
     static readonly float[] CardY = { 155f, -145f };
     static readonly float[] SlotX = { 743f, 861f, 979f, 1098f }; // bag slots, from the bar's left end
-    static readonly Vector2 PanelForTopRow = new Vector2(0f, -152f);
-    static readonly Vector2 PanelForBottomRow = new Vector2(0f, 215f);
+    static readonly Vector2 InfoPanelPosition = new Vector2(0f, -152f);
+    static readonly Vector2 PickedCardPosition = new Vector2(0f, 184f); // the chosen item, above the info panel
+    const float PickedCardScale = 1.15f; // a little bigger, so it covers the faded card behind it
     // Card face layout, measured from the art team's sheet of all the item cards (card centre = 0,0).
     // The icon box also holds the no-art square for items without an icon yet.
     static readonly Vector2 CardIconPosition = new Vector2(3f, -22f);
@@ -106,8 +107,6 @@ static class ShopSceneBuilder
         AddPurchaseEffects(shop, so);
 
         so.FindProperty("missingIcon").objectReferenceValue = Load("shop_slot_empty");
-        so.FindProperty("panelForTopRow").vector2Value = PanelForTopRow;
-        so.FindProperty("panelForBottomRow").vector2Value = PanelForBottomRow;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         // Pause menu (Esc / the top-right button): the same shared HUD as the map. It draws itself above the shop.
@@ -352,13 +351,8 @@ static class ShopSceneBuilder
         Image dim = AddImage(info, null, Dim, true);
         MakeButton(info.gameObject, dim, shop.CloseInfo).transition = Selectable.Transition.None;
 
-        RectTransform card = NewRect("PickedCard", info);
-        Place(card, Center, Center, Center, Vector2.zero, CardSize);
-        AddImage(card, Load("shop_item_card"), Color.white, true); // clicks on it don't close the info
-        TMP_Text name = CardFace(card, out Image icon, out _, out TMP_Text price);
-
         RectTransform panel = NewRect("Panel", info);
-        Place(panel, Center, Center, Center, PanelForTopRow, new Vector2(924f, 336f));
+        Place(panel, Center, Center, Center, InfoPanelPosition, new Vector2(924f, 336f));
         AddImage(panel, Load("shop_info_panel"), Color.white, true);
         TMP_Text body = Label(panel, "Body", "", 28, TextAlignmentOptions.Center);
         Place(body.rectTransform, Vector2.zero, Vector2.one, Center, new Vector2(10f, 4f), new Vector2(-300f, -100f));
@@ -366,6 +360,12 @@ static class ShopSceneBuilder
         body.fontStyle = FontStyles.Normal;
         body.textWrappingMode = TextWrappingModes.Normal;
         AutoSize(body, 16, 28);
+
+        RectTransform card = NewRect("PickedCard", info);
+        Place(card, Center, Center, Center, PickedCardPosition, CardSize);
+        card.localScale = Vector3.one * PickedCardScale;
+        AddImage(card, Load("shop_item_card"), Color.white, true); // clicks on it don't close the info
+        TMP_Text name = CardFace(card, out Image icon, out _, out TMP_Text price);
 
         RectTransform purchase = NewRect("PurchaseButton", info);
         Place(purchase, Center, Center, Center, new Vector2(-231f, -421f), new Vector2(310f, 126f));
@@ -386,7 +386,6 @@ static class ShopSceneBuilder
         so.FindProperty("infoName").objectReferenceValue = name;
         so.FindProperty("infoIcon").objectReferenceValue = icon;
         so.FindProperty("infoPrice").objectReferenceValue = price;
-        so.FindProperty("infoPanel").objectReferenceValue = panel;
         so.FindProperty("infoBody").objectReferenceValue = body;
         so.FindProperty("purchaseButton").objectReferenceValue = purchaseButton;
         so.FindProperty("purchaseLabel").objectReferenceValue = purchaseLabel;

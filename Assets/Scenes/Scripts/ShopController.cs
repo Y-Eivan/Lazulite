@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
@@ -45,17 +46,16 @@ public class ShopController : MonoBehaviour
 
     [Header("Item info")]
     [SerializeField] GameObject infoLayer;
-    [Tooltip("A copy of the clicked card, drawn above the dimmed screen.")]
+    [Tooltip("The chosen item, drawn above the white overlay. It flies here from its slot: move it in the scene to change where it stops.")]
     [SerializeField] RectTransform infoCard;
     [SerializeField] TMP_Text infoName;
     [SerializeField] Image infoIcon;
     [SerializeField] TMP_Text infoPrice;
-    [SerializeField] RectTransform infoPanel;
     [SerializeField] TMP_Text infoBody;
-    [Tooltip("Where the description panel sits when a top-row card is open (under the cards).")]
-    [SerializeField] Vector2 panelForTopRow = new Vector2(30f, -150f);
-    [Tooltip("Where the description panel sits when a bottom-row card is open (over the top row).")]
-    [SerializeField] Vector2 panelForBottomRow = new Vector2(30f, 250f);
+    [Tooltip("Seconds the item takes to reach the center.")]
+    [Min(0.01f)] [SerializeField] float infoOpenSeconds = 0.3f;
+    [Tooltip("Seconds it takes to go back to its slot.")]
+    [Min(0.01f)] [SerializeField] float infoCloseSeconds = 0.2f;
     [SerializeField] Button purchaseButton;
     [SerializeField] TMP_Text purchaseLabel;
 
@@ -95,6 +95,13 @@ public class ShopController : MonoBehaviour
     int selected = -1;
     bool leaving;
 
+    Image infoOverlay;
+    float overlayAlpha;
+    CanvasGroup[] infoParts; // the description and the buttons: they fade in with the overlay
+    Vector2 centerSpot, slotSpot;
+    Vector3 centerScale, slotScale;
+    float infoShown; // 0 = the item is in its slot, 1 = it is in the center
+
     readonly List<string> bagKinds = new List<string>();
     readonly Dictionary<string, int> bagCounts = new Dictionary<string, int>();
     int bagSelected;
@@ -124,7 +131,7 @@ public class ShopController : MonoBehaviour
             if (bagSlots[i]?.button != null) bagSlots[i].button.onClick.AddListener(() => SelectBagSlot(index));
         }
 
-        CloseInfo();
+        SetUpInfo();
         Refresh();
 
         // Rolled per node, so leaving and coming back to the same shop shows the same merchant.
@@ -187,9 +194,26 @@ public class ShopController : MonoBehaviour
 
     // ---------- Item info ----------
 
+    void SetUpInfo()
+    {
+        if (infoLayer == null) return;
+        infoLayer.SetActive(false);
+        infoOverlay = infoLayer.GetComponent<Image>();
+        if (infoOverlay != null) overlayAlpha = infoOverlay.color.a;
+        if (infoCard != null)
+        {
+            centerSpot = infoCard.anchoredPosition;
+            centerScale = infoCard.localScale;
+        }
+        infoParts = infoLayer.transform.Cast<Transform>().Where(part => part != infoCard)
+            .Select(part => part.TryGetComponent(out CanvasGroup group) ? group : part.gameObject.AddComponent<CanvasGroup>())
+            .ToArray();
+    }
+
     void ShowInfo(int index)
     {
-        if (leaving || index >= stock.Count || bought.Contains(index) || infoLayer == null) return;
+        // infoLayer is on: another item is still in the center or on its way back.
+        if (leaving || index >= stock.Count || bought.Contains(index) || infoLayer == null || infoLayer.activeSelf) return;
         selected = index;
         string id = stock[index];
         ItemDef def = GameData.Item(id);
@@ -201,20 +225,71 @@ public class ShopController : MonoBehaviour
         if (infoBody != null)
             infoBody.text = def != null && !string.IsNullOrWhiteSpace(def.description) ? def.description : "No description yet.";
 
-        // The copy sits exactly over the clicked card; the description goes where it doesn't cover it.
-        if (infoCard != null && cards[index]?.button != null) infoCard.position = cards[index].button.transform.position;
-        if (infoPanel != null) infoPanel.anchoredPosition = index < 3 ? panelForTopRow : panelForBottomRow;
-
         bool canPay = ShopStock.CanAfford(GameSession.GetOrCreate().gold, price);
         if (purchaseButton != null) purchaseButton.interactable = canPay;
         if (purchaseLabel != null) purchaseLabel.text = canPay ? "PURCHASE" : "NOT ENOUGH COINS";
+
+        // The card itself leaves its slot, so the item isn't seen twice.
+        Transform slot = cards[index].button.transform;
+        if (infoCard != null)
+        {
+            infoCard.position = slot.position;
+            slotSpot = infoCard.anchoredPosition;
+            slotScale = slot.localScale;
+        }
+        slot.gameObject.SetActive(false);
         infoLayer.SetActive(true);
+        ApplyInfo(0f);
+        StartCoroutine(OpenInfo());
     }
 
+    IEnumerator OpenInfo()
+    {
+        while (selected >= 0 && infoShown < 1f)
+        {
+            yield return null;
+            if (selected >= 0) ApplyInfo(infoShown + Time.unscaledDeltaTime / infoOpenSeconds);
+        }
+    }
+
+    // CANCEL, or a click on the overlay.
     public void CloseInfo()
     {
+        // Not before the item has arrived: a double click on a card would open and close it.
+        if (selected >= 0 && infoShown >= 1f) StartCoroutine(PutBack(selected, null));
+    }
+
+    IEnumerator PutBack(int index, Action arrived)
+    {
         selected = -1;
-        if (infoLayer != null) infoLayer.SetActive(false);
+        GameObject slot = cards[index].button.gameObject;
+        slotScale = slot.transform.localScale; // no longer hovered
+        while (infoShown > 0f)
+        {
+            yield return null;
+            ApplyInfo(infoShown - Time.unscaledDeltaTime / infoCloseSeconds);
+        }
+        infoLayer.SetActive(false);
+        slot.SetActive(true);
+        arrived?.Invoke();
+    }
+
+    void ApplyInfo(float shown)
+    {
+        infoShown = Mathf.Clamp01(shown);
+        float k = 1f - Mathf.Pow(1f - infoShown, 3f); // fast start, soft landing
+        if (infoCard != null)
+        {
+            infoCard.anchoredPosition = Vector2.Lerp(slotSpot, centerSpot, k);
+            infoCard.localScale = Vector3.Lerp(slotScale, centerScale, k);
+        }
+        if (infoOverlay != null)
+        {
+            Color color = infoOverlay.color;
+            color.a = overlayAlpha * k;
+            infoOverlay.color = color;
+        }
+        foreach (CanvasGroup part in infoParts) part.alpha = k;
     }
 
     public void Purchase()
@@ -226,27 +301,31 @@ public class ShopController : MonoBehaviour
         int price = Price(id);
         if (!ShopStock.CanAfford(session.gold, price)) return;
 
-        ShopCard card = cards[selected];
         int index = selected;
         bought.Add(index);
         session.gold -= price;
         session.AddItem(id);
-        CloseInfo();
+        flying.Add(id); // already in the bag; the bag bar shows it once it has flown there
+        StartCoroutine(PutBack(index, () => ShowPurchase(index, id, price)));
+    }
+
+    // The card is back in its slot: stamp it and send the item to the bag.
+    void ShowPurchase(int index, string id, int price)
+    {
+        ShopCard card = cards[index];
         ShowCard(index);
-        if (effects == null || card?.button == null)
+        if (effects == null)
         {
             ShowCoins();
             ItemLanded(id);
             return;
         }
 
-        // The item is already in the bag; the bag bar shows it once it has flown there.
-        flying.Add(id);
         var cardRect = (RectTransform)card.button.transform;
         Button slot = bagSlots.Length > 0 ? bagSlots[LandingSlot(id)]?.button : null;
         effects.Play(cardRect, card.soldOut, card.icon != null ? card.icon.transform.position : cardRect.position,
             GameData.ItemIcon(id) ?? missingIcon, slot != null ? (RectTransform)slot.transform : null,
-            price, session.gold, () => ItemLanded(id));
+            price, GameSession.GetOrCreate().gold, () => ItemLanded(id));
     }
 
     // The bag slot a bought item will end up in. Scrolls to it if the bag already has one.

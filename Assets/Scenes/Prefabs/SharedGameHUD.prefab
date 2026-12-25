@@ -139,7 +139,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 150}
+  m_SizeDelta: {x: 0, y: 194.9722}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &50012
 CanvasRenderer:
@@ -1409,6 +1409,7 @@ GameObject:
   - component: {fileID: 5901000003}
   - component: {fileID: 5901000004}
   - component: {fileID: 5901000005}
+  - component: {fileID: 7159029657273200316}
   m_Layer: 5
   m_Name: ResumeButton
   m_TagString: Untagged
@@ -1432,9 +1433,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -26, y: -20}
-  m_SizeDelta: {x: 64, y: 72}
-  m_Pivot: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -72, y: -29.400002}
+  m_SizeDelta: {x: 76.8, y: 85.8}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &5901000003
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1492,7 +1493,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.85, g: 0.93, b: 1, a: 1}
@@ -1502,8 +1503,8 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230010, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230010, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
@@ -1529,6 +1530,22 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &7159029657273200316
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5901000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60f34d8f94b31424d909ffb08a650cd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarSpriteHover
+  hoverScale: 1.15
+  labelDrop: 0
+  labelStart: 1
+  animationSpeed: 14
 --- !u!1 &39919636189631867
 GameObject:
   m_ObjectHideFlags: 0
@@ -3161,7 +3178,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 30, y: -18}
+  m_AnchoredPosition: {x: 24, y: -26}
   m_SizeDelta: {x: 96, y: 132}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3051345434711546853
@@ -3221,7 +3238,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.85, g: 0.93, b: 1, a: 1}
@@ -3231,8 +3248,8 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230001, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230001, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
@@ -3272,8 +3289,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TopBarButtonHover
   label: {fileID: 7214316665332820296}
   hoverScale: 1.15
-  tilt: 6
-  labelExtraTilt: 8
+  labelDrop: 5
+  tilt: 0
+  labelExtraTilt: 0
   animationSpeed: 14
 --- !u!1 &1112033922556046204
 GameObject:
@@ -4100,6 +4118,7 @@ GameObject:
   - component: {fileID: 172281138646255854}
   - component: {fileID: 4302281952193314412}
   - component: {fileID: 4525782778255111610}
+  - component: {fileID: 5866253345107427002}
   m_Layer: 5
   m_Name: BackButton
   m_TagString: Untagged
@@ -4123,9 +4142,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -26}
-  m_SizeDelta: {x: 80, y: 89}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 72, y: -29.400002}
+  m_SizeDelta: {x: 76.8, y: 85.8}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &172281138646255854
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4183,7 +4202,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.85, g: 0.93, b: 1, a: 1}
@@ -4193,8 +4212,8 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230011, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230011, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
@@ -4220,6 +4239,22 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &5866253345107427002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1607707263241394800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60f34d8f94b31424d909ffb08a650cd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarSpriteHover
+  hoverScale: 1.15
+  labelDrop: 0
+  labelStart: 1
+  animationSpeed: 14
 --- !u!1 &1714268143825164754
 GameObject:
   m_ObjectHideFlags: 0
@@ -4853,8 +4888,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 28, y: -27}
-  m_SizeDelta: {x: 280, y: 80}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 280, y: 132}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &2325153441483924170
 GameObject:
@@ -5466,6 +5501,7 @@ GameObject:
   - component: {fileID: 8916513506722336865}
   - component: {fileID: 5260654814918954701}
   - component: {fileID: 871428524015422747}
+  - component: {fileID: 7497130854535157796}
   m_Layer: 5
   m_Name: ExitButton
   m_TagString: Untagged
@@ -5489,9 +5525,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 66, y: 68}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 72, y: -33.6}
+  m_SizeDelta: {x: 79.200005, y: 81.600006}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &8916513506722336865
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5549,7 +5585,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.85, g: 0.93, b: 1, a: 1}
@@ -5559,8 +5595,8 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230008, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230008, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
@@ -5586,6 +5622,22 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &7497130854535157796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2734271188692575175}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60f34d8f94b31424d909ffb08a650cd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarSpriteHover
+  hoverScale: 1.15
+  labelDrop: 0
+  labelStart: 1
+  animationSpeed: 14
 --- !u!1 &2848146456507823149
 GameObject:
   m_ObjectHideFlags: 0
@@ -6408,7 +6460,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -40, y: -20}
+  m_AnchoredPosition: {x: -40, y: -21}
   m_SizeDelta: {x: 232, y: 89}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &8103509927376303166
@@ -8391,7 +8443,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -109, y: -18}
+  m_AnchoredPosition: {x: -129, y: -32}
   m_SizeDelta: {x: 172, y: 66}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &3793447620911487457
@@ -10909,7 +10961,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -40, y: -20}
+  m_AnchoredPosition: {x: -40, y: -21}
   m_SizeDelta: {x: 232, y: 89}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &2650568496401474866
@@ -11987,6 +12039,7 @@ GameObject:
   - component: {fileID: 5484069753249787030}
   - component: {fileID: 3739229389201884107}
   - component: {fileID: 7150222314647224290}
+  - component: {fileID: 7738875897287394413}
   m_Layer: 5
   m_Name: SettingsButton
   m_TagString: Untagged
@@ -12010,9 +12063,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 84, y: -5}
-  m_SizeDelta: {x: 64, y: 68}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 192, y: -34.2}
+  m_SizeDelta: {x: 76.8, y: 81}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &5484069753249787030
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -12070,7 +12123,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.85, g: 0.93, b: 1, a: 1}
@@ -12080,8 +12133,8 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230009, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230009, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
@@ -12107,6 +12160,22 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &7738875897287394413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6961488595383763206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60f34d8f94b31424d909ffb08a650cd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarSpriteHover
+  hoverScale: 1.15
+  labelDrop: 0
+  labelStart: 1
+  animationSpeed: 14
 --- !u!1 &6994874039635322873
 GameObject:
   m_ObjectHideFlags: 0
@@ -12457,6 +12526,7 @@ GameObject:
   - component: {fileID: 3389637398239529645}
   - component: {fileID: 5181001601508949644}
   - component: {fileID: 6527839538433070500}
+  - component: {fileID: 88415165964330805}
   m_Layer: 5
   m_Name: BackButton
   m_TagString: Untagged
@@ -12480,9 +12550,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 40, y: -26}
-  m_SizeDelta: {x: 80, y: 89}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 72, y: -29.400002}
+  m_SizeDelta: {x: 76.8, y: 85.8}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &3389637398239529645
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -12540,7 +12610,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.85, g: 0.93, b: 1, a: 1}
@@ -12550,8 +12620,8 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230011, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230011, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
@@ -12577,6 +12647,22 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &88415165964330805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7210948043561682515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 60f34d8f94b31424d909ffb08a650cd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TopBarSpriteHover
+  hoverScale: 1.15
+  labelDrop: 0
+  labelStart: 1
+  animationSpeed: 14
 --- !u!1 &7216497567503690953
 GameObject:
   m_ObjectHideFlags: 0
@@ -14109,7 +14195,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 130, y: -18}
+  m_AnchoredPosition: {x: 144, y: -34}
   m_SizeDelta: {x: 96, y: 132}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1680690891766324768
@@ -14169,7 +14255,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.85, g: 0.93, b: 1, a: 1}
@@ -14179,8 +14265,8 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230002, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230002, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
@@ -14220,8 +14306,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TopBarButtonHover
   label: {fileID: 5225591468487150499}
   hoverScale: 1.15
-  tilt: 6
-  labelExtraTilt: 8
+  labelDrop: 5
+  tilt: 0
+  labelExtraTilt: 0
   animationSpeed: 14
 --- !u!1 &7965280232051255790
 GameObject:
@@ -15205,7 +15292,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -130, y: -18}
+  m_AnchoredPosition: {x: -24, y: -26}
   m_SizeDelta: {x: 96, y: 132}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &8435495021907906271
@@ -15265,7 +15352,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.85, g: 0.93, b: 1, a: 1}
@@ -15275,8 +15362,8 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230003, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230003, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
@@ -15316,8 +15403,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TopBarButtonHover
   label: {fileID: 216548220285530025}
   hoverScale: 1.15
-  tilt: 6
-  labelExtraTilt: 8
+  labelDrop: 5
+  tilt: 0
+  labelExtraTilt: 0
   animationSpeed: 14
 --- !u!1 &8546224891295876558
 GameObject:
@@ -15893,7 +15981,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -30, y: -18}
+  m_AnchoredPosition: {x: -143.2, y: -34}
   m_SizeDelta: {x: 96, y: 132}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &1643075543246274579
@@ -15953,7 +16041,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.85, g: 0.93, b: 1, a: 1}
@@ -15963,8 +16051,8 @@ MonoBehaviour:
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
-    m_HighlightedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230004, type: 3}
-    m_PressedSprite: {fileID: 21300000, guid: c9d0e1f2a3b456789012cdef01230004, type: 3}
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
     m_SelectedSprite: {fileID: 0}
     m_DisabledSprite: {fileID: 0}
   m_AnimationTriggers:
@@ -16004,8 +16092,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TopBarButtonHover
   label: {fileID: 6779163708832805615}
   hoverScale: 1.15
-  tilt: 6
-  labelExtraTilt: 8
+  labelDrop: 5
+  tilt: 0
+  labelExtraTilt: 0
   animationSpeed: 14
 --- !u!1 &9020429066044674712
 GameObject:
