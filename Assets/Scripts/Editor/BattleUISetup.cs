@@ -9,16 +9,13 @@ using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// Editor utility to auto-apply the Combat & TopBarIcons UI, Party HUD sliders,
+/// Editor utility to apply the Combat & TopBarIcons UI, Party HUD sliders,
 /// 4 playable party character Animators, and 3 Boss Animators to BattleScene (formerly BattleScene_Work).
-/// Auto-runs once on Unity compile/load whenever SETUP_VERSION bumps so you do not
-/// have to click Lazulite > Setup Battle UI manually.
+/// Runs only from Lazulite > Setup Battle UI. It rebuilds the battle UI, so positions placed by hand in BattleScene
+/// are lost. It used to run by itself in every new project folder, which reset them there.
 /// </summary>
-[InitializeOnLoad]
 public class BattleUISetup : EditorWindow
 {
-    private const int SETUP_VERSION = 17;
-    private const string TARGET_SCENE_NAME = "BattleScene"; // was BattleScene_Work; renamed when it replaced the placeholder battle (10 Dec)
     private const string UI_COMBAT_DIR = "Assets/Scenes/Assets/UI/Combat";
     private const string BACKGROUND_DIR = "Assets/Background";
     private const string ITEMS_ICONS_DIR = "Assets/Scenes/Assets/UI/Combat/Items";
@@ -35,34 +32,6 @@ public class BattleUISetup : EditorWindow
     private const string FRIENDLY_ANIM_FRAMES_DIR = "Assets/Scenes/Assets/Sprites/CharacterFriendly/Animations";
     private const string FRIENDLY_ANIMATORS_DIR = "Assets/Scenes/Assets/Sprites/CharacterFriendly/Animators";
     private const string FONT_PATH = "Assets/Fonts/Novecento Bold SDF.asset";
-
-    static string PrefKey => $"Lazulite_BattleUISetup_V_{Application.dataPath.GetHashCode()}";
-
-    static BattleUISetup()
-    {
-        EditorApplication.delayCall += TryAutoApplyOnCurrentScene;
-        EditorSceneManager.sceneOpened += OnSceneOpened;
-    }
-
-    static void OnSceneOpened(Scene scene, OpenSceneMode mode)
-    {
-        TryAutoApplyOnCurrentScene();
-    }
-
-    static void TryAutoApplyOnCurrentScene()
-    {
-        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-        if (EditorPrefs.GetInt(PrefKey, 0) >= SETUP_VERSION) return;
-
-        Scene activeScene = SceneManager.GetActiveScene();
-        if (!activeScene.IsValid() || activeScene.name != TARGET_SCENE_NAME) return;
-
-        EditorPrefs.SetInt(PrefKey, SETUP_VERSION);
-        SetupUI();
-        EditorSceneManager.MarkSceneDirty(activeScene);
-        EditorSceneManager.SaveScene(activeScene);
-        Debug.Log($"[Lazulite] Auto-applied BattleScene setup (v{SETUP_VERSION}) and saved scene.");
-    }
 
     [MenuItem("Lazulite/Build Boss Animations")]
     static void BuildBossAnimationsMenu()
@@ -1042,7 +1011,6 @@ public class BattleUISetup : EditorWindow
         uiCtrl.btnNextStage = nextStageBtn;
         uiCtrl.btnWinBackToMenu = winMenuBtn;
 
-        EditorPrefs.SetInt(PrefKey, SETUP_VERSION);
         EditorUtility.SetDirty(uiCtrl);
         EditorUtility.SetDirty(canvasObj);
         Debug.Log("Battle UI, Party HUD (longer HP/SP bars & dynamic portraits), Boss placement and Win/Lose Screens updated!");
